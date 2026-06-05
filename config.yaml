@@ -1,0 +1,84 @@
+# Project config — Week 1-2 pipeline
+# All paths relative to project root.
+
+seed: 42
+
+paths:
+  project_root: "/Users/jcliang/Desktop/Project"
+  data_root: "data"
+  train_dir: "data/MINDsmall_train"
+  dev_dir: "data/MINDsmall_dev"
+  processed_dir: "data/processed"
+  reports_dir: "reports"
+
+  # Step 1 outputs
+  news_meta_parquet: "data/processed/news_meta.parquet"
+  news_first_seen_parquet: "data/processed/news_first_seen.parquet"
+  behaviors_parquet: "data/processed/behaviors.parquet"
+  entity_vocab_parquet: "data/processed/entity_vocab.parquet"
+
+  # Step 2 outputs
+  targets_parquet: "data/processed/targets.parquet"
+
+  # Step 3 outputs
+  trending_context_parquet: "data/processed/trending_context.parquet"
+  zeitgeist_context_parquet: "data/processed/zeitgeist_context.parquet"
+
+  # Step 4 outputs
+  baseline_results_json: "data/processed/baseline_results.json"
+
+# Step 2 — 4-source target thresholds
+targets:
+  trending_window_hours: 1          # [t-1h, t]
+  trending_quantile: 0.95           # top-5%
+  personalized_top_k_cat: 3         # history top-3 categories
+  exploratory_top_k_cat: 5          # category NOT in history top-5
+  zeitgeist_news_age_hours: 24      # first_seen within 24h of t
+  zeitgeist_burst_ratio: 3.0        # entity day-freq >= 3x baseline avg
+  zeitgeist_baseline_window_days: 3 # option B: 3-day rolling baseline (data only spans 6 days)
+  zeitgeist_min_today_count: 2      # guard: today_freq must also be >= this absolute count
+
+  # GO/NO-GO acceptance — MIND per-impression calibrated.
+  # The spec's original "avg >= 5 targets per user-session" is mathematically unreachable
+  # in per-impression terms: avg clicks/impression ≈ 1.5 caps the sum of ALL sources at ~1.5
+  # (verified identical on MIND-small AND MIND-large). So we re-calibrate to per-impression
+  # values and make the PRIMARY criterion the hit-rate (fraction of applicable impressions
+  # with >=1 target), which is NOT clamped by the 1.5 ceiling. avg is reported as secondary.
+  threshold_avg_targets_per_source: 5.0   # kept for provenance; NOT the active gate
+  acceptance:
+    trending:     {min_avg: 0.50, min_hit_rate: 0.50}   # primary source
+    personalized: {min_avg: 0.50, min_hit_rate: 0.50}   # primary source
+    exploratory:  {min_avg: 0.20, min_hit_rate: 0.30}   # long-tail (spec expects sparse)
+    zeitgeist:    {min_avg: 0.15, min_hit_rate: 0.20}   # long-tail (spec expects sparse)
+
+# Splits actually used by the pipeline. We discard dev entirely (decision Week 1).
+use_splits: ["train"]
+
+# Step 3 — context buckets
+context:
+  trending_bucket: "1h"
+  zeitgeist_bucket: "1d"
+  trending_topn_for_text: 10        # top news in pool to surface in context text
+  zeitgeist_topn_entities: 15
+
+# Step 4 — baselines
+baselines:
+  retriever_model: "BAAI/bge-base-en-v1.5"
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  topk: 20
+  history_titles_max: 20            # cap profile-text length (>=20 titles overflow BGE's 512-token limit)
+  # Internal time split of train (dev was discarded). Eval = last day.
+  eval_day: "2019-11-14"            # impressions on this day are the held-out eval set
+  # corpus = all news that have first_seen STRICTLY BEFORE eval_day start (no leakage),
+  # plus eval-day candidates themselves (they must be retrievable). See run_baselines.py.
+  encode_batch_size: 64
+  # bge-base-en-v1.5 is an ASYMMETRIC retriever: the QUERY side must carry this instruction
+  # (the document/corpus side must NOT). Omitting it materially degrades dense recall.
+  bge_query_prefix: "Represent this sentence for searching relevant passages: "
+  max_eval_impressions: 0           # 0 = use all eval-day impressions; >0 = subsample for speed
+  # Eval modes (decision: report BOTH):
+  #   in_impression — MIND-standard: rerank within each impression's own ~27 candidates (primary)
+  #   full_corpus   — spec §5 literal: retrieve from the whole 65K corpus (appendix; shows why
+  #                   flat full-corpus retrieval is near-impossible on MIND → motivates the project)
+  eval_modes: ["in_impression", "full_corpus"]
