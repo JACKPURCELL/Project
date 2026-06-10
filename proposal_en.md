@@ -7,34 +7,42 @@
 
 ## Introduction / Motivation
 
-One person, on a single evening, may want several different things: revisit a familiar genre, discover something new, follow a news story, see what everyone is watching. **These intents coexist and pull against each other.** Yet modern discovery systems use one offline-computed user profile to serve all of them.
+One person, on a single evening, may want several different things: revisit a familiar genre, discover something new, follow a news story, see what everyone is watching. **These intents coexist and pull against each other.** Yet most personalized systems use one offline-computed profile to serve all of them; even systems with multi-interest representations or real-time signals still frame recommendation as a **single objective** (predicting the next interaction), without serving coexisting intents separately.
 
-> **Research question: can we extend generative recommendation from "single-objective next-item" to "multi-intent parallel generation," serving each coexisting intent independently rather than collapsing them into one objective?**
+> **Research question: can we extend personalized retrieval from a single objective (predicting the next interaction) to "multi-intent parallel generation," serving each coexisting intent independently rather than collapsing them into one objective?**
 
-**Why this matters beyond one product.** "Coexisting intents" is the universal structure of any content-discovery setting: the *kinds* of intent vary by domain (news has timely/trending; e-commerce has repeat-purchase/cross-category), but the tension is shared. The method is not tied to any fixed source set; the specific sources are one instantiation.
+**Why this matters beyond one product.** The same tension recurs across domains: in news it is timely/trending vs. established taste; in e-commerce, repeat-purchase vs. cross-category discovery; in music, familiar styles vs. finding new artists. The *kinds* of intent vary by domain, but "a single objective cannot serve coexisting intents" is a problem common to any personalized-retrieval setting.
 
 **What this lineage does (generate a query from user history, then retrieve items; refined step by step):**
 
-- **GPT4Rec (Amazon, 2023):** founded the "generate query then retrieve" paradigm. Feeds the user's history item titles to GPT-2, beam-searches several "hypothetical search queries," then retrieves products with **BM25 (lexical matching)**.
-  - Limits: BM25 matches only on words, so it misses items whose titles use different words; multi-query relies on beam search, with no clear semantics and no control.
-- **GLoSS (2025):** swaps BM25 for **dense semantic retrieval** (query and item encoded as vectors, retrieved by semantic similarity, no lexical overlap required). Generator is a LoRA-tuned LLaMA-3.
-  - Limit: still single-objective, the target is always "the user's real next item."
+- **GPT4Rec (Amazon, 2023):** founded the "generate query then retrieve" paradigm. Feeds the user's history item titles to GPT-2, beam-searches several "hypothetical search queries," then retrieves items.
+  - Limit: the multiple queries come from beam search, with no clear semantics and prone to redundancy; and it still serves the single objective of "predict the next real item."
+- **GLoSS (2025):** keeps "generate query then retrieve," upgrading the retriever to **dense semantic retrieval** (retrieve by semantic similarity, no lexical overlap required). Generator is a LoRA-tuned LLaMA-3.
+  - Limit: stronger retrieval, but the task is still single-objective, the target is always "the user's real next item."
 - **Rec-R1 (2025, primary baseline):** adds an **RL loop**, using a retrieval metric (NDCG/Recall) as reward and GRPO to optimize the generator. Shows RL can surpass GPT-4o's zero-shot generation without harming general capability. **"Using RL to generate queries for recommendation" is mature here, hence not our selling point.**
-  - Limits: single query / single intent; no session-conflict handling; no controllable diversity; the target is still "the next real item," so it cannot produce intents beyond history (exploration / zeitgeist).
+  - Limits: single query / single intent; no handling of conflict between long-term preference and current context; no controllable diversity; the target is still "the next real item," so it cannot produce intents beyond history.
 
-**A separate line, multi-interest (kNN-Embed, etc.):** represents one user with multiple vectors. But these are clustered sub-tastes of the *known* history, **latent and uninterpretable**, and **cannot produce intents beyond history** (exploration / zeitgeist).
+**A separate line, multi-interest (kNN-Embed, etc.):** represents one user with multiple vectors. But these are clustered sub-tastes of the *known* history, **latent and uninterpretable**, and **cannot produce intents beyond known preference.**
 
 ### The Real Gap
 
-The entire generative-retrieval line (GPT4Rec/GLoSS/Rec-R1) is **all "predict the next real item," a single objective**, with no notion of multiple intents. Compress a user's coexisting intents into one objective, and the system learns only the dominant one (almost always continuing the established taste); the rest are **structurally erased**: the surface meant to take you exploring only returns near-neighbors of what you already like. Multi-interest uses multiple vectors but stays **uninterpretable and trapped within known taste.** **We are the first to model recommendation as multi-intent parallel, interpretable NL query generation.**
+The entire generative-retrieval line (GPT4Rec/GLoSS/Rec-R1) is **all "predict the next real interaction," a single objective**, with no notion of multiple intents. Compress a user's coexisting intents into one objective, and the system learns only the dominant one (almost always continuing established preference); the rest are **structurally erased**: the surface meant to surface new content only returns near-neighbors of known preference. Multi-interest uses multiple vectors but stays **uninterpretable and trapped within known preference.** **We are the first to model personalized retrieval as multi-intent parallel, interpretable NL query generation.**
+
+**Evidence: multiple intents genuinely coexist in real data, this is not a hypothetical problem.** Mining real user clicks on MIND (news), all four intents are abundantly present (under strict no-future-leakage):
+
+| Intent | Personalized | Trending | Exploratory | Zeitgeist |
+|---|---|---|---|---|
+| Real target instances | 130,962 | 118,903 | 73,734 | 42,415 |
+
+Even the sparsest, Zeitgeist, has 40K+. Users *do* express multiple intents in parallel; collapsing them into one objective discards real demand, not an imagined one.
 
 
 ### Two Failures (mapping exactly to H1, H2)
 
-Compress multiple intents into one objective (a single flat query, or directly predicting the next item), and:
+Compress multiple intents into one objective (a single flat query, or directly predicting the next interaction), and:
 
-1. **Source identity collapses** (→ H1): sharing one objective, the source meant to explore can only retrieve near-neighbors of known taste.
-2. **No recourse when the profile is unreliable** (→ H2): the long-term profile and current behavior may conflict (a sports fan watching politics this week), or the profile itself may be sparse or missing (cold start); the current framing trusts the profile unconditionally, so the system **can neither judge which is reliable nor adjust accordingly.** That judgment is the crux: knowing "whether to trust profile or session" is what lets the system **allocate different query budgets to different intents** (the week the fan follows news, give less personalized and more zeitgeist). The decision "should the system trust what it already believes about the user" simply cannot be expressed today.
+1. **Source identity collapses** (→ H1): sharing one objective, the intent meant to explore can only retrieve near-neighbors of known preference.
+2. **No recourse when the profile is unreliable** (→ H2): the long-term profile and the current context may conflict, or the profile itself may be sparse or missing (cold start); personalized systems today **trust the profile unconditionally**, so they can neither judge whether long-term preference or current context is more reliable, nor reallocate retrieval effort across intents accordingly. The decision "should the system trust what it already believes about the user" simply cannot be expressed today.
 
 **Core tension: a single objective cannot serve coexisting multiple intents. This is what the three hypotheses below address.**
 
@@ -44,16 +52,16 @@ Compress multiple intents into one objective (a single flat query, or directly p
 
 > Using RL to generate queries for recommendation is a mature paradigm (Rec-R1); **not the contribution**. The contribution is the task definition plus the two new problems multi-intent creates.
 
-- **H1 (main, task redefinition):** single-objective next-item → multi-intent parallel generation, one query per intent. Key evidence: **source distinctiveness** (queries correspond to genuinely different intents, not collapsed). Expected to beat single-objective generation, templates, and flat retrieval, especially on the exploratory intent that single-objective erases.
-- **H2 (most novel, intent conflict):** conditioned on the current session, the model learns which of profile and session is reliable: on conflict it down-weights the stale profile, and accordingly **adjusts each intent's query budget.** One mechanism for staleness / cold-start / intent shift.
-- **H3 (controllable diversity):** one diversity-level token lets a single model sweep the precision↔diversity curve without retraining.
+- **H1 (main, task redefinition):** extend personalized retrieval from a single objective (predicting the next interaction) to **generating retrieval queries in parallel for multiple coexisting intents.** Hypothesis: making the intents explicit serves the non-dominant intents that a single objective erases. Key evidence: **intent distinctiveness** (queries correspond to genuinely different intents, not collapsed). Expected to beat single-objective generation, templates, and flat retrieval.
+- **H2 (most novel, intent conflict):** when long-term preference and current context conflict, or long-term preference is missing/stale, the model should learn to **judge their reliability and dynamically reallocate retrieval effort across intents accordingly.** This is the "trust the prior or trust the present" problem facing any personalized retrieval, covering staleness / cold-start / preference shift in one mechanism.
+- **H3 (controllable):** a single policy, via one control signal, sweeps the relevance-diversity trade-off at inference time, with no retraining per preference.
 
 **Three differentiating contributions:**
 
 | | Layer | Differentiator |
 |---|---|---|
-| **H1** | Task | single-objective → multi-intent parallel (no one in the line does this) |
-| **H2** | Mechanism (sharpest) | treats the profile as an *uncertain input*, uses behavioral reward to down-weight it on session conflict and reallocate budget. Rec-R1 itself admits "predicting the next item from history alone is hard"; H2 answers this directly |
+| **H1** | Task | single objective → multi-intent parallel (no one in the line does this) |
+| **H2** | Mechanism (sharpest) | treats the profile as an *uncertain input*, uses behavioral reward to down-weight it on conflict and reallocate effort. Rec-R1 itself admits "predicting the next item from history alone is hard"; H2 answers this directly |
 | **H3** | Control | one policy sweeps the relevance-diversity Pareto (no one does controllable diversity) |
 
 **Deployable:** ≤2B policy + frozen retriever; reward is offline recall, requiring no human labels and no online experiment.
@@ -181,8 +189,12 @@ Built and validated the full data pipeline on MIND-small (50K users, 157K impres
 ## Evaluation
 
 - **Metrics:** Recall@K / NDCG@K (K=5,10), per-source and aggregate. Aligned with the RecSys generative-retrieval line (GPT4Rec/GLoSS/Rec-R1); familiar to reviewers, with ready baselines.
+- **Baselines** (details in report):
+  - **B1 single-representation retrieval:** encode the profile into one vector and retrieve directly (contrast: multi-intent vs. single flat representation).
+  - **B2 Rec-R1 (single-objective):** its most natural form, generating one information-rich query. **Fairness control:** all methods return the same final top-K, comparing recall under one result budget (closing the "you win because you retrieve more" objection). Per-source comparison directly exposes where the single objective misses the exploratory / zeitgeist intents.
+- **Auxiliary metric, LLM judge (secondary, does not replace recall):** recall cannot measure "whether the intents are genuinely distinct," so an LLM judge corroborates three things: **intent distinctiveness** across the queries, **readability**, and whether the exploratory query is **genuinely exploratory** (not personalization in disguise). Strictly auxiliary: a judge cannot measure retrieval hits, and it must never share the judge used for reward (avoiding circular evaluation).
 - **Retrieval scope (important):** no full-corpus retrieval (exposure bias crushes absolute recall to 0.02). Use in-candidate rerank / a controlled candidate pool (real candidates + sampled negatives). The exploratory intent is additionally validated on KuaiRand random exposure (unbiased).
-- **H1:** Ours vs. single-objective generation (Rec-R1) / templates / flat. Success = better overall + the exploratory intent not erased + clear source distinctiveness.
+- **H1:** Ours vs. B1 / B2. Success = better overall + the exploratory intent not erased + clear source distinctiveness.
 - **H2:** report by bucket (aggregate hides H2, since ~80% are continuation-type):
 
 | Bucket | Expectation |
