@@ -1,224 +1,201 @@
-  # 项目提案 — 基于强化学习的内容发现个性化多源 Query 生成
+# 基于强化学习的多意图并行 Query 生成
 
-> 组内讨论稿。在原始 intern proposal（`original_doc.md`）基础上扩展。
-> 新增：具体的 method/pipeline、可执行训练方案、为项目降风险的 Week 1-2 数据结果、评测方案。
->
-> **状态标记：** ✅ 已完成且已验证 · 🔶 已设计、待实现。
-> （早期草稿把 H2/H3 留作开放方向；本版给出了具体机制——H2 = session 进 prompt + reward 塑造，H3 = `<div>` token，见 Method §3.2–3.3。）
+> 组内讨论稿。状态：✅ 已验证 · 🔶 已设计待实现。
+> 本版重定位：研究问题深化为"单目标 next-item → 多意图并行"；在 GPT4Rec→Rec-R1 谱系上定位；solution 细节移至内部 report（v5）。
 
 ---
 
-## Problem（问题）
+## Introduction / Motivation
 
-现代内容发现界面会给用户展示可点击的自然语言提示词 —— 比如 *"值得追的悬疑剧"*、
-*"大家都在看的突发新闻"*。每个提示词背后是一次检索调用，而这些提示词来自**四个不同的意图源**：
+一个人，同一个晚上，可能想要好几样不同的东西：重温熟悉的题材、发现没看过的新东西、顺着一条新闻看下去、看看大家在追什么。**这些意图同时存在、彼此拉扯。** 而现代发现系统用一份离线算好的画像，去服务所有这些意图。
 
-- **Trending（热门）** —— 当前大众正在互动什么
-- **Personalized（个性化）** —— 用户一贯的口味
-  - **Exploratory（探索）** —— 用户尚未接触的陌生领域
-- **Zeitgeist（时事）** —— 当前现实世界的事件与文化热点
+> **研究问题：能否把生成式推荐从"单目标 next-item"扩展为"多意图并行生成"——为并存的多个意图各自服务，而不是压成一个目标？**
 
-如今检索阶段**只发出一条 dense query，由用户 profile 的单一扁平编码构造而成**（profile 离线从行为历史
-摘要而来 —— 有损、可能过时、对稀疏用户还会部分缺失）。这带来三个失败：
+**为什么超越单个产品。** "多意图并存"是任何内容发现场景的普遍结构：意图的*种类*随领域变（新闻有时事/热点，电商有复购/跨品类），但"单目标服务不了并存多意图"的张力共通。方法不绑定任何特定源集合，具体的源只是一个实例化。
 
-1. **源身份被抹平。** 4 个源都从同一份扁平 profile 召回，于是本该*探索*的源只能召回已有口味的近邻 —— 它根本探索不了。
-2. **Profile 与当前 context 的矛盾不可见。** 当用户当前 session 与长期 profile 矛盾时（口味切换、流失回归、家长看儿童内容），检索无法察觉也无法调整。
-3. **稀疏 profile 用户整体退化**，而不是优雅地绕开缺失信号。
+**这条线在做什么（从用户历史生成 query 去检索 item，逐步演进）：**
 
-**核心矛盾：一条扁平 query 无法同时服务四种不同意图。**
+- **GPT4Rec（Amazon, 2023）** —— 开创"生成 query 再检索"范式。把用户历史的 item 标题喂给 GPT-2，beam search 生成多条"假设性搜索 query"，再用 **BM25（词面匹配）** 检索商品。
+  - 局限：BM25 只词面匹配，用词不同就召不回；多 query 靠 beam search，无明确语义、不可控。
+- **GLoSS（2025）** —— 检索器从 BM25 换成 **dense 语义检索**（query 和 item 编码成向量、按语义相似度召回，不要求词面重叠）。生成器用 LoRA 微调的 LLaMA-3。
+  - 局限：仍是单目标，目标永远是"预测用户真实的下一个 item"。
+- **Rec-R1（2025，头号对标）** —— 加 **RL 闭环**：检索 metric（NDCG/Recall）当 reward，GRPO 优化生成器。证明 RL 能超过 GPT-4o 的 zero-shot 生成且不损通用能力。**"用 RL 生成 query 做推荐"到此已成熟，所以这不是我们的卖点。**
+  - 局限：单 query / 单意图；无 session 冲突处理；无可控多样性；目标仍是"下一个真实 item"，做不出超出历史的探索/时事意图。
 
----
+**另一条线 multi-interest（kNN-Embed 等）** —— 用多向量表示一个用户。但这些向量是从历史**聚类**出的已知口味子类，**latent、不可解释**，且**聚不出"超出历史"的探索/时事意图**。
 
-## Hypotheses（假设）
+### 真正的空白
 
-- **H1（主）。** 一个小生成模型，**为每个源各生成一条检索 sub-query**，用**端到端检索质量**作为 RL reward
-  训练，能打败确定性模板拼接和扁平 profile 检索。
-- **H2（最具新意）。** 让生成器以**短期 session state** 为条件，policy 学会何时降权过时 profile、
-  何时信任当前 session —— 统一处理 staleness / cold-start / 意图切换。**无需新 token、无需标签**：
-  PROFILE 与 SESSION 都在 prompt 里，policy 通过 attention 自行权衡，recall reward（用用户本 session
-  真实点击算）塑造行为——profile 与 session 矛盾时信任 session 检索更准，RL 自然学到。用**分桶评测 +
-  −session ablation** 证明（见 Method/Eval）。
-- **H3。** 一个由**调用方指定**的 **diversity 控制 token `<div:·>`**，让单个 policy 无需重训即可遍历
-  relevance↔diversity 的 Pareto frontier，用 diversity-following reward 训练。
+整条生成式检索线（GPT4Rec/GLoSS/Rec-R1）**全是"预测下一个真实 item"的单目标** —— 无任何多意图概念。把用户并存的多种意图压进一个目标，系统只学到最主导的那个（几乎总是延续口味），其余被**结构性抹掉**：本该带你探索的入口，只会给你已知口味的近邻。multi-interest 虽用多向量，但**不可解释、且困在已知口味内**。**我们是第一个把推荐建模成「多意图并行、可解释的 NL query 生成」。**
 
-> **为什么 H2 不需要 token 而 H3 需要：** "信 profile 还是 session" 完全能从 prompt 里已有的
-> PROFILE/SESSION 字段推出——加 token 是多余装置。"要多发散" 是 prompt 无法透露的外部指令，所以 H3 需要
-> 一个显式 `<div>` 输入。
+
+### 于是两个失败（恰好对应 H1、H2）
+
+把多意图压进一个目标（单一扁平 query，或直接预测下一 item），后果：
+
+1. **源身份被抹平**（→ H1）—— 共享同一目标，本该探索的只能召回已知口味近邻。
+2. **画像不可靠时无法应对**（→ H2）—— 长期画像与当下行为可能冲突（球迷这周在看政治），或画像本身稀疏缺失（冷启动）；当前框架里画像被无条件信任，系统**既无从判断哪个可靠，也无从据此调整**。而这个判断恰恰是关键：知道了"该信画像还是会话"，才能**给不同意图分配不同的 query 数量**（球迷追新闻的那周，少给个性化、多给时事）。"该不该相信自己对用户的已有认知"这个决策，现有框架根本无法表达。
+
+**核心矛盾：单一目标服务不了并存的多意图。这正是下面三个假设要解决的。**
 
 ---
 
-## Why Publishable（为什么能发表 / 新意）
+## Hypotheses
 
-- **没有现成工作把这三条线结合起来。** 个性化检索的 query 生成是 supervised/zero-shot（PBR、DMQR）；
-  RL-for-retrieval 只生成*单条* query（LeReT）；多 query 方法是 prompt 工程而非 per-source RL 训练。
-  我们正处在 **多源 query 生成 × 行为 reward RL × 可控检索** 的交叉空白点。
-- **H2 确实未被充分探索。** 几乎没有公开工作把 LLM 摘要出的 profile 当作**一个检索器必须去推理的
-  不确定输入**，在 session 与之矛盾时动态降权。这是我们最锋利的差异化点。
-- **可部署的定位。** ≤1B policy + 冻结 retriever；reward 是离线检索 recall —— 无需人工标注、无需线上实验即可训练。
+> 用 RL 生成 query 做推荐是成熟范式（Rec-R1），**非卖点**。贡献在任务定义 + 多意图带来的两个新问题。
+
+- **H1（主，任务重定义）** —— 单目标 next-item → 多意图并行生成，每意图各一条 query。关键证据：**源区分度**（多条 query 对应不同意图，不坍缩）。预期胜过单目标生成、模板、扁平检索，尤其在会被单目标抹掉的探索意图上。
+- **H2（最具新意，意图冲突）** —— 模型以当前会话为条件，学会判断画像与会话哪个可靠：冲突时动态降权过时画像，并据此**调整各意图的 query 配额**。统一处理 staleness / cold-start / 意图切换。
+- **H3（可控多样性）** —— 一个多样性档位 token，单模型无需重训即可遍历"精准↔发散"曲线。
+
+**三个差异化贡献：**
+
+| | 层面 | 差异点 |
+|---|---|---|
+| **H1** | 任务 | 单目标 → 多意图并行（整条线没人做） |
+| **H2** | 机制（最锋利） | 把画像当"不确定输入"、用行为 reward 在 session 冲突时动态降权 + 调配额。Rec-R1 自承"纯历史预测下一 item 难"，H2 正面回应 |
+| **H3** | 控制 | 单 policy 扫 relevance-diversity Pareto（没人做可控多样性） |
+
+**可部署** —— ≤2B policy + 冻结 retriever；reward 是离线 recall，无需人工标注、无需上线实验。
 
 ---
 
-## Method（方法）
+## Method（概要，机制细节见 report）
 
-一切都通过**同一个 prompt 接口**实现。单个 ≤1B policy 每个源调用一次；H1/H2/H3 是同一 prompt 里的三个字段。
-**这是设计的核心，组里应重点看这里。**
+一个 prompt 接口，一个 ≤2B 小模型，每次针对一个意图生成一条 query。H1/H2/H3 = 同一接口的三个字段。
 
 ```
-[USER PROFILE]      长期 profile 摘要（来自历史）                   ← per-user
-[SESSION]           当前 session 的近期点击                          ← per-user（H2：只是一个字段）
-[DIVERSITY]         <div:0.3>  0.1 … 0.9                            ← 调用方指定的 token（H3）
-[TRENDING CONTEXT]  全局热门类目/标题（每小时）                     ← per-time
-[ZEITGEIST CONTEXT] 全局 burst 事件/实体（每天）                    ← per-time
-[SOURCE]            {Trending | Personalized | Exploratory | Zeitgeist}
-→ 生成一条自然语言发现提示词：
+[PROFILE]            长期画像                   ← 用户级
+[SESSION]            当前会话近期点击           ← 用户级（H2 靠它）
+[DIVERSITY]          多样性档位 <div:0.3>       ← 调用方指定（H3 靠它）
+[TRENDING/ZEITGEIST] 全局热点/事件（预计算）    ← 时间级
+[SOURCE]             当前要服务的意图           ← 决定生成哪种 query
+   ↓  生成一条自然语言检索 query
 ```
 
-`<div>` 是唯一的控制 token（调用方 clamp 的输入）。H2 不需要 token —— 就是 `[SESSION]` 字段 + reward 完成其余的事。
-
-**3.1 多源生成（H1）— 🔶 已设计。**
-policy 对每个 `[SOURCE]` 生成一条 sub-query。每条 sub-query 在冻结的 BGE 索引里召回 top-K；
-reward = 检索 recall（对比该源的 ground-truth target，Week 1-2 已挖出）。不同源读不同字段：
-Personalized/Exploratory 主用 PROFILE+SESSION；Trending/Zeitgeist 必须用 per-time CONTEXT 字段
-（这些是*外部、时变*的事实，无法从 profile 推出 —— 不喂就会编造过时热点）。
-
-**3.2 Session 条件化（H2）— 🔶 已设计。**
-**SOURCE 和"信谁"是两个正交维度**：`[SOURCE]` 指定意图（Personalized 还是 Exploratory…）；"信谁"指
-这条 query 该靠**长期 PROFILE 还是当前 SESSION**。H2 管的是后者。举例：球迷（profile=sports）此刻在看政治
-—— `Personalized` 下，"匹配口味" 可以是球（信 profile）*或*政治（信 session）；`Exploratory` 下，"避开已知"
-也随"哪个算已知"而方向相反。policy 通过 attention 自行权衡 PROFILE 与 SESSION，直接解码 —— **无额外 token、
-无标签。** recall reward（用用户在本 session 的*真实*点击算）完成教学：两者矛盾时，偏向 SESSION 检索更准，
-GRPO 奖上去，于是 policy *学会*"矛盾→信 session，一致→信 profile"。这正是 LLM-TUP（静态 attention 融合）
-没做的 RL + 动态降权。*前提条件：* batch 必须有足够多的 shift/cold-start 样本，否则 policy 见不到这个情形
-—— 故需 oversample（H2 能学成的前提，不是装饰）。*可证伪的预测：* H2 效果应集中在 Personalized/Exploratory；
-Trending/Zeitgeist 靠外部 context、应几乎不变。
-
-**3.3 Diversity 控制 token（H3）— 🔶 已设计。**
-*这里的 diversity = 返回的 top-20 列表**内部**有多异质*（intra-list diversity, ILD = 结果两两平均距离），
-**不是**离用户口味多远。例：球迷在 `Personalized` 下，低 div → 全是 NFL；高 div → NFL+NBA+MLB+体育博彩
-（仍是体育，但跨子领域铺开）。`<div:d>` 是**输入** prefix；SFT/RL 期间随机扫描 `d ∈ {0.1…0.9}`，并加
-`R_followdiv = 1 − |ILD(retrieved) − d|`，让 policy 学会按指令调发散/调聚焦。推理时调用方 clamp `<div>`；
-**一个 policy 扫出整条 frontier，无需为每个点重训**（参考 CoRec）。H3 需要显式 token，正因为"要多发散"是
-prompt 无法透露的外部指令。
-
-**3.4 Reward 设计 — 🔶 已设计。**
-- **主：** `R_recall(s) = Recall@K(retrieved | targets[s])`，K=20，per source，位置去偏。
-- **辅助：** `R_div`（Exploratory 的 novelty bonus）、`R_format`（合法 NL，5–25 词）、
-  `R_cross = −max_{s'≠s} cos(q_s, q_{s'})`（4 条 query 必须互不相同 —— 防源坍缩的关键）。
-- **H3：** `R_followdiv`（上）。
-- **总：** `R = R_recall + 0.2·R_div + 0.1·R_format + 0.2·R_cross + 0.3·R_followdiv`；各分量归一化到 [0,1]，
-  用 running mean/std 做 reward whitening。
+- **H1 多意图** —— 每意图各生成一条、各自检索，reward = 该源 recall。以内容发现为例，意图源可实例化为 **Personalized**（一贯口味）、**Exploratory**（陌生领域）、**Trending**（大众在看什么）、**Zeitgeist**（现实事件/热点，新闻类特有）；不同意图读不同字段：个性化/探索靠 PROFILE+SESSION，热点/时事必须靠外部 CONTEXT（时变事实，画像推不出）。
+- **H2 冲突信谁** —— PROFILE 与 SESSION 都在输入，模型用 attention 自行权衡，**不需要额外 token、也不需要"该信谁"的标注**。冲突时偏 SESSION 检索更准，RL 自然奖上去 → 学会"冲突信当下、一致靠历史"。*可证伪预测*：效果集中在个性化/探索，热点/时事几乎不变。
+- **H3 可控多样性** —— `<div>` 作输入，训练时扫不同档位并奖励"结果发散度贴近档位"。一个模型覆盖整条曲线。
+- 为什么 H2 不要 token 而 H3 要：信画像/会话能从已有字段推出；"要多发散"推不出，必须显式给。
 
 ---
 
-## Training Plan：Qwen3.5-2B + GRPO on MIND  🔶
+## Worked Example：我们 vs Rec-R1（真实数据，生成为示意）
 
-**数据构造。**
-- 来源：MIND `behaviors.tsv`（impression session）+ `news.tsv`（标题、摘要、category、Wikipedia 实体）。
-- 长期 profile：LLM 摘要历史成 NL 摘要（缓存）。Session state：前 30 分钟内点击的标题。
-- per-time context（预计算、全用户共享 —— 成本低）：Trending（每小时）、Zeitgeist（每天）。
-  **同一套统计同时产出 context（输入）和 Trending/Zeitgeist target（监督）** —— 算一次，两用。
-- 4 源 ground-truth target：从点击挖出（Week 1-2 产出，见结果）。
-- **严格无未来泄露：** 每个时间窗口统计只用时刻 *t* 之前的数据。
+> 数据来自 MIND-small / Amazon Beauty 的真实结构（category 体系、真实事件、真实品类）。**生成的 query 为 illustrative（模型未训练），用于说明范式差别，非实测输出。**
 
-**模型。**
-- Generator policy：**Qwen/Qwen3.5-2B**。Retriever：**BGE-base-en-v1.5**（768-d），编码所有 news，**冻结**。
-- Reward = 检索 recall（标量）；无需 learned reward model。
+### Example 1 — MIND（突出 H2：意图冲突时该信谁）
 
-**Stage 1 — SFT 热启。**
-- 伪标签**从 target 反向构造**（取该源 target news，抽其*类目/genre 级共性* —— 绝不用字面标题，防 reward-hacking
-  —— 压成一条 query）。从"答案"反推的 query 几乎必然能召回它。
-- **质量由客观裁判保证，不靠 GPT：** 所有候选都过 `recall ≥ baseline` 筛选。GPT-4o 只是兜底
-  （每样本 N=8 候选，留 recall 最高），只在便宜方法失败的样本上用。
-- **约 5–10K 筛后样本可能就够**（Instruct + LoRA 学得快）。SFT 不需完美 —— 只需给 RL 一个非 0 起点。
-  关卡：val Recall@20 ≥ 扁平 profile baseline。
-- 超参：lr 1e-5、batch 64、2–3 epoch、BF16、LoRA r=16。**RL 的 KL 锚点 = SFT 后的模型。**
+一个长期看体育的用户，**当周**（2019-11，真实事件窗口）连续点了枪击案和弹劾听证的报道。
 
-**Stage 2 — GRPO RL。**
-- **GRPO**（无 critic → 省显存；4 个源天然构成 rollout group）。*选 GRPO 是工程理由（原生 group、无 critic），
-  不是 GRPO>PPO 的实证 claim。*
-- Group：每个 `(profile, session, diversity)` prompt，采样 4 源 × 4 trajectory = 16；组内归一化 advantage。
-- KL：β=0.05 锚到 SFT 模型。探索：温度 1.0 / top-p 0.95（训练），0.7/0.9（推理），entropy bonus 0.01。
-- 超参：lr 5e-7、rollout batch 512、mini-batch 64、1000–2000 步。稳定性：reward clip ±5σ、grad clip ≤1.0、
-  每 100 步看 val Recall@20、连续 3 次下降 early stop、BGE 冻结。
-- 框架：**verl** 或 OpenRLHF（不用 TRL）。算力：SFT ~1 天；RL ~3–5 天，8×A100-80G。
+```
+[PROFILE]  长期：NFL、NBA、足球（体育迷）
+[SESSION]  本周点击：Santa Clarita 高中枪击案 · 弹劾听证直播 · 退伍军人节
+[真实 target click] 一条枪击案后续报道（category: news，不在历史里）
+```
 
-**开放设计点 — 联合 vs 独立生成。** SFT：独立（每源一次 forward，干净）。RL：考虑*联合* autoregressive 生成 4 条
-（每条 query 能看到前面的 → 从根上避免重复，比 `R_cross` 更直接）。做成 ablation —— 直接验证 source-collapse claim。
+| | 生成的 query（illustrative） | 问题 / 效果 |
+|---|---|---|
+| **Rec-R1**（单目标） | `"NFL highlights and NBA trade rumors"` | 锁死在历史口味。当周用户其实在追突发新闻，但单目标只会延续体育 → **miss 掉真实 target** |
+| **我们**（多意图 + H2） | Personalized: `"NFL week 10 recap"`<br>Exploratory: `"in-depth political investigations"`<br>Trending: `"most-read stories today"`<br>**Zeitgeist: `"Santa Clarita school shooting updates"`** | Zeitgeist 源抓住当周事件；**H2 察觉 session（突发新闻）与 profile（体育）冲突，对该意图降权体育、信任当下** → 命中 target |
 
----
+**一句话**：单目标把用户钉在历史画像上；我们的 Zeitgeist 源 + H2 让"这周在追什么"压过"一贯爱什么"。
 
-## Datasets（数据集）
+### Example 2 — Amazon Beauty（突出 H1：多意图 vs 单意图）
 
-- **MIND（Microsoft News）** —— 主战场。impression session、秒级时间戳、Wikipedia 实体（Zeitgeist）、新闻天然 cold-start。验证 H1/H2/H3。
-- **KuaiRand（随机曝光子集）** —— 后续。随机曝光下的点击是**无偏探索 ground truth** → 在不受曝光偏差影响下验证 Exploratory 源。
+一个常买口红/粉底的用户。
+
+```
+[PROFILE]  历史购买：哑光口红、粉底液、遮瑕（彩妆，偏脸部）
+[真实 target] 下一笔购买：一支眼影盘（category: eyeshadow，历史没买过 → 探索性）
+```
+
+| | 生成的 query（illustrative） | 问题 / 效果 |
+|---|---|---|
+| **Rec-R1**（单目标） | `"matte lipstick and liquid foundation"` | 延续已买品类。眼影是用户没碰过的新品类，单目标**召不回**（它只会推更多口红/粉底） |
+| **我们**（多意图） | Personalized: `"long-wear matte lipstick"`<br>**Exploratory: `"eyeshadow palettes for beginners"`**<br>Trending: `"best-selling beauty this month"` | Exploratory 源主动跨出脸部彩妆 → 命中眼影 target；同时不丢个性化 |
+
+**一句话**：单目标只会给"更多同类"；多意图里专门有一条负责"跨出舒适区"，正好接住探索性购买。
+
+> 两个 example 的共同点：**单目标 = 历史的近邻；多意图 = 显式留出探索/时事的位置**。这正是 H1（拆意图）和 H2（冲突时信当下）要证的事。
 
 ---
 
-## 已完成 — Week 1-2 结果 ✅（为项目降风险）
+## Training Plan（概要）
 
-在 MIND-small（5万用户、15.7万 impression、6 天）上搭建并验证了完整数据管线。**尚未训练任何模型** ——
-这一阶段证明监督信号确实存在。
+- **模型** —— Generator: Qwen3.5-2B；Retriever: BGE-base-en-v1.5，冻结。
+- **训练** —— GRPO 直接优化检索 recall（沿用 Rec-R1）。无 reward model、无人工标注。
+  - *为什么用 RL*：监督是间接的——想优化的是生成的 query，但只能观测到用户对 item 的行为，两者隔着一个检索器，无法直接监督。RL 用检索结果当 reward，恰好做这个跨检索器的 credit assignment。
+- **SFT warm start** —— RL 前先用伪标签做 SFT 热启（从 target 反向构造 query：取该源 target 抽类目级共性，过 recall 筛选保质量），给 RL 一个非 0 起点。
+- 超参/算力/稳定性技巧 → report。
 
-**1. 四个源真实存在、可挖掘。** 在严格无未来泄露约束下挖出每个源的 ground-truth target：
+---
 
-| 源 | 挖出的 target 实例数 | 有信号的 impression 数 | 覆盖率 |
+## Datasets
+
+- **MIND（新闻）—— 主战场。** 唯一能完整实例化 4 源、源区分度高（Week 1-2 已验证 Zeitgeist 能还原真实事件）。核心 claim + H2 + H3 在此验证。
+- **Amazon（Beauty/Toys/Sports）—— 副战场。** 该线（GPT4Rec/GLoSS/Rec-R1）标准数据集 → 直接对比、蹭 baseline，证"换领域换源仍成立"。
+- **KuaiRand —— 可选。** 随机曝光做探索意图的无偏验证。
+
+> MIND 证"新"，Amazon 证"稳 + 普适"。
+
+---
+
+## 数据处理与源构造（概要）
+
+**核心：源不是数据集自带标签，是从行为日志按规则构造的** —— 同一方法、不同领域、不同源。这就是"源是实例化、非固定假设"的落地。
+
+| 源 | MIND（新闻，主） | Amazon（电商，副） |
+|---|---|---|
+| Personalized | 历史偏好命中 ✅ | 历史偏好命中 ✅ |
+| Exploratory | 历史外新类目 ✅ | 历史外新类目 ✅ |
+| Trending | 全局热点 ✅ 强 | 时间窗口热销 ⚠️ 弱 |
+| Zeitgeist | 事件 burst ✅ | ❌ 无对应物 |
+
+> 具体规则、连续 novelty、采样策略 → report。诚实声明：电商仅 ~2.5 个可区分源（无 Zeitgeist、Trending 弱），故核心 claim 放区分度高的 MIND。
+
+---
+
+## 已完成 — Week 1-2 ✅（降风险）
+
+MIND-small（5万用户、15.7万 impression、6 天）上搭建并验证完整数据管线。**未训练任何模型** —— 只证监督信号存在。
+
+**1. 四源真实可挖。** 严格无未来泄露下，每源 ground-truth 远超训练所需（~5–10K）的 **4–26 倍**：
+
+| 源 | target 实例 | 有信号 impression | 覆盖 |
 |---|---|---|---|
 | Personalized | 130,962 | 97,053 | 63% |
 | Trending | 118,903 | 99,245 | 63% |
 | Exploratory | 73,734 | 62,248 | 40% |
 | Zeitgeist | 42,415 | 38,975 | 27% |
 
-→ 每个源都以 **4–26 倍**超过 SFT/RL 数据需求（约 5–10K）。Exploratory/Zeitgeist 较稀疏（符合预期），但绝对量充足。**GO。**
+**2. Zeitgeist 是真信号不是噪声。** 无监督 burst 还原当周真实新闻：Santa Clarita 枪击、弹劾听证、退伍军人节 —— 源定义抓到了真实意图。
 
-**2. Zeitgeist 信号有意义，不是噪声。** 无监督 burst 检测还原了当周真实新闻：*Santa Clarita / Saugus 高中*
-（11-14 枪击案）、*Ukraine / Adam Schiff / Erdoğan*（弹劾听证 + 国事访问）、NFL 球队（比赛日）、退伍军人节
-—— 强有力佐证源定义确实捕捉到真实意图。
+**3. 问题真实（H1 动机）。** 扁平 profile 全库检索（现状做法）仅 **Recall@20 ≈ 0.02**。这是我们要补的 gap。*（候选内 rerank sanity check 确认接线正确：dense > BM25、Personalized > Exploratory。）*
 
-**3. Baseline 证明问题真实（H1 动机）。** 扁平 profile 全库检索 —— 当前生产系统做法 —— 只达 **Recall@20 ≈ 0.02**。
-在开放语料发现场景里，一条扁平 query 根本找不到对的内容。这正是我们要弥补的 gap。*（in-impression 重排
-sanity check 确认 retriever + target 接线正确：dense > BM25、Personalized > Exploratory，均符合预期。）*
-
-**结论：数据支持训练 —— 信号存在、干净，扁平 baseline 明显弱。正是 H1 所需的设置。**
+**结论：信号存在、干净，现状明显弱。GO。**
 
 ---
 
-## Evaluation（评测）
+## Evaluation
 
-**怎么给生成的 query 打分（评测协议）。** 我们从不把 query 直接和 click 比 —— 中间隔着一个冻结 retriever。
-模型生成的 query 被 BGE 编码、检索回 top-20 条 *news*；ground truth 是 Week 1-2 从用户 click 挖出的
-**该源 target news**。于是两边都是 **news ID 的集合**，`Recall@20 = |retrieved ∩ target| / |target|`，
-`NDCG@20` 同理。这同时就是 RL 的 reward —— 客观、无需人工标注（Nogueira & Cho 2017 的 reward=recall 范式）。
-*注意：* 检索在全库进行，而 click 只标了用户当时见过的 ~37 条，所以"确实好但从没被曝光"的 news 会被算成未命中
-（曝光偏差 → 绝对 recall 偏保守；Exploratory 用 KuaiRand 随机曝光做无偏验证）。
-
-**H1 — 多源 RL 是否打败扁平 / 模板？**  *（方法已就绪）*
-*Ours（SFT+GRPO）* vs. flat+BM25、flat+BGE、DMQR 模板、multi-vector、SFT-only。Recall@K / NDCG@K，
-聚合**和分源**都报。成功 = 打败模板 + 扁平，尤其在 Exploratory/Zeitgeist 上。
-
-**H2 — session 条件化是否处理了矛盾？**  *（分桶评测 + ablation）*
-聚合指标会掩盖 H2（~80% 是延续型、主导平均值），所以分桶报告：
+- **指标** —— Recall@K / NDCG@K（K=5,10），分源 + 聚合。对齐 RecSys 生成式检索线（GPT4Rec/GLoSS/Rec-R1），审稿人熟、有现成 baseline。
+- **检索范围（重要）** —— 不做全库 retrieve（曝光偏差把绝对 recall 压到 0.02）。用候选内 rerank / 受控候选池（真实候选 + 采样负样本）。探索意图额外用 KuaiRand 随机曝光做无偏验证。
+- **H1** —— Ours vs 单目标生成（Rec-R1）/模板/扁平。成功 = 整体更优 + 探索意图不被抹掉 + 源区分度清晰。
+- **H2** —— 分桶报告（聚合会掩盖 H2，~80% 是延续型）：
 
 | 桶 | 期望 |
 |---|---|
 | 延续型（~80%） | 基本持平 |
-| session-shift（历史 ≠ session 类目） | **H2 在此提升** |
-| cold-start（截断 history） | **H2 在此提升** |
+| 会话切换 | **H2 提升** |
+| cold-start（截断历史） | **H2 提升** |
 
-**关键证据是 −session ablation**（去掉 `[SESSION]` 字段）：它应在 shift/cold-start 桶上掉得*最狠*，
-从而定位出 session 信号的因果贡献恰好落在这两个场景。cold-start 子集通过截断正常用户 history 合成（受控、供给无限）。
-
-**H3 — 多样性控制。**
-扫描 `<div>`；画 (Recall, ILD) 的 Pareto frontier；与"每个点重训固定多样性模型"对比；看 follow error 随训练下降。
-
-**诚实的成功标准。** Exploratory/Zeitgeist 信号天生更弱、噪声更大（曝光偏差：日志数据很少给用户推探索内容）。
-我们**不期望**它们绝对指标追上 Personalized。成功 = **相对各源自己 baseline 的提升** + **更高检索 novelty**，
-而非绝对持平。无偏 Exploratory 验证用 KuaiRand 随机曝光。
+  关键证据 = **−session ablation**：去掉会话字段在切换/cold-start 桶掉得最狠 → 定位因果贡献。
+- **H3** —— 扫档位，画 (Recall, 多样性) Pareto，看 follow error 随训练下降。
+- **诚实标准** —— 不要求探索/时事绝对值追上个性化；成功 = 相对各源自己 baseline 提升 + 更高 novelty。
 
 ---
 
-## TODO（尚未实现）
+## TODO
 
-- **Cold-start / session-shift 子集构造 —— 服务于 H2。** 自然 cold-start 只占 ~2% 用户，所以**合成**：
-  截断正常用户的 history（留前 1–3 次点击，用其后续点击当 target），并筛出 session-shift 样本
-  （历史类目 ≠ session 类目）。Week 1-2 未做（也不要求）；**仅 H2 分桶评测需要**，且依赖尚未确定的
-  H2 session 数据方案 —— 等那个定了再构造。
+- **Cold-start / 会话切换子集构造（服务 H2）** —— 自然 cold-start 仅 ~2% 用户 → 合成（截断历史留前 1–3 点击，后续点击当 target；筛历史≠会话类目的切换样本）。依赖待定的 H2 会话数据方案，定了再构造。
