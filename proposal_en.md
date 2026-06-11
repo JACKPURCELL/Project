@@ -5,41 +5,51 @@
 
 ---
 
-## Introduction / Motivation
+## Introduction
 
-One person, on a single evening, may want several different things: revisit a familiar genre, discover something new, follow a news story, see what everyone is watching. **These intents coexist and pull against each other.** Yet most personalized systems use one offline-computed profile to serve all of them; even systems with multi-interest representations or real-time signals still frame recommendation as a **single objective** (predicting the next interaction), without serving coexisting intents separately.
+Modern personalized systems frame recommendation as **one single objective**: predict the user's next interaction. One offline-computed profile, optimized toward one target, serves the user's entire demand.
+
+But the user's demand is not single. **One person, on a single evening, may want several different things**: revisit a familiar genre, discover something new, follow a news story, see what everyone is watching. These intents **coexist and pull against each other.** Compress them into one objective, and the system learns only the dominant one (almost always continuing established preference); the rest are structurally ignored.
+
+This is not specific to one product or domain. **The same tension appears everywhere**: in news it is timely/trending vs. established taste; in e-commerce, repeat-purchase vs. cross-category discovery; in music, familiar styles vs. finding new artists. The *kinds* of intent vary by domain, but "a single objective cannot serve coexisting intents" is a structural limitation of any personalized retrieval.
 
 > **Research question: can we extend personalized retrieval from a single objective (predicting the next interaction) to "multi-intent parallel generation," serving each coexisting intent independently rather than collapsing them into one objective?**
 
-**Why this matters beyond one product.** The same tension recurs across domains: in news it is timely/trending vs. established taste; in e-commerce, repeat-purchase vs. cross-category discovery; in music, familiar styles vs. finding new artists. The *kinds* of intent vary by domain, but "a single objective cannot serve coexisting intents" is a problem common to any personalized-retrieval setting.
+---
 
-**What this lineage does (generate a query from user history, then retrieve items; refined step by step):**
+## Related Work
 
-- **GPT4Rec (Amazon, 2023):** founded the "generate query then retrieve" paradigm. Feeds the user's history item titles to GPT-2, beam-searches several "hypothetical search queries," then retrieves items.
-  - Limit: the multiple queries come from beam search, with no clear semantics and prone to redundancy; and it still serves the single objective of "predict the next real item."
-- **GLoSS (2025):** keeps "generate query then retrieve," upgrading the retriever to **dense semantic retrieval** (retrieve by semantic similarity, no lexical overlap required). Generator is a LoRA-tuned LLaMA-3.
-  - Limit: stronger retrieval, but the task is still single-objective, the target is always "the user's real next item."
-- **Rec-R1 (2025, primary baseline):** adds an **RL loop**, using a retrieval metric (NDCG/Recall) as reward and GRPO to optimize the generator. Shows RL can surpass GPT-4o's zero-shot generation without harming general capability. **"Using RL to generate queries for recommendation" is mature here, hence not our selling point.**
-  - Limits: single query / single intent; no handling of conflict between long-term preference and current context; no controllable diversity; the target is still "the next real item," so it cannot produce intents beyond history.
+The closest existing line, **generating retrieval queries from user history**, has matured rapidly, but remains locked to a single objective. "Generating queries/profiles with an LLM for recommendation" splits by training method into three lines:
 
-**A separate line, multi-interest (kNN-Embed, etc.):** represents one user with multiple vectors. But these are clustered sub-tastes of the *known* history, **latent and uninterpretable**, and **cannot produce intents beyond known preference.**
+- **Line 1, Prompting (no training):** prompt an LLM to generate a profile/query, e.g. **LLM-REC** (expand item descriptions), **ONCE** (summarize history into a profile).
+  - *Gap*: the model itself never learns; it just follows a prompt, so quality is hit-or-miss and is never tuned toward "does this actually recommend well."
+- **Line 2, SFT (supervised fine-tuning):** e.g. **GenUP** (generate an NL profile, then fine-tune for POI recommendation).
+  - *Gap*: it teaches the model from "correct answers," but there is no correct answer for "what a good user profile looks like," so the model just copies the fixed style of its training examples and cannot learn anything better.
+- **Line 3, RL / preference alignment (train using "did it recommend well" as feedback), where we sit:** let the model improve itself from recommendation quality, exceeding the SFT ceiling.
+  - **GPT4Rec (2023)** founded "generate query then retrieve"; **GLoSS (2025)** upgrades the retriever to dense semantic retrieval.
+  - **Rec-R1 (2025, primary baseline):** trained with retrieval hit-rate as the reward, in a reinforcement-learning loop. **"Using RL to generate queries for recommendation" is mature here, hence not our selling point.**
+  - **LangPTune / LettinGo (2025):** also trained with RL/DPO, but they generate a user **profile** (not a query), scored by recommendation quality.
+  - *Gap*: whether it outputs a query or a profile, it produces just **one**, aimed at just **one** target: guessing the single item the user will click/buy next.
 
-### The Real Gap
+A separate idea, **multi-interest** (kNN-Embed, etc.), does give one user several vectors for several interests, but those vectors are **clustered from past behavior, so they are not human-readable (just numbers, not text), and they can only capture tastes the user has already shown, never an unfamiliar new area or something happening right now.**
 
-The entire generative-retrieval line (GPT4Rec/GLoSS/Rec-R1) is **all "predict the next real interaction," a single objective**, with no notion of multiple intents. Compress a user's coexisting intents into one objective, and the system learns only the dominant one (almost always continuing established preference); the rest are **structurally erased**: the surface meant to surface new content only returns near-neighbors of known preference. Multi-interest uses multiple vectors but stays **uninterpretable and trapped within known preference.** **We are the first to model personalized retrieval as multi-intent parallel, interpretable NL query generation.**
+**Shared blind spot:** across all three lines, every work produces a single query/profile serving a single target. Even those that produce several, or chase "diversity," only describe that same single target more fully; **none serves the different intents a user holds at the same time.** **None treats recommendation as "multi-intent parallel generation": a genuine gap in an already well-studied area.**
 
-**Evidence: multiple intents genuinely coexist in real data, this is not a hypothetical problem.** Mining real user clicks on MIND (news), all four intents are abundantly present (under strict no-future-leakage):
+---
+
+## Problem Statement
+
+**Multiple intents genuinely coexist in real data; this is not a hypothetical problem.** Mining real user clicks on MIND (news), all four intents are abundantly present (under strict no-future-leakage):
 
 | Intent | Personalized | Trending | Exploratory | Zeitgeist |
 |---|---|---|---|---|
 | Real target instances | 130,962 | 118,903 | 73,734 | 42,415 |
 
-Even the sparsest, Zeitgeist, has 40K+. Users *do* express multiple intents in parallel; collapsing them into one objective discards real demand, not an imagined one.
+Even the sparsest, Zeitgeist, has 40K+. Users *do* express multiple intents in parallel; collapsing them into one objective discards real demand.
 
+**The same holds across domains.** On Amazon Beauty (e-commerce) we likewise mine three clean sources (Personalized 117K / Exploratory 583K / Trending 112K), and **Trending overlaps Personalized by only 13%**: about 87% of trending purchases fall outside the user's historical categories, showing that "what's hot now" is a real intent independent of established taste, not a degenerate copy of popularity. The kinds of intent vary by domain (e-commerce has no Zeitgeist), but coexisting multi-intent is the constant.
 
-### Two Failures (mapping exactly to H1, H2)
-
-Compress multiple intents into one objective (a single flat query, or directly predicting the next interaction), and:
+**Compressing multiple intents into one objective produces two failures (mapping exactly to H1, H2):**
 
 1. **Source identity collapses** (→ H1): sharing one objective, the intent meant to explore can only retrieve near-neighbors of known preference.
 2. **No recourse when the profile is unreliable** (→ H2): the long-term profile and the current context may conflict, or the profile itself may be sparse or missing (cold start); personalized systems today **trust the profile unconditionally**, so they can neither judge whether long-term preference or current context is more reliable, nor reallocate retrieval effort across intents accordingly. The decision "should the system trust what it already believes about the user" simply cannot be expressed today.
@@ -158,14 +168,14 @@ A user who regularly buys lipstick and foundation.
 |---|---|---|
 | Personalized | matches history preference ✅ | matches history preference ✅ |
 | Exploratory | new category beyond history ✅ | new category beyond history ✅ |
-| Trending | global hot ✅ strong | time-window best-sellers ⚠️ weak |
+| Trending | global hot ✅ strong | 7-day best-sellers ✅ usable (13% overlap with P) |
 | Zeitgeist | entity burst (events) ✅ | ❌ no counterpart |
 
-> Concrete rules, continuous novelty, sampling strategy: in report. Honest note: e-commerce yields only ~2.5 distinguishable sources (no Zeitgeist, weak Trending), which is why the core claim sits on MIND, where source distinctiveness is high.
+> Concrete rules, continuous novelty, sampling strategy: in report. Honest note: e-commerce yields three clean sources (P/E/T; measured Trending overlaps P by only 13%; no Zeitgeist); the core claim still sits on MIND, which has all four sources and higher distinctiveness.
 
 ---
 
-## Done: Week 1-2 ✅ (De-risking)
+## Done: Data Validation ✅ (De-risking)
 
 Built and validated the full data pipeline on MIND-small (50K users, 157K impressions, 6 days). **No model trained yet**; this stage only proves the supervision signal exists.
 
@@ -182,7 +192,9 @@ Built and validated the full data pipeline on MIND-small (50K users, 157K impres
 
 **3. The problem is real (H1 motivation).** Flat-profile full-corpus retrieval (today's production approach) reaches only **Recall@20 ≈ 0.02**. This is the gap we target. *(An in-candidate rerank sanity check confirms correct wiring: dense > BM25, Personalized > Exploratory.)*
 
-**Bottom line: signal is present and clean, the status quo is clearly weak. GO.**
+**4. Validated across domains (Amazon Beauty).** The same source construction runs on e-commerce, cleanly yielding three sources (Personalized 117K / Exploratory 583K / Trending 112K), all far above the training need. Key check: **Trending overlaps Personalized by only 13%**, showing "what's hot now" is a real signal independent of established taste, not a degenerate copy of popularity. Produces a train-ready table (729K samples, with profile/session/three-source labels). *(H2's main evidence still lives on MIND: Amazon is review data and lacks real browsing sessions.)*
+
+**Bottom line: signal is present and clean (validated on two domains), the status quo is clearly weak. GO.**
 
 ---
 
