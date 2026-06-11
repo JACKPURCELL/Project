@@ -1,0 +1,44 @@
+# Config — Amazon Beauty secondary battleground (source construction feasibility)
+# All paths relative to project root.
+
+seed: 42
+
+paths:
+  project_root: "/Users/jcliang/Desktop/Project"
+  data_dir: "data/amazon_beauty"
+  train_csv: "data/amazon_beauty/Beauty_and_Personal_Care.train.csv"
+  valid_csv: "data/amazon_beauty/Beauty_and_Personal_Care.valid.csv"
+  test_csv: "data/amazon_beauty/Beauty_and_Personal_Care.test.csv"
+  meta_jsonl: "data/amazon_beauty/meta_Beauty_and_Personal_Care.jsonl"
+  processed_dir: "data/processed"
+  reports_dir: "reports"
+
+  # Step 1 outputs
+  interactions_parquet: "data/processed/amazon_interactions.parquet"
+  item_meta_parquet: "data/processed/amazon_item_meta.parquet"
+
+  # Step 2 outputs
+  targets_pe_parquet: "data/processed/amazon_targets_pe.parquet"
+
+  # Step 3 outputs
+  targets_trending_parquet: "data/processed/amazon_targets_trending.parquet"
+
+# Source construction params
+sources:
+  personalized_top_k_cat: 5      # history top-K finest-categories = "preferred"
+  exploratory_novelty_threshold: 0.5   # fallback continuous-novelty cutoff if binary too sparse
+
+trending:
+  window_a_days: 7
+  window_b_days: 30
+  quantile: 0.95                 # purchase count >= this quantile of in-window distribution
+  popularity_topx_pct: 0.05      # T-C: top-X% by cumulative rating_number
+  chosen_window: "A"             # DECISION: use 7-day (T-A) as the trending signal (per user)
+
+session:
+  last_k: 3                      # session = last-K purchases ...
+  within_days: 30                # ... INTERSECT within this many days before target (else empty)
+  profile_max_items: 50          # cap profile length (99% users are well under this)
+
+# Output: merged train-ready table
+paths_merged: "data/processed/amazon_dataset.parquet"
