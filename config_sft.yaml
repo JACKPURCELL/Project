@@ -1,0 +1,99 @@
+# Config for SFT warm-start data construction (MIND).
+# project_root is derived at runtime from each script's location (NOT hardcoded),
+# so the repo is portable. All paths below are relative to project_root.
+#
+# Parameters marked "DECISION" are the spec's §6 stop-and-ask points. They have
+# working defaults so the pipeline runs end-to-end; tune them per step before the
+# real run. Each is called out in the step's report.
+
+seed: 42
+
+paths:
+  processed_dir: "data/processed"
+
+  # --- Week 1-2 inputs (already produced; consumed read-only) ---
+  targets_parquet: "data/processed/targets.parquet"
+  news_meta_parquet: "data/processed/news_meta.parquet"
+  news_first_seen_parquet: "data/processed/news_first_seen.parquet"
+  behaviors_parquet: "data/processed/behaviors.parquet"
+  trending_context_parquet: "data/processed/trending_context.parquet"
+  zeitgeist_context_parquet: "data/processed/zeitgeist_context.parquet"
+
+  # --- SFT outputs ---
+  user_profiles_parquet: "data/processed/user_profiles.parquet"          # Step 0 (build_profiles.py)
+  sft_inputs_parquet: "data/processed/sft_inputs.parquet"                # Step 2
+  sft_conflict_samples_parquet: "data/processed/sft_conflict_samples.parquet"  # Step 2b
+  sft_pseudo_queries_parquet: "data/processed/sft_pseudo_queries.parquet"      # Step 3
+  sft_filtered_parquet: "data/processed/sft_filtered.parquet"            # Step 4
+  sft_train_jsonl: "data/processed/sft_train.jsonl"                      # Step 5
+
+sources: ["personalized", "exploratory", "trending", "zeitgeist"]
+
+# Interface = JOINT (matches the proposal): one row per user-moment; the prompt lists ALL
+# intents in [INTENT]; the target is one labeled query per intent. Every row emits 4 queries
+# (built from the per-source field even when that intent has no target click at the moment);
+# the recall filter validates only the intents that DO have a real target.
+joint: true
+
+# ---- LLM (Bedrock) — replaces every "GPT-4o" reference in the spec ----
+llm:
+  provider: "bedrock"
+  model_id: "us.anthropic.claude-sonnet-4-6"
+  region: "us-east-1"   # bearer-token auth via AWS_BEARER_TOKEN_BEDROCK (in env)
+
+# ---- Step 0: PROFILE summarization (user override of "raw history") ----
+profile:
+  summarize_max_items: 50   # cap recent history items fed to the summarizer (median=11, p95=109)
+  # How to render PROFILE into the prompt text. Both formats are stored per sample
+  # (profile_interests / profile_summary / profile_nl) so the train-time ablation can
+  # re-render from fields; this only picks the default rendering written into `prompt`.
+  render: "structured"      # "structured" (interests + summary) | "nl" | "both"
+
+# ---- Step 2: SESSION construction ----
+# MIND history has NO per-click timestamps, so "recent time window" can only be
+# approximated. We take the last <=max_clicks history items (already time-ordered =
+# most recent), and OPTIONALLY drop ones whose news first_seen is older than the
+# window (first_seen is a proxy for click recency). Step 2 reports non-empty rate
+# both with and without the window so the window can be tuned/disabled.
+session:
+  max_clicks: 3
+  apply_window: false       # DECISION: false = last <=3 by order; true = also require first_seen within window
+  window_hours: 72
+  include_missing_first_seen: true   # if a session item lacks first_seen, keep it (when apply_window)
+
+# ---- Step 2b: conflict / cold-start (Option B — situations only, no trust signal) ----
+conflict:
+  coldstart_keep_first_n: 2     # DECISION #7: truncate PROFILE to first N history clicks (1/2/3)
+  coldstart_session_n: 3        # next clicks after the truncation become SESSION
+  coldstart_min_target: 1       # need >=1 later click to use as target
+  coldstart_min_history: 8      # only synthesize from users with enough history to split cleanly
+  coldstart_sources: ["personalized"]   # which intent(s) synthesized cold-start serves
+  coldstart_max_synth: 20000    # cap on how many cold-start rows to synthesize (sampled)
+  # session-shift: history dominant category disjoint from the session's categories
+  shift_min_history: 5
+
+# ---- Step 3: pseudo-label query construction ----
+pseudo_query:
+  granularity: "category"   # DECISION #3: "category" | "subcategory" | "mixed"
+  combine_top_n_cats: 2     # if no single dominant category, combine up to N
+  variety: true             # deterministic per-sample framing variety (seeded)
+  bedrock_fallback: false   # DECISION #4: off by default (template is the main path)
+  bedrock_fallback_sources: []   # e.g. ["zeitgeist"] — only fall back on these sources
+
+# ---- Step 4: recall filter (frozen BGE) ----
+recall_filter:
+  retriever_model: "BAAI/bge-base-en-v1.5"
+  bge_query_prefix: "Represent this sentence for searching relevant passages: "
+  candidate_pool_k: 100     # DECISION #1: pool = source targets + sampled negatives, to this size
+  topk: 20                  # DECISION #1: a query passes if >=1 of its source targets is in top-K
+  min_hits: 1               # how many source targets must be recalled to keep the sample
+  encode_batch_size: 64
+  max_neg_pool: 4000        # corpus subsample to draw negatives from (speed; 0 = whole corpus)
+
+# ---- Step 5: sampling + assembly ----
+sampling:
+  per_source_target: 10000  # ~10K / source (keep all + report gap if short, e.g. Zeitgeist)
+  # DECISION #6: minimum share of conflict samples in the FINAL set (per source).
+  # Enforced as a floor: if natural rates already exceed these, nothing is forced.
+  min_coldstart_frac: 0.05
+  min_shift_frac: 0.15

@@ -1,0 +1,246 @@
+"""Shared helpers for the SFT data-construction pipeline.
+
+Portable project-root resolution, config loading, MIND parsing helpers, profile
+rendering, and the prompt-format builder. Imported by build_sft_inputs.py,
+build_conflict_samples.py, build_pseudo_queries.py, filter_by_recall.py, assemble_sft.py.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ["personalized", "exploratory", "trending", "zeitgeist"]
+
+
+def load_config() -> dict:
+    with open(PROJECT_ROOT / "config_sft.yaml") as f:
+        return yaml.safe_load(f)
+
+
+def ppath(rel: str) -> Path:
+    """Resolve a repo-relative path against the portable project root."""
+    return PROJECT_ROOT / rel
+
+
+# ---------- MIND parsing ----------
+
+def parse_history(s) -> list[str]:
+    if not s or (isinstance(s, float) and pd.isna(s)):
+        return []
+    return str(s).split()
+
+
+def parse_impressions(s) -> list[tuple[str, int]]:
+    """'-'-suffixed impression tokens -> [(news_id, label)]."""
+    if not s or (isinstance(s, float) and pd.isna(s)):
+        return []
+    out = []
+    for tok in str(s).split():
+        dash = tok.rfind("-")
+        if dash <= 0:
+            continue
+        try:
+            out.append((tok[:dash], int(tok[dash + 1:])))
+        except ValueError:
+            continue
+    return out
+
+
+# ---------- Category helpers ----------
+
+def category_counter(news_ids, cat_of: dict) -> Counter:
+    return Counter(cat_of[n] for n in news_ids if cat_of.get(n))
+
+
+def top_categories(news_ids, cat_of: dict, k: int) -> list[str]:
+    return [c for c, _ in category_counter(news_ids, cat_of).most_common(k)]
+
+
+# ---------- PROFILE rendering ----------
+
+def render_profile(prof_row: dict, mode: str) -> str:
+    """Render a stored profile (interests / summary / nl fields) into prompt text.
+
+    mode: "structured" -> 'INTERESTS: ...\\nSUMMARY: ...'
+          "nl"         -> the NL paragraph
+          "both"       -> structured + NL
+    Falls back gracefully when fields are missing (cold-start / empty profile).
+    """
+    interests = prof_row.get("interests")
+    if interests is None:
+        interests = prof_row.get("profile_interests")
+    if interests is None:
+        interests = []
+    if hasattr(interests, "tolist"):  # numpy array from parquet
+        interests = interests.tolist()
+    interests = [str(x) for x in interests]
+    summary = (prof_row.get("profile_summary") or "").strip()
+    nl = (prof_row.get("profile_nl") or "").strip()
+
+    if not interests and not summary and not nl:
+        return "none"
+
+    structured = ""
+    if interests or summary:
+        parts = []
+        if interests:
+            parts.append("INTERESTS: " + ", ".join(interests))
+        if summary:
+            parts.append("SUMMARY: " + summary)
+        structured = "\n".join(parts)
+
+    if mode == "nl":
+        return nl or structured or "none"
+    if mode == "both":
+        return "\n".join(x for x in (structured, nl) if x) or "none"
+    # default: structured
+    return structured or nl or "none"
+
+
+def render_session(session_items: list[str], title_of: dict, cat_of: dict) -> str:
+    """Render SESSION as '[category] title' lines; 'none' if empty (spec: empty => 'none')."""
+    if not session_items:
+        return "none"
+    lines = []
+    for nid in session_items:
+        t = title_of.get(nid)
+        if t:
+            lines.append(f"- [{cat_of.get(nid, '?')}] {t}")
+    return "\n".join(lines) if lines else "none"
+
+
+# ---------- Prompt assembly (the 4-field SFT input; spec §3) ----------
+
+INTENT_LABEL = {
+    "personalized": "Personalized",
+    "exploratory": "Exploratory",
+    "trending": "Trending",
+    "zeitgeist": "Zeitgeist",
+}
+
+
+def build_prompt(profile_text: str, session_text: str, context_text: str, source: str) -> str:
+    """Per-intent prompt: a single [INTENT] (the original SFT-spec format)."""
+    ctx = context_text.strip() if context_text else ""
+    if not ctx:
+        ctx = "none"
+    return (
+        f"[PROFILE]\n{profile_text}\n\n"
+        f"[SESSION]\n{session_text}\n\n"
+        f"[CONTEXT]\n{ctx}\n\n"
+        f"[INTENT] {INTENT_LABEL[source]}"
+    )
+
+
+def build_joint_prompt(profile_text: str, session_text: str, context_text: str,
+                       sources: list[str]) -> str:
+    """Joint prompt: list ALL intents in [INTENT] (matches the proposal interface —
+    one policy generates one query per intent each time). CONTEXT carries the shared
+    per-time signals (trending + zeitgeist) for whichever intents need them."""
+    ctx = context_text.strip() if context_text else ""
+    if not ctx:
+        ctx = "none"
+    labels = ", ".join(INTENT_LABEL[s] for s in sources)
+    return (
+        f"[PROFILE]\n{profile_text}\n\n"
+        f"[SESSION]\n{session_text}\n\n"
+        f"[CONTEXT]\n{ctx}\n\n"
+        f"[INTENT] {labels}"
+    )
+
+
+def build_joint_completion(query_by_source: dict, sources: list[str]) -> str:
+    """One labeled query per intent (the target output for a joint sample)."""
+    return "\n".join(f"{INTENT_LABEL[s]}: {query_by_source[s]}" for s in sources if s in query_by_source)
+
+
+def join_contexts(trending_text: str, zeitgeist_text: str) -> str:
+    """Merge the two per-time contexts into the single CONTEXT field of a joint prompt."""
+    parts = []
+    if trending_text and trending_text.strip():
+        parts.append("TRENDING: " + trending_text.strip())
+    if zeitgeist_text and zeitgeist_text.strip():
+        parts.append("ZEITGEIST: " + zeitgeist_text.strip())
+    return "\n".join(parts)
+
+
+# ---------- Pseudo-query construction (shared by Step 3 + example renderer) ----------
+# Human-readable phrases for MIND's ~17 top-level categories.
+CAT_PHRASE = {
+    "news": "news and current affairs", "sports": "sports", "finance": "finance and business",
+    "travel": "travel", "lifestyle": "lifestyle", "video": "video features",
+    "foodanddrink": "food and drink", "weather": "weather", "autos": "automotive",
+    "health": "health and wellness", "entertainment": "entertainment", "tv": "television",
+    "music": "music", "movies": "movies", "kids": "kids and family", "games": "gaming",
+    "northamerica": "regional news", "middleeast": "regional news",
+}
+
+TEMPLATES = {
+    "personalized": ["{topic} stories and updates", "the latest {topic} coverage",
+                     "in-depth {topic} reporting"],
+    "exploratory": ["discover {topic} beyond my usual reading", "something new in {topic}",
+                    "explore {topic} stories"],
+    "trending": ["trending {topic} stories right now", "the most popular {topic} news today",
+                 "what everyone is reading in {topic}"],
+    "zeitgeist": ["breaking {topic} events happening now", "current {topic} developments in the news",
+                  "today's major {topic} stories"],
+}
+
+
+def cat_phrase(cat: str) -> str:
+    return CAT_PHRASE.get(cat, (cat or "general").replace("-", " "))
+
+
+def join_phrases(phrases: list[str]) -> str:
+    phrases = [p for p in phrases if p]
+    if not phrases:
+        return "general interest"
+    if len(phrases) == 1:
+        return phrases[0]
+    return ", ".join(phrases[:-1]) + " and " + phrases[-1]
+
+
+def context_categories(context_text: str, top_n: int) -> list[str]:
+    """Pull category names out of a trending-context string's 'categories: a (n), b (n)' head."""
+    if not context_text:
+        return []
+    low = context_text.lower()
+    cats = [c for c in CAT_PHRASE if c in low]
+    # rank by first appearance (proxy for prominence in the 'Top trending categories:' list)
+    cats.sort(key=lambda c: low.find(c))
+    return cats[:top_n]
+
+
+def build_query_for_source(source: str, *, profile_cats, target_cats, context_cats,
+                           session_cats, top_n: int, variety_key: int, variety: bool) -> str:
+    """Per-source category-level query. Every intent yields a query even with no target,
+    by falling back to its natural field (spec §2.2). Never uses target titles."""
+    if source == "personalized":
+        base = profile_cats or session_cats or target_cats
+    elif source == "exploratory":
+        # novel categories: target's (if present) else session cats not in profile
+        base = target_cats or [c for c in session_cats if c not in set(profile_cats)] or session_cats
+    elif source == "trending":
+        base = context_cats or target_cats or profile_cats
+    else:  # zeitgeist
+        base = context_cats or target_cats or profile_cats
+    phrases = [cat_phrase(c) for c in (base[:top_n] if base else [])]
+    topic = join_phrases(phrases)
+    opts = TEMPLATES[source]
+    tmpl = opts[variety_key % len(opts)] if variety else opts[0]
+    return tmpl.format(topic=topic)
+
+
+# ---------- Lookups ----------
+
+def load_news_lookups(news_meta: pd.DataFrame) -> dict:
+    return {
+        "title_of": dict(zip(news_meta["news_id"], news_meta["title"])),
+        "cat_of": dict(zip(news_meta["news_id"], news_meta["category"])),
+        "sub_of": dict(zip(news_meta["news_id"], news_meta["subcategory"])),
+        "abstract_of": dict(zip(news_meta["news_id"], news_meta["abstract"])),
+    }

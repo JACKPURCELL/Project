@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/jcliang/miniconda3/envs/common/bin/python -u -)"
+    ]
+  }
+}
