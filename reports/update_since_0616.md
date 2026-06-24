@@ -1,9 +1,11 @@
 # 进展汇报 — 6/16 → 6/23（多意图 query 生成）
 
-> **一句话**：把项目从"设计 + 模板伪标签"推进到**完整的 SFT warm-start 闭环已跑通**——
-> 5000 用户画像 → LLM 教师 query → 训出 Qwen3-4B policy → 在 held-out 用户上评估。
-> SFT 模型在 **3/4 意图上超过教师、逼近 oracle 天花板**，并精确暴露了 RL 阶段要主攻的弱项。
-> 下一步 propose：**GRPO RL（recall 当 reward）**。
+> **一句话**：跑通了**完整闭环**——5000 画像 → LLM 教师 query → 训 Qwen3-4B → held-out 评估，
+> 且建立了完备的 baseline/metric 体系。**核心假设 H1（多意图 union 覆盖 ~1.5× 单目标）经真实数据验证、稳健成立。**
+> 一个**关键负结果**：当前 teacher（Sonnet-4.6）弱于 base，"模仿式 SFT"对强 base 无正收益——
+> 这把方案逻辑清晰地推向 **RL：用冻结 BGE recall 当 reward，直接优化、绕开弱 teacher**。
+>
+> *（注：此前"SFT 超教师"的乐观结论源于一个 LoRA-merge bug，已修复并用 base zero-shot 对照重评，见 §5。）*
 
 ---
 
@@ -48,16 +50,16 @@
             │  trained policy
             ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ ⑥ 评估 (held-out 159 用户)                    eval_sft_model.py  (冻结 BGE)     │
-│    对比: B3 floor → Teacher → SFT → B4 oracle                                  │
-│    两个 metric × 两个协议  →  3/4 意图超教师, 逼近 oracle                       │
+│ ⑥ 评估 (held-out 159 用户)              eval_sft_model.py  (冻结 BGE)           │
+│    对比: B3 floor → Base 0-shot → Teacher → SFT → B4 oracle                    │
+│    真实结论: H1 稳健(~1.5×); teacher 弱于 base → 模仿式 SFT 无正收益            │
 └──────────────────────────────────────────────────────────────────────────────┘
             │
             ▼
-        ⑦ 下一步: GRPO RL —— 冻结 BGE recall 当 reward, 从 SFT 续训 (§7)
+        ⑦ 下一步: 修数据(self-distill≥base) + 转 2B + GRPO RL (recall 当 reward, §6)
 ```
 
-*①–③ = 数据/伪标签构建（Bedrock）；④–⑤ = 训练（verl, 本地 GPU）；⑥ = 评估；⑦ = RL（Pending）。*
+*①–③ = 数据/伪标签构建（Bedrock）；④–⑤ = 训练（verl, 本地 GPU）；⑥ = 评估（含 base 对照）；⑦ = RL。*
 
 ---
 
@@ -140,7 +142,7 @@ target 到底是哪些点击，由**协议**决定，**和上面 Metric 1/2 正�
 两组角色：**B1/B2 = 单 query**（一条应付全部意图，作 H1 的"单目标"对照）；**B3/B4 = 每意图一条**（给 per-source 划地板/天花板区间）。
 B2 用 BM25 是因为 Rec-R1 长 query 是 lexical-dense 的，BM25 是它的原生 retriever；公平性靠同 top-K + 同 ground-truth（§2）。
 
-**B3 模板细节（§6 当 floor 用的就是它）**：每个意图一句手写模板，`{c}` 占位符**只从输入侧填**类目（不看 target）：
+**B3 模板细节（§5 当 floor 用的就是它）**：每个意图一句手写模板，`{c}` 占位符**只从输入侧填**类目（不看 target）：
 
 | 意图 | 模板 | `{c}` 类目来源 |
 |---|---|---|
@@ -171,96 +173,75 @@ B2 用 BM25 是因为 Rec-R1 长 query 是 lexical-dense 的，BM25 是它的原
 
 ## 5. SFT 结果 — held-out 159 用户 / 238 moment
 
-对比链：**B3 floor → Teacher(SFT 模仿的对象) → SFT(我们的模型) → B4 oracle 天花板**。
-所有方法在同一批 moment 重算，内部可比。**两个 metric 都看**（定义和例子见 §2），完整表见 `reports/eval_sft_table.md`。
+> ⚠️ **重要修正（覆盖此前的乐观结论）**：之前报的"SFT 3/4 意图超教师、逼近 oracle"是**错的**——
+> verl 的 LoRA merge **没生效**（导出的 `merged_hf` 权重与 base 逐位相同，`||merged−base||=0`），
+> 当时评的其实是 **base 模型**。用 PEFT 手动重新 merge（`merged_fixed`，`||merged−base||≈0.28` ✅）后重评，
+> 真实结论变了。**抓出这个 bug 的正是新加的 base zero-shot 对照**（它和"SFT"输出 100% 相同 → 露馅）。
 
-> **为何不列 B1/B2**：①B3 是更强、更公平的地板（prompt-engineered 每意图模板 > B1 朴素拼历史），当 floor 对 SFT 更严格；
-> ②B2 是 BM25，与本表全 BGE 的方法不同 retriever，Need Training, Will do later；
-> ③"单 vs 多意图"的对照已由 Metric 2 的 **SINGLE 锚点**（SFT 自己只用一条 query）承担，比外部 B1 更直接。
+对比链：**B3 floor → Base 0-shot（同模型同 prompt，未训练）→ Teacher（SFT 模仿对象）→ SFT（真实）→ B4 oracle**。
+base zero-shot 是**关键控制组**：和 SFT 同一个 Qwen3-4B、同 prompt、同 div，唯一差别 = 有没有用我们的数据训过。完整表见 `reports/eval_sft_table.md`。
 
-### 主线一 = 1-A：Metric 1 × Protocol A — 每个意图单独都 work
+### 主线一 = 1-A：Metric 1 × Protocol A（per-source R@1，每意图取最优 div）
 
-**Recall@1（检索深度 top-1，最能区分）：**
-
-> 注：每个意图我们都测了 **div=0.8/0.5/0.2 三档、各自独立一行**（完整见 `eval_sft_table.md`，
-> 无平均无合并）。下表「最佳」= 该意图在三档中最高的那一档（Pers/Zeit 取 div0.2，Tren/Expl 取 div0.5）。
-> 规律：div 越小（越具体）大体 recall 越高，印证 `<div>` 设计有效。
-
-| 意图 | B3 floor | Teacher 最佳 | **SFT 最佳** | B4 oracle | 解读 |
+| 意图 | B3 floor | **Base 0-shot** | Teacher | **SFT（真实）** | B4 oracle |
 |---|---|---|---|---|---|
-| **Personalized** | 0.068 | 0.168 | **0.214** | 0.226 | 几乎贴满天花板 ✅ |
-| **Trending** | 0.070 | 0.097 | **0.260** | 0.263 | **学生 2.7× 超老师，逼近 oracle** ✅ |
-| **Zeitgeist** | 0.079 | 0.129 | **0.193** | 0.243 | 稳超老师 ✅ |
-| **Exploratory** | 0.125 | 0.106 | 0.100 | 0.319 | **回退，离 oracle 最远** ⚠️ |
+| **Personalized** | 0.068 | **0.214** | 0.168 | 0.180 | 0.226 |
+| **Trending** | 0.070 | **0.260** | 0.097 | 0.093 | 0.263 |
+| **Zeitgeist** | 0.079 | **0.193** | 0.129 | 0.171 | 0.243 |
+| **Exploratory** | 0.125 | 0.100 | 0.106 | **0.125** | 0.319 |
 
-1. **3/4 意图"学生超老师"。** Personalized 贴住 oracle、Trending 暴涨、Zeitgeist 稳超——
-   模型从多条教师样本里学到了比任一单条教师 query 更好的泛化。**没有 reward-hacking**（不看 target、靠 profile/context 也能逼近 oracle）。
-2. **Exploratory 是明确短板。** SFT(0.10) 不仅没超教师，在 Protocol B R@5 甚至从教师的 0.63 掉到 0.35、**低于模板 floor 0.51**。原因：exploratory 要"跳出惯常品类"、标签方差最大，greedy SFT 倾向收敛到保守/高频模式，把发散性磨平了。
+**真实结论（要诚实讲）：**
+1. **Base 模型本身已经很强**（Trending/Zeitgeist/Personalized 都接近 oracle）——之前误当成"SFT 战果"的，全是 base 的能力。
+2. **SFT 反而略低于 base**（3/4 意图）。根因看表就懂：**Teacher（Sonnet-4.6）各意图 R@1 普遍低于 Base 0-shot**（Trending 0.09 vs 0.26、Zeitgeist 0.13 vs 0.19）——**强 base 模仿弱 teacher，被往下拽**。这是经典的"teacher 弱于 student 时蒸馏有害"。
+3. 唯一 Exploratory 持平（SFT 0.125 = base 最优档），但离 oracle 0.319 仍很远。
 
-#### div 三档各自的结果（SFT，Protocol A R@1）
+→ **直接含义：以"模仿 Sonnet-4.6 单条 query"为目标的 SFT warm-start，对这个已经很强的 base 不成立。**（详见 §6 路线调整。）
 
-上表的"SFT 最佳"是每意图在三档里取最高。下面把 **SFT 在 div=0.8/0.5/0.2 三档各自**的 per-source recall 列开（无合并），看 `<div>` 粒度的趋势：
+### 主线二 = 2-B：Metric 2 × Protocol B — 多意图 union > 单一目标（H1 仍然成立！）
 
-| 意图 | div0.8（宽/类目级） | div0.5（中/子话题） | div0.2（窄/具体实体） | 最优档 |
-|---|---|---|---|---|
-| **Personalized** | 0.190 | 0.181 | **0.214** | div0.2 |
-| **Trending** | 0.153 | **0.260** | 0.237 | div0.5 |
-| **Zeitgeist** | 0.093 | 0.164 | **0.193** | div0.2 |
-| **Exploratory** | 0.050 | **0.100** | 0.098 | div0.5 |
-
-- **总体：div 越小（越具体）recall 越高** —— Personalized/Zeitgeist 在最窄的 div0.2 最好，证明"具体到实体/事件"的 query 召回更准，`<div>` 控制粒度的设计有效。
-- **Trending/Exploratory 在 div0.5 见顶**：太窄（0.2）反而略降——热门/探索本就偏"话题面"而非单一实体，中等粒度最贴合。
-- **启示**：最优 div **因意图而异**，不存在全局最佳档 → 正好支撑"让 div 成为策略的一部分、由模型/RL 自己选粒度"，而非写死一档。
-
-### 主线二 = 2-B：Metric 2 × Protocol B — 多意图 union > 单一目标（H1）
-
-分母 = 整个 moment 的 next-5 目标集 T(m)。**MULTI** = 4 意图 query 合并（union-over-queries）；
-**SINGLE** = 只用 personalized 一条 query 覆盖全部 T(m)。**R@5 总覆盖：**
+H1 是**接口层面**的事实，与"谁当 policy"无关 → 不受 merge bug 影响。分母 = next-5 全集 T(m)；
+**MULTI** = 4 意图 query union，**SINGLE** = 只用 personalized 一条。**R@5 总覆盖：**
 
 | 方法 | MULTI（4 意图） | SINGLE（单 query） | 倍数 |
 |---|---|---|---|
 | B3 floor | 0.500 | 0.337 | 1.48× |
+| Base 0-shot div0.2 | 0.585 | 0.421 | 1.39× |
 | Teacher div0.5 | 0.626 | 0.390 | **1.61×** |
-| **SFT div0.2** | **0.585** | 0.421 | 1.39× |
+| SFT div0.2 | 0.592 | 0.395 | **1.50×** |
 | B4 oracle | 0.627 | 0.447 | 1.40× |
 
-→ **所有方法下，多意图 union 的总覆盖都 ~1.4–1.6× 碾压最佳单 query。** SFT 的 MULTI@5 = 0.585，
-已逼近 oracle 的 0.627，远超自己单 query 的 0.421。**这就是量化的 H1：一个再好的单一目标也盖不住并存意图。**
-
-**为什么只用 2-B 讲 H1（§2.3 的预告，这里给数字）**：在 Protocol A 下 MULTI 反而略低于 SINGLE
-（SFT div0.2：MULTI@5 0.433 < SINGLE 0.477）——A 是单屏 ~24 候选、target 全是当前屏的同质点击，
-RRF 融合 4 条意图 query 时，3 条"非本屏意图"的 query 引入噪声、稀释了排序。多意图覆盖的优势天然只在
-**跨屏的 Protocol B** 显现（单屏 rerank 里目标本就同质），这正是 H1 走 2-B 的原因。
+→ **不管用哪个模型当 policy，多意图 union 的总覆盖都 ~1.4–1.6× 碾压最佳单 query。**
+**这就是量化的 H1：一个再好的单一目标也盖不住并存意图**——而且这个结论稳健，不依赖 SFT 是否成功。
 
 ### 小结
-整体落在 floor 与 ceiling 之间偏上，符合 warm-start 预期：给 RL 一个远高于地板的起点。
-Metric 1 证明*每个意图单独都 work*，Metric 2 证明*多意图合起来 1.4–1.6× 超单目标*。
+- **坏消息**：以"模仿 Sonnet-4.6"为目标的 SFT，对这个强 base **没有正收益**（teacher 偏弱）。
+- **好消息**：① 项目的核心假设 **H1（多意图 > 单目标，~1.5×）依然成立且稳健**；② base 离 oracle 仍有可观 gap（尤其 Exploratory 0.10→0.32），**这正是 RL 用 recall 当 reward 该补的空间**——RL 不需要 teacher，直接奖励高 recall 的 query。
 
 ---
 
-## 6. 下一步路线图（RL 先不急，分三步走）
+## 6. 下一步路线图（依据真实结果调整）
 
-SFT 闭环已验证可行。**GRPO 不急着上**，先把数据链路和模型基座打扎实，再进 RL。
+真实结果改变了优先级：**"模仿 Sonnet-4.6"的 SFT 对强 base 没有正收益**，但 **H1 稳健、base 离 oracle 仍有大 gap**。所以重心从"warm-start SFT"转向**用 recall 信号直接优化**。
 
-### Step 1 — 扩数据 + 完善数据链路（先做）
+### Step 1 — 修数据质量：让监督信号 ≥ base（不能再让模型变差）
 
-- **生成更多教师 query**：当前只有 2,363 moment（来自 5,000 画像，且受 per-source 采样配额限制）。扩到更大规模，让 SFT/RL 有更厚的数据。
-- **完善链路**：把 ①画像 → ②组装 → ③教师 query → ④训练集 串成更顺、可复跑的流程；补齐目前缺的环节（如冷启动/会话漂移样本进入教师生成、画像覆盖率提升）。
-- **目的**：数据是地基，先把量和质做上去，RL 才有稳定的起点和上限。
+问题根因是 **teacher 弱于 base**。两条路（可并行）：
+- **A. self-distill / 拒绝采样（推荐）**：用 base 自己对每个 moment 多采样几条 query → 冻结 BGE 打 recall 分 → **只保留 recall 高于 base 平均的样本**当 SFT 标签。这样监督信号天然 ≥ base，SFT 不会再倒退（STaR / rejection-sampling 思路）。
+- **B. 换更强 teacher**：换更强模型或给 teacher 喂更好的上下文；但只要 teacher 仍可能弱于 base，就还有倒退风险，不如 A 稳。
 
 ### Step 2 — 模型瘦身：修 Qwen3.5-2B 兼容性后转回 2B
 
-- **动机**：当前 **Qwen3-4B 可能偏大**（RL 阶段 rollout 成本高、迭代慢）；proposal 设定的是 **≤2B policy**。
-- **现状**：原计划的 **Qwen3.5-2B 与 verl 训练框架有兼容性问题**（其 chat template 硬约束 system 必须在首位 / 必须有 user turn，与 verl 0.9 逐-turn 渲染冲突——见 §4 踩坑），才临时换到 4B。
-- **计划**：修复该兼容性（patch verl 的逐-turn 渲染 / 调整 chat template / 或换 2B 的等价模型），**转回 ~2B 基座**，让模型规模回到 proposal 设定、降低 RL 成本。
+- **动机**：当前 Qwen3-4B 偏大（RL rollout 成本高）；proposal 设定 **≤2B policy**。
+- **现状**：Qwen3.5-2B 的 chat template 硬约束与 **verl 0.9 逐-turn 渲染**冲突（见 §4 踩坑），才临时用 4B。
+- **计划**：修复兼容性（patch verl 逐-turn 渲染 / 调 template / 或换等价 2B），转回 ~2B。
 
-### Step 3 — RL（GRPO）
+### Step 3 — RL（GRPO）：这才是主引擎
 
-- **核心动机**：SFT 给出非零起点，但留下两块 headroom——① **Exploratory 被磨平**（最该用 reward 顶起来：recall 直接奖励"跳得准"的发散 query）；② 其余意图距 oracle 仍有最后一截。
-- **方案**：verl GRPO + vllm rollout，**冻结 BGE recall 当 reward**，从 SFT 的 LoRA/merged 续训。
-- **预期故事**：RL 把 Exploratory 从"低于 floor"拉回"接近 oracle"，并把 aggregate 覆盖率从 SFT 推向 H1 上限。
+- **为何 RL 是核心**：base 离 oracle 仍有大 gap（Exploratory 0.10→0.32、各意图都有空间），而 **RL 不需要 teacher**——直接用 recall 当 reward 奖励"召回高"的 query，绕开了"teacher 比 base 弱"的死结。
+- **方案**：verl GRPO + vllm rollout，**冻结 BGE recall 当 reward**。起点可以是 **base 直接上**（既然 SFT 无正收益），或 Step 1 修好数据后的轻量 SFT。
+- **预期故事**：RL 把各意图从 base 水平推向 oracle，并把 aggregate 覆盖率推向 H1 上限。
 
-> 备注：Exploratory 回退值得在 RL 前做一次小 ablation（采样温度 / 是否分意图分别训）确认是 SFT 拟合问题而非数据问题。
+> **关于 SFT 的定位**：这次"SFT 倒退"不是失败，而是一个**有价值的负结果**——它证明对强 base 而言，*模仿一个更弱的 teacher 有害*，从而把方案逻辑从"先模仿再强化"清晰地推向"**直接用任务信号（recall）强化**"。这反而让 RL-centric 的故事更硬。
 
 ---
 

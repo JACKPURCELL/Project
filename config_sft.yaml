@@ -117,6 +117,23 @@ llm_query:
   by_user_json: "data/processed/llm_queries_by_user.json"   # derived view 1
   by_source_prefix: "data/processed/llm_queries_"           # derived view 2 -> _<source>.jsonl x4
 
+# ---- Step 3-LLM (ALT generator): TARGET-based teacher (distillation) ----
+# Queries are built FROM the next-5 clicked news (the teacher SEES the answer; this is a
+# distillation signal, NOT an "input-only" teacher). Each clicked news carries its intent
+# tag(s); the teacher writes 3 div queries per news. Separate cache/version so it NEVER
+# clobbers llm_query. Sampling knobs (test_per_source / prefer_profiled) are read from
+# llm_query above, so both generators cover the SAME moments (head-to-head comparable).
+llm_query_target:
+  gen_version: "t1"             # bump when prompt changes; stored per row for clean resume
+  workers: 16
+  max_tokens: 900               # up to 5 news x 3 div per moment -> a bit more output room
+  temperature: 0.4
+  abstract_chars: 200           # truncate each article's abstract fed to the teacher
+  backup_every_moments: 10      # rolling .bak snapshot every N moments (overwrite, not stacked)
+  cache_jsonl: "data/processed/cache/llm_queries_target.jsonl"     # source of truth (append-only)
+  by_user_json: "data/processed/llm_queries_target_by_user.json"   # derived view 1
+  by_source_prefix: "data/processed/llm_queries_target_"           # derived view 2 -> _<source>.jsonl
+
 # ---- Step 5-LLM: verl SFT parquet (chat messages; Plan A = 1 row per moment x intent x div) ----
 sft_verl:
   base_model: "Qwen/Qwen3-4B-Instruct-2507"  # Qwen3 non-thinking instruct. Switched off Qwen3.5-2B
