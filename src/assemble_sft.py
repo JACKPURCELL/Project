@@ -25,7 +25,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sft_common import (  # noqa: E402
     SOURCES,
-    build_joint_completion,
+    build_joint_completion_multi,
     build_joint_prompt,
     load_config,
     load_news_lookups,
@@ -83,14 +83,16 @@ def main() -> None:
             profile_text = render_profile(prof, render_mode)
             session_text = render_session(list(r.session_items), title_of, cat_of)
             prompt = build_joint_prompt(profile_text, session_text, getattr(r, "context_text", ""), SOURCES)
-            qbs = {s: getattr(r, f"query_{s}") for s in SOURCES}
-            completion = build_joint_completion(qbs, SOURCES)
+            qbs = {s: list(getattr(r, f"queries_{s}")) for s in SOURCES}
+            completion = build_joint_completion_multi(qbs, SOURCES)
             rec = {
                 "prompt": prompt,
                 "completion": completion,
                 "sample_kind": getattr(r, "sample_kind", "continuation"),
                 "user_id": r.user_id,
                 "impression_id": int(r.impression_id),
+                "n_queries": sum(len(qbs[s]) for s in SOURCES),
+                "alloc": {s: len(qbs[s]) for s in SOURCES},
                 # per-intent quality signal (validated only where a target existed)
                 "intent_meta": {s: {
                     "has_target": bool(getattr(r, f"has_{s}", False)),
@@ -107,7 +109,9 @@ def main() -> None:
     print("\n" + "=" * 72)
     print("STEP 5 — FINAL JOINT SFT SET")
     print("=" * 72)
-    print(f"written: {n:,} joint samples (each = 4 queries) -> {out_path}")
+    total_q = sum(final[f"queries_{s}"].map(len).sum() for s in SOURCES) if len(final) else 0
+    print(f"written: {n:,} joint samples ({total_q:,} queries total, "
+          f"mean {total_q/max(1,n):.2f}/sample) -> {out_path}")
     if gap:
         print(f"  SHORT by {gap:,} vs target {total_target:,} — kept all available")
     total = len(final)

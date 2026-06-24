@@ -79,7 +79,8 @@ def main() -> None:
     cand_users = [u for u, h in hist_of.items() if len(h) >= min_hist]
     rng.shuffle(cand_users)
 
-    empty_cols = {f"target_{s}": [] for s in SOURCES}
+    min_per = int(cfg["allocation"]["min_per_intent"])
+    max_per = int(cfg["allocation"]["max_per_intent"])
     cs_rows = []
     for uid in cand_users:
         if len(cs_rows) >= cap:
@@ -90,6 +91,7 @@ def main() -> None:
         later = h[keep_n + sess_n:]
         if len(session_items) < 1 or len(later) < min_tgt:
             continue
+        p_target = later[:5]                       # later clicks -> personalized target
         row = {
             "impression_id": -1,
             "user_id": uid,
@@ -102,10 +104,15 @@ def main() -> None:
             "profile_summary": "",
             "profile_nl": "",
             "context_text": "",
-            **{k: list(v) for k, v in empty_cols.items()},
+            **{f"target_{s}": [] for s in SOURCES},
+            # cold-start serves Personalized; alloc floats with its future count, others floored
+            **{f"alloc_{s}": min_per for s in SOURCES},
+            "future_all": p_target,
+            "n_future": len(p_target),
             "sample_kind": "cold_start",
         }
-        row["target_personalized"] = later[:5]   # later clicks -> personalized target
+        row["target_personalized"] = p_target
+        row["alloc_personalized"] = max(min_per, min(len(p_target), max_per))
         cs_rows.append(row)
 
     cs_df = pd.DataFrame(cs_rows, columns=inputs.columns)

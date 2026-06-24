@@ -1,16 +1,14 @@
-"""SFT Step 4 — recall quality filter on JOINT rows with a frozen BGE retriever (spec §2.3).
+"""SFT Step 4 — recall filter on JOINT rows with VARIABLE per-intent query lists (frozen BGE).
 
-Each joint row has 4 queries. For every intent that HAS a real target at that moment, build a
-candidate pool (its targets + sampled negatives to candidate_pool_k), encode with frozen
-BAAI/bge-base-en-v1.5 (CLS pooling, query-side instruction prefix), and mark that intent
-passed iff >=min_hits of its targets are in the query's top-K. Intents with no target are not
-validated (kept as-is — the model still must emit a query for them).
+Each row has queries_<source> = list of queries for that intent. For each intent WITH a real
+future target, we validate its query list: encode all queries, build the candidate pool
+(targets + sampled negatives to candidate_pool_k), and mark the intent passed iff the BEST of
+its queries recalls >=min_hits of its targets in top-K. Per-intent pass + best-recall stored.
 
-A row is KEPT if at least one target-bearing intent passes (keep_if_any_pass), else dropped.
-Per-intent pass flags (pass_<source>) are stored so Step 5 can decide which queries to emit.
+Row kept if >=1 target-bearing intent passes. Intents without a target are kept as-is (the
+model still emits their queries).
 
-Run: python src/filter_by_recall.py            (full; GPU + cached corpus emb)
-     python src/filter_by_recall.py --limit 1000   (smoke)
+Run: python src/filter_by_recall.py [--limit N]
 """
 from __future__ import annotations
 
@@ -53,14 +51,13 @@ class BGEEncoder:
                                max_length=256, return_tensors="pt").to(self.device)
                 cls = self.model(**enc).last_hidden_state[:, 0]
                 out.append(cls.cpu().numpy().astype(np.float32))
-        return l2norm(np.concatenate(out, axis=0))
+        return l2norm(np.concatenate(out, axis=0)) if out else np.zeros((0, 768), np.float32)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
-
     cfg = load_config()
     paths = cfg["paths"]
     rf = cfg["recall_filter"]
@@ -91,14 +88,24 @@ def main() -> None:
                     else rng.choice(len(all_ids), size=min(max_neg, len(all_ids)), replace=False))
     pool_k, topk, min_hits = int(rf["candidate_pool_k"]), int(rf["topk"]), int(rf["min_hits"])
 
-    # Encode each source's queries once.
-    q_emb = {s: enc.encode(df[f"query_{s}"].tolist(), is_query=True) for s in SOURCES}
+    # Flatten all queries across rows×sources, encode once, then index back.
+    flat_q, flat_idx = [], []   # flat_idx = (row_i, source, q_j)
+    for i, r in enumerate(df.itertuples(index=False)):
+        for s in SOURCES:
+            for j, q in enumerate(getattr(r, f"queries_{s}")):
+                flat_q.append(q)
+                flat_idx.append((i, s, j))
+    print(f"  encoding {len(flat_q):,} queries across {len(df):,} rows...")
+    qemb = enc.encode(flat_q, is_query=True)
+    # group query embeddings by (row, source)
+    q_by_rs: dict = {}
+    for k, (i, s, j) in enumerate(flat_idx):
+        q_by_rs.setdefault((i, s), []).append(qemb[k])
 
-    print("  scoring per-intent recall...")
+    print("  scoring per-intent recall (best query per intent)...")
     pass_cols = {f"pass_{s}": np.zeros(len(df), dtype=bool) for s in SOURCES}
     recall_cols = {f"recall_{s}": np.full(len(df), np.nan, dtype=np.float32) for s in SOURCES}
     has_cols = {f"has_{s}": np.zeros(len(df), dtype=bool) for s in SOURCES}
-
     tgt = {s: df[f"target_{s}"].tolist() for s in SOURCES}
     log_every = max(1, len(df) // 20)
     for i in range(len(df)):
@@ -113,37 +120,38 @@ def main() -> None:
             n_neg = max(0, pool_k - len(tgt_rows))
             negs = rng.choice(neg_pool_idx, size=min(n_neg, len(neg_pool_idx)), replace=False)
             pool_rows = np.unique(np.concatenate([np.array(tgt_rows), negs]))
-            sims = doc_emb[pool_rows] @ q_emb[s][i]
             k = min(topk, len(pool_rows))
-            top_set = set(pool_rows[np.argpartition(-sims, k - 1)[:k]].tolist())
-            hits = sum(1 for tr in tgt_rows if tr in top_set)
-            recall_cols[f"recall_{s}"][i] = hits / len(tgt_rows)
-            pass_cols[f"pass_{s}"][i] = hits >= min_hits
+            best = 0.0
+            for qe in q_by_rs.get((i, s), []):
+                sims = doc_emb[pool_rows] @ qe
+                top_set = set(pool_rows[np.argpartition(-sims, k - 1)[:k]].tolist())
+                hits = sum(1 for tr in tgt_rows if tr in top_set)
+                best = max(best, hits / len(tgt_rows))
+                if hits >= min_hits:
+                    pass_cols[f"pass_{s}"][i] = True
+            recall_cols[f"recall_{s}"][i] = best
 
     for c, v in {**pass_cols, **recall_cols, **has_cols}.items():
         df[c] = v
-    # keep row if at least one target-bearing intent passed
     any_pass = np.zeros(len(df), dtype=bool)
     for s in SOURCES:
         any_pass |= df[f"pass_{s}"].values
     kept = df[any_pass].copy()
     kept.to_parquet(ppath(paths["sft_filtered_parquet"]), index=False)
 
-    # ---- Report ----
     print("\n" + "=" * 72)
-    print(f"STEP 4 — RECALL FILTER (joint; pool_k={pool_k}, top-{topk}, keep row if any intent passes)")
+    print(f"STEP 4 — RECALL FILTER (joint/variable; pool_k={pool_k}, top-{topk})")
     print("=" * 72)
-    print(f"input rows: {len(df):,} | kept rows: {len(kept):,} ({len(kept)/max(1,len(df)):.1%})")
-    print("\nper-intent (among rows WITH that target):")
-    print(f"{'intent':14s} {'#has-target':>12s} {'#pass':>8s} {'pass%':>7s} {'meanRecall(pass)':>17s}")
+    print(f"input rows: {len(df):,} | kept: {len(kept):,} ({len(kept)/max(1,len(df)):.1%})")
+    print(f"{'intent':14s} {'#has-tgt':>9s} {'#pass':>7s} {'pass%':>7s} {'meanRecall(pass)':>17s}")
     for s in SOURCES:
         has = int(df[f"has_{s}"].sum())
         passed = int(df[f"pass_{s}"].sum())
         pr = passed / has if has else float("nan")
         mr = df.loc[df[f"pass_{s}"], f"recall_{s}"].mean() if passed else float("nan")
-        print(f"{s:14s} {has:>12,d} {passed:>8,d} {pr:>6.1%} {mr:>17.3f}")
+        print(f"{s:14s} {has:>9,d} {passed:>7,d} {pr:>6.1%} {mr:>17.3f}")
     if "sample_kind" in kept.columns:
-        print("\nkept rows by sample_kind:")
+        print("\nkept by sample_kind:")
         print(kept["sample_kind"].value_counts().to_string())
     print("=" * 72)
 

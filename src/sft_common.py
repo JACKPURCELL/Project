@@ -154,8 +154,18 @@ def build_joint_prompt(profile_text: str, session_text: str, context_text: str,
 
 
 def build_joint_completion(query_by_source: dict, sources: list[str]) -> str:
-    """One labeled query per intent (the target output for a joint sample)."""
+    """One labeled query per intent (single-query-per-intent form)."""
     return "\n".join(f"{INTENT_LABEL[s]}: {query_by_source[s]}" for s in sources if s in query_by_source)
+
+
+def build_joint_completion_multi(queries_by_source: dict, sources: list[str]) -> str:
+    """Variable-count completion: each intent emits its allocated list of queries, one per line,
+    each labeled with the intent (so per-source recall eval stays clean)."""
+    lines = []
+    for s in sources:
+        for q in queries_by_source.get(s, []):
+            lines.append(f"{INTENT_LABEL[s]}: {q}")
+    return "\n".join(lines)
 
 
 def join_contexts(trending_text: str, zeitgeist_text: str) -> str:
@@ -233,6 +243,106 @@ def build_query_for_source(source: str, *, profile_cats, target_cats, context_ca
     opts = TEMPLATES[source]
     tmpl = opts[variety_key % len(opts)] if variety else opts[0]
     return tmpl.format(topic=topic)
+
+
+# ---------- Future-click targets + dynamic allocation ----------
+
+def build_future_targets(targets: pd.DataFrame, future_k: int) -> dict:
+    """For each impression, collect the user's NEXT up-to-future_k clicks (from LATER
+    impressions) and tag each by the source(s) it qualified for in its OWN impression.
+
+    Returns dict[impression_id] -> {source: [news_id,...]} (future clicks per source) plus:
+      '_future_all'  -> ordered list of the next-k news_ids (for next-k recall eval),
+      '_origin'      -> dict[news_id -> source impression_id] (which screen each target came
+                        from; lets Protocol-B metrics judge each target in its own screen's pool).
+
+    Uses the Week1-2 per-impression source classification already in `targets`.
+    """
+    t = targets.sort_values(["user_id", "time"]).reset_index(drop=True)
+    src_cols = [f"{s}_target" for s in SOURCES]
+    # per-impression: which source(s) each clicked news belonged to
+    # (a click can be in multiple source target lists — allow-overlap)
+    by_imp_news_sources: dict = {}
+    for r in t.itertuples(index=False):
+        m: dict = {}
+        for s in SOURCES:
+            for nid in getattr(r, f"{s}_target"):
+                m.setdefault(nid, set()).add(s)
+        by_imp_news_sources[r.impression_id] = m
+
+    out: dict = {}
+    for uid, g in t.groupby("user_id", sort=False):
+        rows = list(g.itertuples(index=False))
+        n = len(rows)
+        # future click stream after row i = concat of rows[i+1..]'s clicked news (in order),
+        # each carrying the source-set from the impression it occurred in.
+        for i in range(n):
+            fut_news: list = []
+            fut_src: dict = {s: [] for s in SOURCES}
+            origin: dict = {}
+            for j in range(i + 1, n):
+                imp_id = rows[j].impression_id
+                imp_map = by_imp_news_sources.get(imp_id, {})
+                for nid, srcs in imp_map.items():
+                    if len(fut_news) >= future_k:
+                        break
+                    fut_news.append(nid)
+                    origin.setdefault(nid, imp_id)  # first screen it appears in
+                    for s in srcs:
+                        fut_src[s].append(nid)
+                if len(fut_news) >= future_k:
+                    break
+            rec = {s: fut_src[s] for s in SOURCES}
+            rec["_future_all"] = fut_news
+            rec["_origin"] = origin
+            out[rows[i].impression_id] = rec
+    return out
+
+
+def build_future_pools(targets: pd.DataFrame, pool_of: dict, future_k: int) -> dict:
+    """Eval-protocol B (retrieval): for each impression, the candidate pool = UNION of the
+    candidate lists of the FUTURE impressions we drew the next-k clicks from. Guarantees the
+    future-click targets are in the pool (they came from these impressions), while staying a
+    controlled pool (median ~60) rather than full-corpus (avoids exposure bias).
+
+    Returns dict[impression_id] -> set(news_id) (the merged future pool).
+    """
+    t = targets.sort_values(["user_id", "time"]).reset_index(drop=True)
+    # clicks (any source) per impression
+    imp_clicks: dict = {}
+    for r in t.itertuples(index=False):
+        cl = set()
+        for s in SOURCES:
+            cl |= set(getattr(r, f"{s}_target"))
+        imp_clicks[r.impression_id] = cl
+
+    out: dict = {}
+    for uid, g in t.groupby("user_id", sort=False):
+        rows = list(g.itertuples(index=False))
+        n = len(rows)
+        for i in range(n):
+            merged: set = set()
+            n_clicks = 0
+            for j in range(i + 1, n):
+                cl = imp_clicks.get(rows[j].impression_id, set())
+                if not cl:
+                    continue
+                merged |= set(pool_of.get(rows[j].impression_id, []))
+                n_clicks += len(cl)
+                if n_clicks >= future_k:
+                    break
+            out[rows[i].impression_id] = merged
+    return out
+
+
+def allocation_counts(future_src: dict, min_per: int, max_per: int) -> dict:
+    """Per-intent query count = clamp(#future clicks tagged that intent, min_per, max_per).
+    Every intent gets >= min_per (>=1 -> no collapse); count floats with near-future recurrence."""
+    out = {}
+    for s in SOURCES:
+        k = len(future_src.get(s, []))
+        out[s] = max(min_per, min(k, max_per))
+    return out
 
 
 # ---------- Lookups ----------

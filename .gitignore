@@ -18,6 +18,9 @@ env/
 
 # Large scraped/web assets
 project/
+checkpoints/
+outputs/
+logs/
 
 # Reports HTML exports
 *.html

@@ -44,10 +44,24 @@ llm:
 # ---- Step 0: PROFILE summarization (user override of "raw history") ----
 profile:
   summarize_max_items: 50   # cap recent history items fed to the summarizer (median=11, p95=109)
-  # How to render PROFILE into the prompt text. Both formats are stored per sample
-  # (profile_interests / profile_summary / profile_nl) so the train-time ablation can
-  # re-render from fields; this only picks the default rendering written into `prompt`.
-  render: "structured"      # "structured" (interests + summary) | "nl" | "both"
+  # DECISION (2026-06-16): generate BOTH interests+summary AND the NL paragraph, but TRAIN on
+  # the ~80-word NL paragraph (profile_nl). interests/summary stay in the parquet for ablation.
+  render: "nl"              # "structured" (interests + summary) | "nl" | "both"
+
+# ---- Target mode + dynamic allocation (DECISION 2026-06-16) ----
+# Target = the user's NEXT up-to-future_k clicks (across later impressions), not just this
+# impression's clicks. Each future click is tagged into source(s) using its own impression's
+# Week1-2 classification. Allocation = per intent, max(min_per_intent, #next-k clicks tagged
+# that intent), capped at max_per_intent. So every intent gets >=1 query (no collapse, keeps
+# H1) and the count floats up with how often that intent recurs in the near future.
+target:
+  mode: "future_clicks"     # "future_clicks" | "same_impression" (old)
+  future_k: 5               # next up-to-5 clicks (1-5; 32% of moments have 0 -> all intents floored to 1)
+allocation:
+  min_per_intent: 1         # floor: never drop an intent to 0 queries
+  max_per_intent: 3         # cap: avoid blow-up when one intent dominates the near future
+  # eval reports Recall/NDCG @ these cutoffs against next-1 / next-3 / next-5 real clicks
+  eval_ks: [1, 3, 5]
 
 # ---- Step 2: SESSION construction ----
 # MIND history has NO per-click timestamps, so "recent time window" can only be
@@ -79,6 +93,47 @@ pseudo_query:
   variety: true             # deterministic per-sample framing variety (seeded)
   bedrock_fallback: false   # DECISION #4: off by default (template is the main path)
   bedrock_fallback_sources: []   # e.g. ["zeitgeist"] — only fall back on these sources
+
+# ---- Step 3-LLM: LLM query generation via Bedrock (2026-06-20) ----
+# One call per MOMENT generates ALL FOUR intents x THREE div levels. Entities allowed only
+# from the material we feed (profile / context burst) — NEVER from target or SESSION headlines
+# (anti reward-hacking; div=0.2 stays specific but never copies the answer).
+llm_query:
+  gen_version: "v1"             # bump when prompt changes; stored per row for clean resume
+  div_levels: [0.8, 0.5, 0.2]   # broad / medium / focused (stored as JSON keys)
+  workers: 16
+  max_tokens: 700
+  temperature: 0.4
+  # Small TEST run: sample this many moments per source (a moment may count toward several
+  # sources if it has their target; we sample to roughly hit these per-source floors).
+  test_per_source: {personalized: 800, trending: 1200, exploratory: 1500, zeitgeist: 1500}
+  prefer_profiled: true         # prefer moments whose user has a real profile_nl
+  # entity material caps fed to the LLM
+  max_profile_entities: 6       # specific recurring interests from history (Personalized)
+  max_context_entities: 8       # burst events from CONTEXT (Zeitgeist/Trending)
+  backup_every_moments: 10      # rolling .bak snapshot every N moments (overwrite, not stacked)
+  # outputs (under processed_dir)
+  cache_jsonl: "data/processed/cache/llm_queries.jsonl"     # source of truth (append-only, resumable)
+  by_user_json: "data/processed/llm_queries_by_user.json"   # derived view 1
+  by_source_prefix: "data/processed/llm_queries_"           # derived view 2 -> _<source>.jsonl x4
+
+# ---- Step 5-LLM: verl SFT parquet (chat messages; Plan A = 1 row per moment x intent x div) ----
+sft_verl:
+  base_model: "Qwen/Qwen3-4B-Instruct-2507"  # Qwen3 non-thinking instruct. Switched off Qwen3.5-2B
+                                              # whose chat template breaks verl's per-turn rendering
+                                              # (system-at-start / needs-user). This one's template
+                                              # passes per-turn rendering; no <think> in the target.
+  train_parquet: "data/processed/sft_verl_train.parquet"
+  val_parquet: "data/processed/sft_verl_val.parquet"
+  test_parquet: "data/processed/sft_verl_test.parquet"
+  val_user_frac: 0.05                      # 5% users for val (early-stop / tuning)
+  test_user_frac: 0.10                     # 10% users held out for final report only (split by user)
+  lora_rank: 16
+  lora_alpha: 32
+  max_length: 1024
+  micro_batch_size_per_gpu: 8
+  lr: 1.0e-4
+  epochs: 3
 
 # ---- Step 4: recall filter (frozen BGE) ----
 recall_filter:
