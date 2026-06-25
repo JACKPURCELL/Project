@@ -94,6 +94,13 @@ pseudo_query:
   bedrock_fallback: false   # DECISION #4: off by default (template is the main path)
   bedrock_fallback_sources: []   # e.g. ["zeitgeist"] — only fall back on these sources
 
+# ---- Teacher generator switch (which pseudo-label source the assembler consumes) ----
+# "target" (DEFAULT) -> gen_llm_queries_target.py : distillation teacher, queries built FROM the
+#                       next-5 clicked news (teacher sees the answer; per-news, multi-intent tags).
+# "input"            -> gen_llm_queries.py        : no-peek teacher, queries from PROFILE/CONTEXT
+#                       (note: its exploratory/zeitgeist still derive from target categories).
+teacher_generator: "target"
+
 # ---- Step 3-LLM: LLM query generation via Bedrock (2026-06-20) ----
 # One call per MOMENT generates ALL FOUR intents x THREE div levels. Entities allowed only
 # from the material we feed (profile / context burst) — NEVER from target or SESSION headlines

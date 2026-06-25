@@ -52,6 +52,46 @@ SYSTEM_PROMPT = (
 DIVS = ["0.8", "0.5", "0.2"]
 
 
+def load_teacher_queries(cfg) -> dict:
+    """Load the active teacher's pseudo-labels into a UNIFORM structure:
+        {impression_id: {source: {div: [query, ...]}}}
+    so the assembler is generator-agnostic. Which teacher is active is set by
+    cfg['teacher_generator'] ("target" default | "input").
+
+    - "input"  (gen_llm_queries.py): one query per (source, div) -> single-element lists.
+    - "target" (gen_llm_queries_target.py): per-news, multi-intent. A news tagged N intents
+      contributes its div query to each of those intents -> a (source, div) can hold SEVERAL
+      queries (one per clicked news of that intent). No floor: a source with no clicked news
+      in next-5 simply has no entry (that intent gets no training row for this moment)."""
+    which = cfg.get("teacher_generator", "target")
+    if which == "input":
+        block = cfg["llm_query"]
+        ver = block["gen_version"]
+        out = {}
+        for line in open(ppath(block["cache_jsonl"])):
+            o = json.loads(line)
+            if o.get("status") == "ok" and o.get("gen_version") == ver:
+                q = o["queries"]
+                out[o["impression_id"]] = {s: {d: [q[s][d]] for d in DIVS} for s in SOURCES}
+        return out
+    if which == "target":
+        block = cfg["llm_query_target"]
+        ver = block["gen_version"]
+        out = {}
+        for line in open(ppath(block["cache_jsonl"])):
+            o = json.loads(line)
+            if o.get("status") != "ok" or o.get("gen_version") != ver:
+                continue
+            per = {s: {d: [] for d in DIVS} for s in SOURCES}
+            for nw in o["news"]:
+                for s in nw["intents"]:
+                    for d in DIVS:
+                        per[s][d].append(nw[d])
+            out[o["impression_id"]] = per
+        return out
+    raise ValueError(f"unknown teacher_generator: {which!r} (expected 'target' or 'input')")
+
+
 def build_user_turn(profile_text, session_text, context_text, source, div) -> str:
     ctx = (context_text or "").strip() or "none"
     return (
@@ -69,13 +109,10 @@ def main() -> None:
     render_mode = cfg["profile"]["render"]
     rng = np.random.default_rng(int(cfg["seed"]))
 
-    # LLM queries (ok only)
-    llmq = {}
-    for line in open(ppath(cfg["llm_query"]["cache_jsonl"])):
-        o = json.loads(line)
-        if o.get("status") == "ok" and o.get("gen_version") == cfg["llm_query"]["gen_version"]:
-            llmq[o["impression_id"]] = o["queries"]
-    print(f"LLM ok moments: {len(llmq):,}")
+    # LLM queries (ok only), normalized to {imp: {source: {div: [query,...]}}}
+    which = cfg.get("teacher_generator", "target")
+    llmq = load_teacher_queries(cfg)
+    print(f"teacher generator = {which!r}; LLM ok moments: {len(llmq):,}")
 
     df = pd.read_parquet(ppath(paths["sft_conflict_samples_parquet"]))
     df = df[df.impression_id.isin(llmq)].drop_duplicates("impression_id")
@@ -94,18 +131,18 @@ def main() -> None:
         q = llmq[r.impression_id]
         for s in SOURCES:
             for d in DIVS:
-                query = q[s][d]
                 user = build_user_turn(profile_text, session_text, context_text, s, d)
-                rows.append({
-                    "messages": [
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": user},
-                        {"role": "assistant", "content": query},
-                    ],
-                    "source": s, "div": d,
-                    "impression_id": int(r.impression_id), "user_id": r.user_id,
-                    "sample_kind": getattr(r, "sample_kind", "continuation"),
-                })
+                for query in q[s][d]:   # 1 query (input teacher) or several (target teacher)
+                    rows.append({
+                        "messages": [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": user},
+                            {"role": "assistant", "content": query},
+                        ],
+                        "source": s, "div": d,
+                        "impression_id": int(r.impression_id), "user_id": r.user_id,
+                        "sample_kind": getattr(r, "sample_kind", "continuation"),
+                    })
 
     out = pd.DataFrame(rows)
     print(f"total training rows (moment x 4 intents x 3 div): {len(out):,}")
