@@ -265,6 +265,49 @@ Rec-R1（2025.3，开源，Qwen-2.5-3B-Instruct base）与我们重叠最深 —
 
 **诚实声明**：Amazon 上 3 个源都可用（实测，P 11.7万 / E 58.3万 / T 11.2万，T 与 P 仅 13% 重叠）。核心 claim 放 MIND（4 源全、含 Zeitgeist、区分度更高），Amazon 作"换领域换源仍成立"的普适性证据。Exploratory 两域都受曝光偏差，无偏验证留 KuaiRand。详见 §F。
 
+### D.5b MIND 上 4 源的精确标定算法（从原始数据出发）
+
+> 这一节把 §D.5 的通用规则在 MIND 上**落成确定性代码**（`src/build_targets.py` + `src/stats_utils.py`），
+> 含精确阈值、N/A 处理、以及"一条点击可多源/可零源"的语义。所有阈值在 `config.yaml: targets`。
+
+**原始数据：**
+- `behaviors.tsv`：每行一次 **impression** = 用户在时刻 `t` 看到的一屏。字段 `user_id` / `time` /
+  `history`（该用户过去点过的 news 列表）/ `impressions`（这一屏的候选，每个带点击标签
+  `N123-1`=点了、`N456-0`=没点）。
+- `news.tsv`：每条 news 的 `category`（~17 个一级类目）/ `subcategory` / `title` / `abstract` /
+  **`entity_ids`**（标题正文挂的 Wikipedia 实体）。
+- 预处理另算 **`first_seen`**：每条 news 在日志中**首次出现**的时间（判断"是不是刚出的"）。
+
+**起点：源标注只针对被点击的 news**（`build_targets.py:166`：`clicked = [nid for nid,lab in items if lab==1]`）。
+对**每条 clicked news** 独立判断它属不属于各源——**可同属多个，也可一个都不属于**。
+
+| 源 | 判定规则（对每条 clicked news） | 信号维度 | N/A 条件 | 阈值（config） |
+|---|---|---|---|---|
+| **Personalized** | category ∈ 用户 history 的 **top-3** 类目 | per-user 历史 | history 空（冷启动） | `personalized_top_k_cat: 3` |
+| **Exploratory** | category ∉ 用户 history 的 **top-5** 类目 | per-user 历史 | history 空 | `exploratory_top_k_cat: 5` |
+| **Trending** | ∈ 时刻 t 的 **[t−1h, t]** 全局点击 **top-5%** 热门池 | per-time 全局 | 该窗口无点击（罕见） | `trending_window_hours: 1` / `trending_quantile: 0.95` |
+| **Zeitgeist** | **24h 内新出**（`first_seen` 距 t<24h）**且** 挂的某实体**今日 burst** | per-time 全局事件 | 数据第 1 天（无 baseline） | `zeitgeist_news_age_hours: 24` |
+
+**逐源细节：**
+- **Personalized / Exploratory（一对，靠同一份历史类目分布切）**：统计 `history` 里每条 news 的 category，
+  取最常见的前 k 个。命中 top-3 → Personalized；落在 top-5 之外 → Exploratory。**第 4/5 常看类目两源都不算**，
+  是故意留的缓冲带，避免把"还算熟悉"误判成探索。history 空 → 两源都标 **N/A（不是 0 reward）**。
+- **Trending（看全局，不看个人历史）**：先把所有用户点击拉成 `(time, news_id)` 事件流，
+  `compute_trending_pools` 用双指针滑窗对每个时刻算 `[t−1h,t]` 内各 news 的点击数，取 **≥95 分位**组成热门池。
+  这次点的 news 在**那个时刻**的池里 → Trending。注意它是个 `∩`：**全局在热 ∧ 这个用户点了**。
+- **Zeitgeist（最严，两个条件同时）**：(a) news 是 24h 内刚出的；(b) 它挂的某个 Wikipedia 实体今天 burst。
+  burst 判据（`is_entity_burst`）：`today_freq >= max(3.0 × mean(前3天该实体日频次), 2)`——今天挂该实体的**新出**
+  news 数是前 3 天日均的 **≥3 倍**，且 `min_today=2` 防"全新实体只出现 1 次也算暴涨"。第 1 天无 baseline → N/A。
+
+**一条点击可多源 / 可零源**：例如一条刚爆的体育大事件被体育迷点了，可能同时是 Personalized（体育在他 top-3）
++ Trending（全局在热）+ Zeitgeist（实体 burst）；而一条普通的、不热的、熟悉类目的旧新闻可能四源都不沾、不进任何 target。
+
+**两个维度小结**：Personalized/Exploratory 是 **per-user**（只看本人历史）；Trending/Zeitgeist 是 **per-time**
+（全用户共享的当时段统计，可预计算缓存——与 §A.1 的 TRENDING/ZEITGEIST CONTEXT **同源同一套统计**）。
+
+> 补充：以上是**单屏**源标注；真正的训练 target 还要把它**向后滚 next-5**（跨多屏，`build_future_targets`），
+> 每条未来点击带着它**在自己那屏**算出的源标签。这呼应 §0.4 / §C 的多意图叙事——并存意图往往分散在后面几屏。
+
 ### D.6 评估对齐 RecSys 标准
 
 - **主指标**：Recall@K / NDCG@K（K=5,10），**分源报告 + 聚合报告**（对齐 PBR 的 per-category、GPT4Rec/GLoSS 的 Recall@5）。
@@ -576,17 +619,17 @@ Impression session 天然存在（history + 当前 impression + 点击标签 = H
 - **Diversity vector**：训练时随机 sample d ∈ {0.1, 0.3, 0.5, 0.7, 0.9}，编码为 control token `<div:0.3>`。
 - **外部上下文（per-time，全用户共享，预计算缓存）**：
   - **TRENDING CONTEXT**：在每个 impression 时刻 t，用 `[t-1h, t]` 窗口算全局 click 率 top-5% 的 news pool，把其 category/标题摘要聚合成一段文本（如 "Top trending: politics (impeachment), comedy (The Bear)…"）。**每小时算一次即可，所有用户共享同一份。**
-  - **ZEITGEIST CONTEXT**：用 `news.tsv` 的 Wikipedia entity，算当天每个 entity 频次 vs 7-day 平均，列出 burst entity（≥ 3×）作为事件 context（如 ["California Wildfire", "Emmy Awards"]）。**每天算一次。**
+  - **ZEITGEIST CONTEXT**：用 `news.tsv` 的 Wikipedia entity，算当天每个 entity 频次 vs **前 3 天**日均，列出 burst entity（≥ 3×、且今日 ≥2）作为事件 context（如 ["California Wildfire", "Emmy Awards"]）。**每天算一次**（与 §D.5b 的 Zeitgeist target 同一套统计）。
   - **复用关系**：这两个 context 的统计量与下面 4 源 target 的 Trending/Zeitgeist 定义**完全同源**——一套统计同时产出 target（监督信号）和 context（输入）。
-- **4 源的 ground-truth target items（关键）**：
+- **4 源的 ground-truth target items（关键，精确算法见 §D.5b）**：
   - **Trending target**：当前 impression 时刻前 1h 内全局 click 率 top-5% 的 news 中，被该用户点击的。
-  - **Personalized target**：被点击 news 中 category/entity 与用户 history top-3 category 一致的。
+  - **Personalized target**：被点击 news 中 category 落在用户 history top-3 category 的。
   - **Exploratory target**：被点击 news 中 category 不属于用户 history top-5 category 的（"novel category click"）。这是 H1 的关键创新点。
-  - **Zeitgeist target**：被点击 news 中发布时间 < 24h 且 entity 在当天 burst（频次 ≥ 3× 7-day avg）的。
+  - **Zeitgeist target**：被点击 news 中发布 < 24h 且 entity 当天 burst（今日新出频次 ≥ 3× **前 3 天**日均、且 ≥2）的。
 - **SFT 伪标签构造（分层质控，质量靠 retrieval recall 这个客观裁判保证，不靠 GPT 主观）**：
   - **核心 insight**：质量不在"生成瞬间"保证（GPT 凭空编，语义合理 ≠ 检索得准），而在"筛选时"保证 —— 我们有客观裁判 `retrieval recall`（用真实 target items 自动打分，确定性、无需人工）。
   - **主力｜方案 2（从 target 反向构造，便宜且 recall 天然不差）← 已实现，且为当前默认教师**：取该源 target news 的 title/category/entity，抽**共性**（genre/category 级，**不用具体标题词**，防 reward-hacking 伪标签）压成一条 query。query 从"答案"反推，recall 几乎必然不差。
-    - **实现 = `src/gen_llm_queries_target.py`（`config_sft.yaml: teacher_generator: "target"`，默认）**：输入**只给一个 moment 的 next-5 真实点击新闻**，每条标注它命中的意图（一条新闻可同属多个意图），**不给 PROFILE/SESSION/CONTEXT**；教师为**每条新闻**产出 3 个 div（0.8/0.5/0.2）query。这是**显式蒸馏**——教师看着答案造伪标签（强伪标签器，非上线 policy），student 训练/评估仍只看 profile/session/context、不碰 target。
+    - **实现 = `src/gen_llm_queries_target.py`（`config_sft.yaml: teacher_generator: "target"`，默认）**：输入**只给一个 moment 的 next-5 真实点击新闻**，每条标注它命中的意图（一条新闻可同属多个意图），**不给 PROFILE/SESSION/CONTEXT**；教师为**每条新闻**产出 3 个 div（`high`/`medium`/`low`）query。这是**显式蒸馏**——教师看着答案造伪标签（强伪标签器，非上线 policy），student 训练/评估仍只看 profile/session/context、不碰 target。
     - **反平凡抄袭**：教师看得到标题，但被硬约束写"可泛化的那类新闻"query，**绝不照抄标题**（student 看不到标题，抄了学不会）。**无 floor**：某意图在 next-5 无点击则该 moment 不产该意图 query（#query/意图 ≈ 该意图被点新闻数），天然实现动态分配。
     - **旧的 `gen_llm_queries.py`（`teacher_generator: "input"`）保留为可切换备选**：一次 call/moment 出 4 意图 × 3 div。⚠️ 它**并非真正 input-only**——personalized←profile、trending←CONTEXT，但 **exploratory/zeitgeist 实际从 `target_*` 类目反构**（`:112`/`:119`），只是被洗成类目词、不喂标题。两套教师共用 `sample_moments`，覆盖同一批 moment，可 head-to-head 比较。
   - **补充｜方案 1（GPT-4o 广撒网，只在方案 2 效果差的样本上补）**：每样本生成 N=8 候选，过 BGE 算 recall，只留 recall 最高的。**GPT 主观质量不重要，recall 是最终裁判。** 只补差样本以省 API 成本。
@@ -606,7 +649,7 @@ Impression session 天然存在（history + 当前 impression + 点击标签 = H
   ```
   [USER PROFILE] {long-term profile summary}
   [SESSION] {recent 30-min clicks}        H2: profile/session 都在 prompt 里，policy 自行权衡（无额外 token）
-  [DIVERSITY] <div:0.3>                    H3: 调用方指定的输入 token
+  [DIV] <div:low>                          H3: 调用方指定的输入 token（SFT 数据用 high/medium/low 三档；H3 RL 阶段可细化为连续扫描）
   [TRENDING CONTEXT] {全局 top trending 类目/标题, 预计算, 每小时更新}
   [ZEITGEIST CONTEXT] {全局 burst entities/events, 预计算, 每天更新}
   [SOURCE] {Trending|Personalized|Exploratory|Zeitgeist}
@@ -807,13 +850,15 @@ Exploratory 源和 cold-start 场景的信号本质上比 Personalized 弱、噪
 用于区分"模型本身能力"与"训练增益"——这是 LoRA 训练应有的标准对照。retriever 不统一——各方法用各自原生形式，
 公平性靠**同 top-K + 同 ground-truth**。
 
-**两个 metric × 两个协议**（公式见 `sft_design_decisions.md` Decision 2.6）：
-- **Metric 1（per-source 微观 recall）**：每意图各算各的（分母 = 该意图自己的 target 数，query 只用该意图那条）→ 证明*每个意图不塌缩*。
-- **Metric 2（aggregate 总覆盖）**：分母 = 整个 moment 的 next-5 全集；MULTI（4 意图 query union）vs SINGLE（只用 personalized 一条）→ 证明*多意图 > 单目标*（H1）。
-- **Protocol A（rerank）**：target = 当前屏点击，pool = 当屏 ~24 候选，对标 Rec-R1/GLoSS。
-- **Protocol B（retrieval, micro）**：target = next-5，每条点击在自己源 impression 的池里判，承载多意图叙事。
+**两个 metric × 两个协议**（公式见 `sft_design_decisions.md` Decision 2.6）。
+**分母永远是 ground-truth click 数，不是生成的 query 数**；query 多条时做 **union**（任一条把某 click 召回 top-K 即算命中）：
+- **Metric 1（per-source 微观 recall）**：每意图各算各的。分母 = 该意图自己的 target click 数；**分子 = 该意图的 N 条 query union 召回**（policy 本就 multi-query/意图，见 §A.1）→ 证明*每个意图不塌缩*。
+- **Metric 2（aggregate 总覆盖）**：分母 = 整个 moment 的 next-5 全集 click 数。**MULTI = 全部 4 意图 × 各 N 条 query 全 union**；**SINGLE = 只用 personalized 那一路的 N 条 query union**（模拟"现有单目标系统就一路 query"，但条数与 MULTI 对齐以控变量）→ 证明*多意图 > 单目标*（H1）。
+- **Protocol A（当前屏 rerank）**：target = 当前屏点击，pool = 当屏 ~24 候选，对标 Rec-R1/GLoSS。
+- **Protocol B（未来屏 rerank）**：target = next-5（严格 `i+1..`，**不含当前屏**），每条点击回它**自己源 impression 的池**里排，承载多意图叙事。
 - 主推对角线 **1-A**（每意图不塌缩、与 Rec-R1 可比）和 **2-B**（多意图覆盖优势只在跨屏显现）。
-- 注：`@1/3/5/10` 是检索深度 top-K，与 next-K 正交；同协议下 M1、M2 用同一套 target。
+- 注：A、B **都是 rerank**（在真实 impression 的 ~24 候选里排序，非全库 retrieve）；`@1/3/5/10` 是检索深度 top-K，与 next-K 正交；同协议下 M1、M2 用同一套 target。
+- ⚠️ **下方实测表是旧的「每意图单条 query」口径跑的**；multi-query union 口径（N=5，三方同 N）的代码已改好（`eval_sft_model.py`，2026-06-29），**待重跑刷新**——见 `updates_0630.md`。
 
 ### 3. 真实结果
 

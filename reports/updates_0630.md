@@ -39,7 +39,8 @@
 **设计（完全照"从答案反构"的思路）：**
 - **输入**：只给一个 moment 的 **next-5 真实点击新闻**，每条标注它命中的意图（**一条新闻可同时属多个意图**）；
   **不给 PROFILE / SESSION / CONTEXT**。
-- **输出**：为**每条新闻**产出 3 个 div（0.8 宽 / 0.5 中 / 0.2 窄）的检索 query。
+- **输出**：为**每条新闻**产出 3 个 div（`high` 宽 / `medium` 中 / `low` 窄）的检索 query。
+  （div 标签从数字 `0.8/0.5/0.2` 改成词 `high/medium/low`；data-gen / 训练 / inference 三处 prompt 同步改、版本 bump 到 `t2`。）
 - **反平凡抄袭**：教师看得到标题，但被硬性要求写"可泛化的那类新闻"的 query，**绝不照抄/复述标题**
   （student 永远看不到标题，抄了也学不会）。
 - **无 floor**：某意图在 next-5 里没有点击 → 该意图这个 moment 不产 query
@@ -57,11 +58,11 @@
 
 ```
 新闻标题: BART apologizes to man handcuffed for eating sandwich on train platform
-  div 0.8: controversial police or security actions caught on video sparking public outrage
-  div 0.5: transit authority faces backlash over excessive enforcement of minor rules
-  div 0.2: BART apologizes to man handcuffed for eating sandwich on train platform
+  div high:   controversial police or security actions caught on video sparking public outrage
+  div medium: transit authority faces backlash over excessive enforcement of minor rules
+  div low:    BART apologizes to man handcuffed for eating sandwich on train platform
 ```
-（div0.2 用了具体实体但仍是检索 query；div0.8 泛化成"那类新闻"。多意图新闻会同时进入它命中的每个意图。）
+（div=low 用了具体实体但仍是检索 query；div=high 泛化成"那类新闻"。多意图新闻会同时进入它命中的每个意图。）
 
 ---
 
@@ -88,16 +89,169 @@ teacher_generator: "target"   # 默认 = 蒸馏型;  "input" = 旧的半泄露 n
 
 ---
 
-## 4. 状态与下一步
+## 4. 全量生成 + 训练（已完成）
 
-- ✅ 新教师写完 + smoke-test 通过；配置开关 + assembler 接入完成、双模式单测通过。
-- ⏳ **未跑全量**：target cache 目前只有 2 条 smoke-test moment。跑全量
-  `python src/gen_llm_queries_target.py`（~2,363 moment，调 Bedrock）后，再跑 `assemble_sft_verl.py`
-  才会生成基于 target 的新训练集。
-  - ⚠️ 注意：现在直接跑 assembler 会**覆盖 6/23 那份真实的 24,012 行训练 parquet**——必须先把全量 target
-    教师跑出来再 assemble。
-- ⏭️ 之后接 `updates_0623.md` §6 的路线：用新教师数据做（self-distill 兜底的）SFT warm-start，
-  或直接进 GRPO RL（recall 当 reward）。
+- **div 标签改名**（数字 → 词）：`0.8/0.5/0.2` → `high/medium/low`，data-gen / 训练 / inference 三处 prompt 同步改；
+  权威定义集中到 `sft_common.py` 的 `DIVS` + `canon_div()`（旧数字缓存仍能读）。教师版本 bump 到 `t3`。
+- **prompt 改进**（避免 `low` 退化成复述标题）：明确"query = 读者会搜的那类新闻，不是文章本身"，且**"具体"随 category 变**
+  （sports→队/球员、travel→目的地、硬新闻一次性事件→主题角度、唯 zeitgeist 可点名当下事件）。覆盖 MIND 主要高频类目。
+- **全量教师生成**：`gen_llm_queries_target.py` 跑出 **4,931 moment / 31,758 query**（每条新闻带 `title/cat/sub`），失败仅 16（0.3%）。
+- **新训练集**：`assemble_sft_verl.py` → **train 81,240 / val 4,479 / test 9,555 行**（按用户隔离；旧 24k 已覆盖）。
+  token 长度 max 964，`max_length=1280` 0% 截断。
+- **SFT 训练**：Qwen3-4B + LoRA(r16) + FSDP，8×A100，3 epoch / 951 步 / ~2h20m。loss 9.1→1.28，val/loss 1.568。
+  ⚠️ verl 0.9 自动 merge 仍是 base-identical bug → 用 PEFT 手动 merge（`merged_fixed_t3`，已验 `‖Δ‖≈0.93`）。
 
-> 备注：`updates_0623.md` 的 pipeline 图 / §3 里"不抄 target"的旧表述，以及 B3 baseline 的 exploratory
-> novel 类目（top-3 ⊖ profile top-5，也碰了一点 target）需要时可一并精确化；本期先把教师生成这条主线讲清。
+---
+
+## 5. SFT 评估结果（held-out 492 moment / 256 用户）
+
+> 对照链（本期改定）：**B3 floor → Base 0-shot → SFT → Teacher（天花板）**。
+> **删掉了旧的 B4sub oracle**——它是"真 target 子类目套模板"的旧构造，比 target 教师更弱、已无意义。
+> 现在 **target 教师 = 看着答案生成 query = 真天花板**（仅在 Protocol B 成立，见 §6）。
+
+两个协议（都是 **rerank**，区别在 target 取哪屏 / 在哪屏的池里排）：
+- **Protocol A（当前屏 rerank）**：target = 当前 impression 点击，pool = 当屏 ~23 候选。对标 Rec-R1。
+- **Protocol B（未来屏 rerank）**：target = next-5（**严格 `i+1..`，不含当前屏**），每条 target 回它自己源屏的池里排。
+
+### 5.1 Protocol A — per-source Recall（每意图最优 div，@1 / @5）
+
+| 意图 | B3 floor | Base 0-shot | **SFT** | Teacher |
+|---|---|---|---|---|
+| Personalized | 0.109 / 0.375 | **0.194 / 0.496** | 0.168 / 0.501 | 0.160 / 0.429 |
+| Trending | 0.089 / 0.440 | 0.173 / 0.535 | 0.166 / 0.498 | 0.176 / 0.491 |
+| Zeitgeist | 0.144 / 0.496 | 0.125 / 0.466 | **0.167 / 0.456** | 0.125 / 0.408 |
+| Exploratory | 0.111 / 0.395 | 0.088 / 0.333 | **0.126 / 0.366** | 0.149 / 0.416 |
+
+- **SFT 不再倒退**（对比上一版 input 教师）：3/4 意图 ≥ Base，且全程 ≥ B3 floor。
+- **但 A 上 Teacher 普遍 < Base**（Personalized 0.43 vs 0.50）——这是 §6 要解释的核心反常。
+
+### 5.2 Protocol B — per-source Recall（@1 / @5）
+
+| 意图 | Base 0-shot | **SFT** | Teacher（天花板）|
+|---|---|---|---|
+| Personalized | 0.168 / 0.448 | 0.184 / 0.474 | **0.512 / 0.675** |
+| Exploratory | 0.090 / 0.329 | 0.092 / 0.369 | **0.767 / 0.819** |
+| Trending | 0.133 / 0.443 | 0.154 / 0.438 | **0.600 / 0.752** |
+| Zeitgeist | 0.259 / 0.510 | **0.259 / 0.510** | **0.834 / 0.919** |
+
+- **Teacher 在 B 上全面碾压**（0.51–0.83 @1）——因为 B 考的就是它写 query 时看的 next-5（开卷）。
+- **SFT 学生（只看 profile/context）够不到这个天花板**，稳定 ≥ Base、≥ B3。这正是 RL 该补的 gap。
+
+### 5.3 div 三档的规律（Protocol A，per-source @5）
+
+| 意图 | div=high（宽） | div=medium | div=low（窄） | 最优档 |
+|---|---|---|---|---|
+| Personalized (SFT) | 0.446 | **0.501** | 0.447 | medium |
+| Trending (SFT) | 0.496 | 0.467 | **0.498** | high/low |
+| Zeitgeist (SFT) | 0.439 | 0.424 | **0.456** | low |
+| Exploratory (SFT) | **0.366** | 0.343 | 0.348 | high |
+
+- **没有全局最优档**：Personalized 偏 medium，Zeitgeist 偏 low，Exploratory 偏 high。
+- Base 同样如此（Trending 在 low=0.535 最高、Personalized 在 high=0.496 最高）。
+- → 支撑"让 div 成为策略的一部分、由模型/RL 按意图选粒度"，而非写死一档。
+
+---
+
+## 6. 为什么 Protocol A 上 Teacher / SFT 反而 ≤ Base？（核心分析）
+
+这是本期最值得记的一条。结论经代码 + 实测对照确认，纠正了几个想当然的解释：
+
+**① A 和 B 是两批几乎不相交的 target。** `build_future_targets` 的 next-5 从 **`range(i+1, n)`** 取——
+**严格不含当前屏**。实测：Personalized 的 A-target 441 个、B-target 1,215 个，**重叠仅 6.7%**。所以 A、B 是两道不同的考题。
+
+**② Teacher 看的是 next-5（= B 的考题），没对准 A。** 它在 **B 上开卷**（query 直接对着 next-5 写）→ 碾压；
+在 **A 上**考的是它没写过的当前屏点击 → 落后。
+
+**③ 真正的机制不是"有没有看到曝光"，而是"query 对准哪条新闻"。**（同口径对照实验，Personalized@A div=medium @5：
+Base **0.425** vs Teacher **0.365**，同一批 target、同一个池。）看 teacher 实际生成的 query：
+- Teacher 是 **per-news 窄话题**：`"Browns Steelers rivalry latest news"`、`"Senate impeachment trial rules"`——
+  精准绑定它生成时对准的**那一条** next-5 新闻。
+- Base 是 **per-user 宽口味**：`"NFL player health updates and recent game analysis"`——覆盖该用户一类兴趣。
+- A 的分母是"当前屏那批分散的 personalized 点击"（可能是 MLB，而 teacher 那条写的是 Browns）→ **窄 query 脱靶**；
+  Base 的宽 query 反而能覆盖多条 → 反超。
+- 同一条窄 query 到了 **B** 里要召回的正是那条 Browns 新闻 → **精准命中** → 碾压。
+
+**④ 结论：Teacher 只在 Protocol B 是天花板；在 Protocol A 它结构性地不是上界**（它没为当前屏生成）。
+A 上的合理参照是 Base / B3，**SFT ≈ Base 即达标**。这也意味着：用"当前屏+未来"硬拼一个 A 不可行——
+next-5 的 target 93% 不在当前屏池里，塞进去会机械性 recall=0，破坏 A 的单屏 rerank 本质。
+
+> 命名澄清：A、B **都是 rerank**（都在真实 impression 的 ~24 候选里排序，非全库 retrieve）。
+> 之前把 B 叫 "RETRIEVAL" 是误导——准确是 **A=当前屏 rerank，B=未来屏（per-target 各自源屏）rerank**。
+
+---
+
+## 7. 关键结论：SFT 相对 zero-shot base 基本没有提升
+
+把 **SFT（最优档）− Base（最优档）** 的逐意图净差摆出来：
+
+| 协议 | @1 均值 | @5 均值 | 逐意图 @1 |
+|---|---|---|---|
+| **A（当前屏）** | **+0.012** | **−0.005** | PERS −0.026 / EXPL +0.038 / TREN −0.007 / ZEIT +0.042 |
+| **B（未来屏）** | +0.038 | +0.029 | PERS +0.016 / EXPL +0.002 / TREN +0.021 / **ZEIT +0.112** |
+
+- **Protocol A 净增益 ≈ 0**（@1 +0.012、@5 −0.005，逐意图有正有负、互相抵消）。
+- **Protocol B 略正（+0.03）但几乎全靠 Zeitgeist 一个意图**（@1 +0.11），其余在 ±0.02 噪声级。
+- 对比上一版（input 教师）的"SFT 倒退（负）"：这版从"负"变"≈0"，**修好了倒退，但没换来正收益**。
+
+**根因（不是 bug，是 SFT 范式的固有上限）**：监督目标里含有**学生无法从输入推断的信息**——
+target 教师是"看着 next-5 答案"写 query 的，而 SFT 学生只看 PROFILE/SESSION/CONTEXT、看不到 target。
+学生只能学到教师的**表层风格**（`latest on …` 的措辞、div 阶梯），学不到它"看了答案"的信息优势。
+→ **只要 teacher 的优势来自学生看不到的信息，模仿式 SFT 的上限就是 base。**
+
+### 7.1 真实 query 样例（同一 moment，Teacher / SFT / Base 并排）
+
+**moment 131073**，teacher 对准的 next-5 新闻 = *"Baylor's rise to a showdown with Oklahoma"*（大学橄榄球）：
+
+| div | Teacher（看了那条新闻） | SFT（只看 profile） | Base 0-shot |
+|---|---|---|---|
+| high | college football top 25 rankings and undefeated teams | MLB baseball news and controversy | Wildfires in the western U.S. and their impact |
+| low | latest on Baylor Bears football undefeated season 2019 | latest on Hurricane Dorian | Wildfire evacuation updates near Los Angeles … |
+
+→ Teacher 的 query **精准绑定 Baylor 那条**（所以 B 命中、A 脱靶）；SFT 学到了风格但内容从 profile 瞎猜（MLB/飓风），和 teacher 完全不同；Base 也只能从 profile 写（野火）。**三者在当前屏的 personalized 点击上都不一定对得上 → A recall 都不高。**
+
+### 7.2 发现的真问题：意图坍缩（source collapse）
+
+**moment 126991**（政治偏好用户），SFT 在多个意图/档位塌成同一句：
+
+```
+PERSONALIZED/low : latest on Trump impeachment inquiry proceedings
+TRENDING/low     : latest on Trump impeachment inquiry proceedings
+ZEITGEIST/low    : latest on Trump impeachment inquiry proceedings   ← 三意图同一句
+```
+
+Exploratory 本该"跳出惯常品类"，却写成 celebrity health（没真跳出）。Base 0-shot 在强主题 profile 上同样坍缩。
+→ **意图区分度没保住**，正是设计文档里 `R_cross`（意图间互斥 reward）要在 RL 阶段修的靶子。
+
+---
+
+## 8. Metric 口径修正：multi-query union（代码已改，待重跑）
+
+**发现的 bug**：训练数据是 **multi-query/意图**（target 教师一条点击新闻→一条 query，每个 `(moment,intent,div)` 平均 2.12 条、最多 5 条），
+但 §5 的评估**每个 `(intent,div)` 只用了 1 条** query 算 recall（SFT/base greedy 单解码；teacher 取 `tqs[0]`）。
+**训练 multi、评估 single，口径不一致**——评估等于把模型学到的多 query 覆盖能力阉割了。
+
+**改法（`eval_sft_model.py`，2026-06-29，已改完 parse 通过、尚未重跑）：**
+- **分母不变**：永远是 ground-truth click 数，**不是 query 数**（这点本来就对）。
+- **分子改 union**：一个意图的 N 条 query，**任一**把某 click 召回 top-K 即算命中。
+- **三方同 N=5**（公平关键）：union recall 随 #query 单调增，所以 teacher/SFT/base 都取 N=5 条
+  （SFT/base 改成 `do_sample=True, num_return_sequences=5, temperature=0.8`；teacher 从它的 2~5 条取前 5）。B3 仍单条模板。
+- **Metric 1**：该意图 N 条 union ÷ 该意图 click 数。
+- **Metric 2 MULTI**：4 意图 × 各 N 条全 union；**SINGLE**：**personalized 一路的 N 条 union**（H1 对照="现有单目标系统就一路 query"，但条数与 MULTI 对齐以控变量）。
+- 新缓存名 `*_mq.jsonl`（不覆盖旧单条缓存）；新增 `--n_eval`（默认 5）。
+
+**预期**：union 后三方 recall 都会涨（多撒网），但 **SFT−base 的相对差大概率仍 ≈0**（同一 base，sample 分布相近，一起涨）。
+multi-query union 真正放大的是 **Metric 2 的 H1（MULTI vs SINGLE）**，不是 SFT vs base。**重跑命令**：
+`python src/eval_sft_model.py --model checkpoints/sft_qwen3_4b_lora/merged_fixed_t3 --regen --n_eval 5`
+
+---
+
+## 9. 下一步
+
+- **结论：别再在 SFT 上打转**。换 teacher / 调数据都改变不了"模仿学不到信息优势"这个本质——SFT 上限就是 base。
+- **RL（GRPO）是唯一能突破的杠杆**：用**冻结 BGE recall 当 reward** 直接奖励高召回 query，不经过"模仿看了答案的 teacher"这个失真环节，
+  学生能在自己看得到的输入上被直接优化到超过 base。起点用谁都行（base 直上，或这个 ≈base 的 SFT 做 KL 锚点）。
+  verl 已带 GRPO + 自定义 reward 接口；BGE recall 模块（`eval_sft_model.py` 的 `BGE`/`topk`/pool 构造）可直接复用为 reward。
+  `R_cross` 同时解决 §7.2 的意图坍缩。
+- 模型瘦身回 ~2B（proposal 设定 ≤2B，降 RL rollout 成本）仍在 backlog。
+
+> 遗留（需要时再精确化）：`updates_0623.md` 的旧"不抄 target"表述；B3 的 exploratory novel 类目也碰了一点 target。

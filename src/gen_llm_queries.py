@@ -1,10 +1,10 @@
 """Step 3-LLM — generate pseudo-label queries with Bedrock (Sonnet 4.6).
 
-ONE call per moment produces ALL FOUR intents x THREE div levels (0.8 broad / 0.5 medium /
-0.2 focused). Entities (team/event/person names) are allowed in a query ONLY when they appear
+ONE call per moment produces ALL FOUR intents x THREE div levels (high broad / medium / low
+focused). Entities (team/event/person names) are allowed in a query ONLY when they appear
 in the material we feed the model — which comes from the reader's PROFILE (long-term interests)
 or the CONTEXT burst list (current events). We NEVER feed the target or SESSION headlines, so
-div=0.2 can be specific (e.g. name a current event) without copying the answer (anti
+div=low can be specific (e.g. name a current event) without copying the answer (anti
 reward-hacking; see reports/sft_design_decisions.md).
 
 Resumable + backed up:
@@ -41,9 +41,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sft_common import SOURCES, load_config, load_news_lookups, ppath, top_categories  # noqa: E402
+from sft_common import DIVS, SOURCES, load_config, load_news_lookups, ppath, top_categories  # noqa: E402
 
-DIV_KEYS = ["0.8", "0.5", "0.2"]
+DIV_KEYS = DIVS  # ["high", "medium", "low"]
 
 SYSTEM_PROMPT = """You generate natural-language search queries for a NEWS recommendation system. Each query describes the KIND of news a reader wants next — it is a retrieval query, not a headline.
 
@@ -54,18 +54,18 @@ You serve FOUR coexisting intents at once for one reader at one moment:
   - zeitgeist    : major real-world events happening right now.
 
 For EACH intent, produce THREE queries at increasing specificity, set by a diversity level div:
-  div=0.8 BROAD   — top-level categories; a wide net.
-  div=0.5 MEDIUM  — sub-topic level; narrower.
-  div=0.2 FOCUSED — highly specific: the reader's precise niche, or the concrete current event.
+  div=high   BROAD   — top-level categories; a wide net.
+  div=medium MEDIUM  — sub-topic level; narrower.
+  div=low    FOCUSED — highly specific: the reader's precise niche, or the concrete current event.
 
 Rules:
 - Each query: 5–18 words, natural phrasing, no surrounding quotes.
 - You MAY name specific entities (people, teams, places, events, products) ONLY if they appear in the material provided for that intent. NEVER invent names not given. NEVER use clicked/headline text.
-- div=0.2 should be the most specific — use the concrete entities from the material when given; if none are given for that intent, make it a specific sub-topic instead.
+- div=low should be the most specific — use the concrete entities from the material when given; if none are given for that intent, make it a specific sub-topic instead.
 - Exploratory points AWAY from the usual categories; never reuse them.
 - Keep the three div levels distinct, and the four intents distinct from each other.
 - Output ONLY valid JSON, exactly this shape, nothing else:
-  {"personalized":{"0.8":"...","0.5":"...","0.2":"..."},"exploratory":{"0.8":"...","0.5":"...","0.2":"..."},"trending":{"0.8":"...","0.5":"...","0.2":"..."},"zeitgeist":{"0.8":"...","0.5":"...","0.2":"..."}}"""
+  {"personalized":{"high":"...","medium":"...","low":"..."},"exploratory":{"high":"...","medium":"...","low":"..."},"trending":{"high":"...","medium":"...","low":"..."},"zeitgeist":{"high":"...","medium":"...","low":"..."}}"""
 
 
 def subcat_phrase(sub: str) -> str:
@@ -375,7 +375,7 @@ def main() -> None:
                 q = o["queries"][s]
                 f.write(json.dumps({"qid": o["qid"], "impression_id": o["impression_id"],
                                     "user_id": o["user_id"], "source": s,
-                                    "0.8": q["0.8"], "0.5": q["0.5"], "0.2": q["0.2"]},
+                                    **{d: q[d] for d in DIV_KEYS}},
                                    ensure_ascii=False) + "\n")
         print(f"  by-source: {out.name} ({len(rows):,} rows)")
 
@@ -386,9 +386,8 @@ def main() -> None:
         print(f"qid={ex['qid']} user={ex['user_id']}")
         for s in SOURCES:
             q = ex["queries"][s]
-            print(f"  {s:13s} 0.8: {q['0.8']}")
-            print(f"  {'':13s} 0.5: {q['0.5']}")
-            print(f"  {'':13s} 0.2: {q['0.2']}")
+            for d in DIV_KEYS:
+                print(f"  {s if d == DIV_KEYS[0] else '':13s} {d}: {q[d]}")
 
 
 if __name__ == "__main__":

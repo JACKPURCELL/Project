@@ -15,6 +15,20 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ["personalized", "exploratory", "trending", "zeitgeist"]
 
+# Diversity levels (the <div> the policy conditions on). Ordered broad -> focused.
+# high   = broad   (category-level, wide net)        — was 0.8
+# medium = medium  (sub-topic level)                 — was 0.5
+# low    = focused (specific niche / named event)    — was 0.2
+DIVS = ["high", "medium", "low"]
+_LEGACY_DIV = {"0.8": "high", "0.5": "medium", "0.2": "low"}
+
+
+def canon_div(k) -> str:
+    """Normalize a div key to the canonical word form. Maps legacy numeric keys
+    (0.8/0.5/0.2) to high/medium/low; passes word forms through unchanged. Lets new
+    code read both old (numeric) and new (word) caches/parquets."""
+    return _LEGACY_DIV.get(str(k), str(k))
+
 
 def load_config() -> dict:
     with open(PROJECT_ROOT / "config_sft.yaml") as f:

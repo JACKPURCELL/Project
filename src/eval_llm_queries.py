@@ -21,9 +21,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sft_common import (  # noqa: E402
+    DIVS,
     SOURCES,
     TEMPLATES,
     build_future_targets,
+    canon_div,
     cat_phrase,
     category_counter,
     context_categories,
@@ -33,8 +35,6 @@ from sft_common import (  # noqa: E402
     ppath,
     top_categories,
 )
-
-DIVS = ["0.8", "0.5", "0.2"]
 
 
 def subcat_phrase(s):
@@ -107,7 +107,9 @@ def main() -> None:
             return
         for line in open(p):
             o = json.loads(line)
-            llmq.setdefault(o["impression_id"], {})[s] = {d: o[d] for d in DIVS}
+            # normalize div keys (legacy numeric -> word) so old + new exports both load
+            llmq.setdefault(o["impression_id"], {})[s] = {canon_div(k): o[k]
+                                                          for k in o if canon_div(k) in DIVS}
     imps = set(llmq)
     print(f"LLM-query moments: {len(imps):,}")
 
@@ -216,10 +218,10 @@ def main() -> None:
     out.append("\nB3 = fair template (profile/context categories, never target). "
                "LLM_{div} = our Sonnet-4.6 queries at 3 diversity levels. B4sub = oracle ceiling "
                "(query reverse-built from TRUE target sub-categories).\n")
-    method_order = ["B3", "LLM_0.8", "LLM_0.5", "LLM_0.2", "B4sub"]
-    label = {"B3": "B3 template (floor)", "LLM_0.8": "LLM div0.8 (broad)",
-             "LLM_0.5": "LLM div0.5 (medium)", "LLM_0.2": "**LLM div0.2 (focused)**",
-             "B4sub": "B4 ceiling (oracle)"}
+    method_order = ["B3"] + [f"LLM_{d}" for d in DIVS] + ["B4sub"]
+    _divname = {"high": "high (broad)", "medium": "medium", "low": "**low (focused)**"}
+    label = {"B3": "B3 template (floor)", "B4sub": "B4 ceiling (oracle)",
+             **{f"LLM_{d}": f"LLM div={_divname.get(d, d)}" for d in DIVS}}
     for which, wname in [("A", "Protocol A — RERANK (current impression clicks / ~24 pool)"),
                          ("B", "Protocol B — RETRIEVAL micro (next-5 clicks / own source pool)")]:
         out.append(f"\n## {wname}\n")

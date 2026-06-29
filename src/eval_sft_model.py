@@ -5,10 +5,13 @@ The SFT model (verl LoRA, merged to HF) generates ONE query per test row
 EXACT same frozen-BGE recall protocol as src/eval_llm_queries.py, on the SAME 238 test
 moments, against:
   - B3        : fair template (profile/context categories, never target) -- the floor.
-  - Teacher_d : the Bedrock Sonnet-4.6 query that SFT learned to imitate (same moment).
   - SFT_d     : OUR trained model's query (the thing under test).
-  - B4sub     : oracle ceiling (query reverse-built from TRUE target sub-categories).
-for d in {0.8, 0.5, 0.2}, per source, both protocols, @ k in {1,3,5,10}.
+  - Teacher_d : the target-based Bedrock teacher (writes queries FROM the answer) = the CEILING
+                SFT distils toward. (True ceiling under Protocol B, where it saw next-5; under
+                Protocol A it wrote for next-5 not the current screen, so it can sit below Base.)
+Chain: B3 floor -> Base 0-shot -> SFT -> Teacher (ceiling). No separate oracle: the old B4sub
+(true-target sub-cats via template) was weaker than the target teacher and is dropped.
+for d in {high, medium, low}, per source, both protocols, @ k in {1,3,5,10}.
 
 Generation is cached to data/processed/cache/sft_queries_test.jsonl (resumable / skip regen).
 
@@ -28,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sft_common import (  # noqa: E402
     SOURCES,
     build_future_targets,
+    canon_div,
     category_counter,
     context_categories,
     load_config,
@@ -35,25 +39,24 @@ from sft_common import (  # noqa: E402
     ppath,
     top_categories,
 )
-from eval_llm_queries import BGE, DIVS, b3_query_fair, b4_sub_query  # noqa: E402
+from eval_llm_queries import BGE, DIVS, b3_query_fair  # noqa: E402
 
 
-def gen_sft_queries(model_path, test_df, out_path, max_len, regen):
-    """Generate one query per test row with the SFT model (vLLM, greedy). Cache to jsonl."""
+def gen_sft_queries(model_path, test_df, out_path, max_len, regen, n_samples=5):
+    """Generate N queries per test row (sampling) — the policy is trained multi-query per
+    (intent,div), so eval must too. Returns gen[imp][src][div] = [q1,...,qN] (deduped).
+    Cache to jsonl (list-valued)."""
     if out_path.exists() and not regen:
         gen = {}
         for line in open(out_path):
             o = json.loads(line)
             gen[o["impression_id"]] = o["queries"]
-        # only reuse if it covers every test moment
         if set(test_df.impression_id.unique()).issubset(set(gen)):
             print(f"reusing cached SFT queries: {out_path} ({len(gen):,} moments)")
             return gen
         print("cache incomplete -> regenerating")
 
-    # HF generate (vLLM 0.11 is ABI-incompatible with transformers 5.12 in verl2:
-    # it calls tokenizer.all_special_tokens_extended which 5.12 removed). HF batched
-    # greedy is plenty fast for 2,856 short gens on one A100.
+    # HF generate (vLLM 0.11 is ABI-incompatible with transformers 5.12 in verl2).
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(str(model_path))
@@ -70,26 +73,34 @@ def gen_sft_queries(model_path, test_df, out_path, max_len, regen):
         prompts.append(tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True))
         keys.append((int(r.impression_id), r.source, r.div))
 
-    print(f"HF generating {len(prompts):,} queries with {model_path} ...")
-    texts, BS = [], 64
+    print(f"HF sampling {n_samples}x{len(prompts):,} queries with {model_path} ...")
+    samples, BS = [], 32
     for i in range(0, len(prompts), BS):
         batch = prompts[i:i + BS]
         enc = tok(batch, return_tensors="pt", padding=True, truncation=True,
                   max_length=max_len).to("cuda")
         with torch.no_grad():
-            out = model.generate(**enc, max_new_tokens=64, do_sample=False,
-                                 temperature=None, top_p=None, top_k=None,
+            out = model.generate(**enc, max_new_tokens=64, do_sample=True,
+                                 temperature=0.8, top_p=0.95,
+                                 num_return_sequences=n_samples,
                                  pad_token_id=tok.pad_token_id)
+        # out shape: (len(batch)*n_samples, seq); group every n_samples
+        gen_len = enc["input_ids"].shape[1]
         for j in range(len(batch)):
-            g = out[j][enc["input_ids"].shape[1]:]
-            texts.append(tok.decode(g, skip_special_tokens=True))
+            outs = []
+            for k in range(n_samples):
+                g = out[j * n_samples + k][gen_len:]
+                q = tok.decode(g, skip_special_tokens=True).strip()
+                q = q.splitlines()[0].strip() if q else ""
+                if q and q not in outs:
+                    outs.append(q)
+            samples.append(outs)
         print(f"  {min(i + BS, len(prompts))}/{len(prompts)}", end="\r")
     print()
 
     gen = {}
-    for (imp, s, d), t in zip(keys, texts):
-        q = t.strip().splitlines()[0].strip() if t.strip() else ""
-        gen.setdefault(imp, {}).setdefault(s, {})[d] = q
+    for (imp, s, d), qs in zip(keys, samples):
+        gen.setdefault(imp, {}).setdefault(s, {})[d] = qs
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w") as f:
         for imp, sd in gen.items():
@@ -104,6 +115,8 @@ def main() -> None:
     ap.add_argument("--base_model", default="Qwen/Qwen3-4B-Instruct-2507",
                     help="UNTRAINED base for the zero-shot control (same prompt/div as SFT)")
     ap.add_argument("--ks", default="1,3,5,10")
+    ap.add_argument("--n_eval", type=int, default=5,
+                    help="queries sampled per (intent,div); same N for all methods (fair union)")
     ap.add_argument("--regen", action="store_true", help="force regenerate SFT queries")
     args = ap.parse_args()
     cfg = load_config()
@@ -117,24 +130,29 @@ def main() -> None:
     print(f"test moments (held-out users): {len(imps):,}  |  users: {test.user_id.nunique()}")
 
     max_len = int(cfg["sft_verl"].get("max_length", 1280)) + 256
-    # ---- SFT model queries (generate or reuse cache) ----
+    N_EVAL = int(args.n_eval)   # queries per (intent,div); SAME N for teacher/SFT/base (fair union)
+    # ---- SFT model queries (sample N; generate or reuse cache). _mq = multi-query cache. ----
     sft = gen_sft_queries(ppath(args.model), test,
-                          ppath("data/processed/cache/sft_queries_test.jsonl"),
-                          max_len, args.regen)
-    # ---- BASE zero-shot control: UNTRAINED model, SAME prompt/div. Isolates "did OUR DATA help"
-    #      from "is the base model already good / is it just prompt engineering". ----
+                          ppath("data/processed/cache/sft_queries_test_mq.jsonl"),
+                          max_len, args.regen, N_EVAL)
+    # ---- BASE zero-shot control: UNTRAINED model, SAME prompt/div, SAME N. ----
     base = gen_sft_queries(args.base_model, test,
-                           ppath("data/processed/cache/base_zeroshot_queries_test.jsonl"),
-                           max_len, args.regen)
+                           ppath("data/processed/cache/base_zeroshot_queries_test_mq.jsonl"),
+                           max_len, args.regen, N_EVAL)
 
     # ---- teacher (Bedrock) queries for the SAME moments ----
-    pref = cfg["llm_query"]["by_source_prefix"]
-    teach = {}  # imp -> {source -> {div -> q}}
+    # Use the ACTIVE teacher (the one SFT distilled from), not always the input teacher.
+    which = cfg.get("teacher_generator", "target")
+    pref = cfg["llm_query_target" if which == "target" else "llm_query"]["by_source_prefix"]
+    teach = {}  # imp -> {source -> {div -> [q, ...]}}  (target teacher can have >1 q/intent/div)
     for s in SOURCES:
         for line in open(ppath(f"{pref}{s}.jsonl")):
             o = json.loads(line)
             if o["impression_id"] in imps:
-                teach.setdefault(o["impression_id"], {})[s] = {d: o[d] for d in DIVS}
+                d = teach.setdefault(o["impression_id"], {}).setdefault(s, {})
+                for k in o:
+                    if canon_div(k) in DIVS:
+                        d.setdefault(canon_div(k), []).append(o[k])
 
     # ---- retrieval scaffolding (same as eval_llm_queries) ----
     targets = pd.read_parquet(ppath(cfg["paths"]["targets_parquet"]))
@@ -196,15 +214,27 @@ def main() -> None:
                         pool_for[t] = [p for p in pool_of.get(origin[t], []) if p in id2row]
         return stg, pool_for
 
-    methods = ["B3"] + [f"Z_{d}" for d in DIVS] + [f"T_{d}" for d in DIVS] + [f"S_{d}" for d in DIVS] + ["B4sub"]
+    # chain: B3 floor -> Base 0-shot -> SFT -> Teacher (the target-based teacher IS the ceiling,
+    # since it writes queries from the answer). No separate oracle: the old B4sub (true-target
+    # sub-cats via template) was a weaker construct than the target teacher and is dropped.
+    methods = ["B3"] + [f"Z_{d}" for d in DIVS] + [f"S_{d}" for d in DIVS] + [f"T_{d}" for d in DIVS]
     per = {me: {s: {} for s in SOURCES} for me in methods}        # Metric 1 (per-source micro)
     agg = {me: {} for me in methods}                              # Metric 2 multi-intent union/RRF
     agg1 = {me: {} for me in methods}                             # Metric 2 single-objective (P-only)
 
-    # Encode ALL 4 intents' queries for every moment (so aggregate has the full Q(m), even when a
-    # source has no target of its own — its query may still cover another source's target).
-    # B4sub only exists where the source HAS a target (oracle needs it). emb_at maps key -> row.
+    # Encode ALL 4 intents' queries for every moment. The policy is multi-query per (intent,div):
+    # emb_at maps key -> LIST of rows (the N sampled / teacher queries), capped to N_EVAL so the
+    # union is the SAME size across teacher/SFT/base (recall via union grows with #queries — so we
+    # control it). B3 stays a single template query (wrapped in a 1-elem list for uniformity).
     flat, idx, items, emb_at = [], [], {}, {}
+
+    def add(key, qlist):
+        rows = []
+        for q in qlist:
+            if q:
+                rows.append(len(flat)); flat.append(q)
+        emb_at[key] = rows
+
     for which in ["A", "B"]:
         for r in tsub.itertuples(index=False):
             stg, pool_for = src_targets(r, which)
@@ -212,37 +242,35 @@ def main() -> None:
             ph = csr.get(r.impression_id, {"profile_cats": [], "context_cats": [], "novel_cats": []})
             for s in SOURCES:
                 for d in DIVS:
-                    tq = teach.get(r.impression_id, {}).get(s, {}).get(d, "")
-                    flat.append(tq); idx.append((f"T_{d}", which, r.impression_id, s))
-                    zq = base.get(r.impression_id, {}).get(s, {}).get(d, "")
-                    flat.append(zq); idx.append((f"Z_{d}", which, r.impression_id, s))
-                    sq = sft.get(r.impression_id, {}).get(s, {}).get(d, "")
-                    flat.append(sq); idx.append((f"S_{d}", which, r.impression_id, s))
-                flat.append(b3_query_fair(s, ph["profile_cats"], ph["context_cats"], ph["novel_cats"]))
-                idx.append(("B3", which, r.impression_id, s))
-                if stg[s]:
-                    flat.append(b4_sub_query(s, stg[s], cat_of, sub_of))
-                    idx.append(("B4sub", which, r.impression_id, s))
+                    add((f"T_{d}", which, r.impression_id, s),
+                        (teach.get(r.impression_id, {}).get(s, {}).get(d, []) or [])[:N_EVAL])
+                    add((f"Z_{d}", which, r.impression_id, s),
+                        (base.get(r.impression_id, {}).get(s, {}).get(d, []) or [])[:N_EVAL])
+                    add((f"S_{d}", which, r.impression_id, s),
+                        (sft.get(r.impression_id, {}).get(s, {}).get(d, []) or [])[:N_EVAL])
+                add(("B3", which, r.impression_id, s),
+                    [b3_query_fair(s, ph["profile_cats"], ph["context_cats"], ph["novel_cats"])])
 
     print(f"encoding {len(flat):,} queries...")
     E = enc.enc(flat)
-    for row, key in enumerate(idx):
-        emb_at[key] = row
 
-    # ---- Metric 1: per-source micro (only sources with a target of their own) ----
-    for (me, which, imp, s), row in emb_at.items():
+    def hit_union(rows, t, pool, K):
+        """True if target t is in the top-K of ANY of the queries (rows) — union recall."""
+        return any(t in topk(E[row], pool, K) for row in rows)
+
+    # ---- Metric 1: per-source micro — union over that (intent,div)'s N queries ----
+    for (me, which, imp, s), rows in emb_at.items():
         stg, pool_for = items[(which, imp)]
         tg = stg[s]
-        if not tg:
+        if not tg or not rows:
             continue
-        qe = E[row]
         for K in ks:
-            hits = sum(1 for t in tg if t in topk(qe, pool_for[t], K))
+            hits = sum(1 for t in tg if hit_union(rows, t, pool_for[t], K))
             per[me][s].setdefault((which, K), []).append(hits / len(tg))
 
     # ---- Metric 2: aggregate (system coverage of the WHOLE next-K set T(m)) ----
-    # multi = all intents' queries combined (A: RRF top-K; B: union-over-queries, micro).
-    # single = personalized query ALONE covering the full T(m) (the H1 multi-vs-single contrast).
+    # MULTI = ALL intents' ALL queries combined (A: RRF over the query set; B: union-over-queries).
+    # SINGLE = personalized's queries alone covering full T(m) (the H1 multi-vs-single contrast).
     for which in ["A", "B"]:
         for r in tsub.itertuples(index=False):
             imp = r.impression_id
@@ -252,26 +280,27 @@ def main() -> None:
             if not Tm:
                 continue
             for me in methods:
-                qembs = [E[emb_at[(me, which, imp, s)]] for s in SOURCES
-                         if (me, which, imp, s) in emb_at]
-                if not qembs:
+                # me already encodes the div (e.g. "Z_high"); collect the 4 intents' query rows
+                # at that method/div (each is a LIST of N) -> MULTI. personalized's rows -> SINGLE.
+                allrows = [E[row] for s in SOURCES for row in emb_at.get((me, which, imp, s), [])]
+                prows = [E[row] for row in emb_at.get((me, which, imp, "personalized"), [])]
+                if not allrows:
                     continue
-                p_key = (me, which, imp, "personalized")
-                p_emb = E[emb_at[p_key]] if p_key in emb_at else None
                 for K in ks:
                     if which == "A":
                         pool = pool_for[Tm[0]]                     # single shared pool in protocol A
-                        hit = len(rrf_topk(qembs, pool, K) & set(Tm))
+                        hit = len(rrf_topk(allrows, pool, K) & set(Tm))
                         agg[me].setdefault((which, K), []).append(hit / len(Tm))
-                        if p_emb is not None:
-                            h1 = len(topk(p_emb, pool, K) & set(Tm))
+                        if prows:
+                            h1 = len(rrf_topk(prows, pool, K) & set(Tm))
                             agg1[me].setdefault((which, K), []).append(h1 / len(Tm))
                     else:
                         hit = sum(1 for t in Tm
-                                  if any(t in topk(qe, pool_for[t], K) for qe in qembs))
+                                  if any(t in topk(qe, pool_for[t], K) for qe in allrows))
                         agg[me].setdefault((which, K), []).append(hit / len(Tm))
-                        if p_emb is not None:
-                            h1 = sum(1 for t in Tm if t in topk(p_emb, pool_for[t], K))
+                        if prows:
+                            h1 = sum(1 for t in Tm
+                                     if any(t in topk(qe, pool_for[t], K) for qe in prows))
                             agg1[me].setdefault((which, K), []).append(h1 / len(Tm))
 
     # ---- table ----
@@ -281,18 +310,20 @@ def main() -> None:
     out = []
     out.append("# SFT model vs teacher / floor / ceiling — held-out test users, per-source micro recall")
     out.append(f"\n*{len(imps):,} test moments ({test.user_id.nunique()} held-out users) · "
-               f"frozen BGE-base-en-v1.5 · greedy decode · same moment set for all methods.*\n")
-    out.append("B3 = fair template floor. **Z_d** = UNTRAINED base model zero-shot (same prompt/div "
-               "as SFT — isolates 'did our DATA help' from base ability / prompt engineering). "
-               "**T_d** = Bedrock teacher (what SFT imitated). **S_d** = our SFT model. "
-               "B4sub = oracle ceiling (TRUE target sub-cats).\n")
-    method_order = ["B3", "Z_0.8", "Z_0.5", "Z_0.2", "T_0.8", "S_0.8", "T_0.5", "S_0.5", "T_0.2", "S_0.2", "B4sub"]
+               f"frozen BGE-base-en-v1.5 · {args.n_eval} queries/(intent,div) union (same N all methods) · "
+               f"same moment set for all methods.*\n")
+    out.append("Chain: **B3 floor → Base 0-shot → SFT → Teacher (ceiling)**. "
+               "B3 = fair template floor. **Z_d** = UNTRAINED base zero-shot (same prompt/div as SFT — "
+               "isolates 'did our DATA help' from base ability). **S_d** = our SFT model. "
+               "**T_d** = target-based teacher (writes queries FROM the answer) = the CEILING SFT distils "
+               "toward. NOTE: the teacher is a true ceiling only under Protocol B (it saw next-5); under "
+               "Protocol A it wrote for next-5, not the current screen, so it can sit below Base there.\n")
+    method_order = (["B3"] + [f"Z_{d}" for d in DIVS]
+                    + [m for d in DIVS for m in (f"S_{d}", f"T_{d}")])
     label = {"B3": "B3 template (floor)",
-             "Z_0.8": "Base 0-shot div0.8", "Z_0.5": "Base 0-shot div0.5", "Z_0.2": "Base 0-shot div0.2",
-             "T_0.8": "Teacher div0.8", "S_0.8": "**SFT div0.8**",
-             "T_0.5": "Teacher div0.5", "S_0.5": "**SFT div0.5**",
-             "T_0.2": "Teacher div0.2", "S_0.2": "**SFT div0.2**",
-             "B4sub": "B4 ceiling (oracle)"}
+             **{f"Z_{d}": f"Base 0-shot div={d}" for d in DIVS},
+             **{f"S_{d}": f"**SFT div={d}**" for d in DIVS},
+             **{f"T_{d}": f"Teacher div={d} (ceiling)" for d in DIVS}}
     out.append("\n# Metric 1 — per-source micro Recall@K (each intent works; E/Z don't collapse)\n")
     for which, wname in [("A", "Protocol A — RERANK (current impression clicks / ~24 pool)"),
                          ("B", "Protocol B — RETRIEVAL micro (next-5 clicks / own source pool)")]:

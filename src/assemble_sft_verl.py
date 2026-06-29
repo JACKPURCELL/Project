@@ -26,8 +26,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sft_common import (  # noqa: E402
+    DIVS,
     INTENT_LABEL,
     SOURCES,
+    _LEGACY_DIV,
+    canon_div,
     join_contexts,
     load_config,
     load_news_lookups,
@@ -45,11 +48,9 @@ SYSTEM_PROMPT = (
     "- Exploratory: reach OUTSIDE their usual topics.\n"
     "- Trending: what is broadly popular right now.\n"
     "- Zeitgeist: major current events happening now.\n\n"
-    "DIV controls specificity: 0.8 = broad (category level), 0.5 = medium (sub-topic), "
-    "0.2 = focused (specific niche or named current event). Output only the query, nothing else."
+    "DIV controls specificity: high = broad (category level), medium = medium (sub-topic), "
+    "low = focused (specific niche or named current event). Output only the query, nothing else."
 )
-
-DIVS = ["0.8", "0.5", "0.2"]
 
 
 def load_teacher_queries(cfg) -> dict:
@@ -71,7 +72,8 @@ def load_teacher_queries(cfg) -> dict:
         for line in open(ppath(block["cache_jsonl"])):
             o = json.loads(line)
             if o.get("status") == "ok" and o.get("gen_version") == ver:
-                q = o["queries"]
+                # normalize div keys (legacy numeric -> word) so old + new caches both load
+                q = {s: {canon_div(d): v for d, v in o["queries"][s].items()} for s in SOURCES}
                 out[o["impression_id"]] = {s: {d: [q[s][d]] for d in DIVS} for s in SOURCES}
         return out
     if which == "target":
@@ -84,9 +86,11 @@ def load_teacher_queries(cfg) -> dict:
                 continue
             per = {s: {d: [] for d in DIVS} for s in SOURCES}
             for nw in o["news"]:
+                # normalize div keys (legacy numeric -> word) so t1 + t2 caches both load
+                qd = {canon_div(k): nw[k] for k in (list(_LEGACY_DIV) + DIVS) if k in nw}
                 for s in nw["intents"]:
                     for d in DIVS:
-                        per[s][d].append(nw[d])
+                        per[s][d].append(qd[d])
             out[o["impression_id"]] = per
         return out
     raise ValueError(f"unknown teacher_generator: {which!r} (expected 'target' or 'input')")

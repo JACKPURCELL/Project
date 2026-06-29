@@ -54,11 +54,11 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sft_common import SOURCES, load_config, load_news_lookups, ppath  # noqa: E402
+from sft_common import DIVS, SOURCES, canon_div, load_config, load_news_lookups, ppath  # noqa: E402
 # Reuse the Bedrock client wrapper, JSON extractor, and (crucially) the SAME moment sampler.
 from gen_llm_queries import call_bedrock, extract_json, sample_moments  # noqa: E402
 
-DIV_KEYS = ["0.8", "0.5", "0.2"]
+DIV_KEYS = DIVS  # ["high", "medium", "low"]
 INTENT_GLOSS = {
     "personalized": "matches the reader's long-standing taste",
     "exploratory": "OUTSIDE the reader's usual topics (broadening)",
@@ -66,36 +66,59 @@ INTENT_GLOSS = {
     "zeitgeist": "a major real-world event happening now",
 }
 
-SYSTEM_PROMPT = """You generate natural-language search queries for a NEWS recommendation system. Each query describes the KIND of news a reader wants — it is a retrieval query, not a headline.
+SYSTEM_PROMPT = """You generate natural-language SEARCH QUERIES for a NEWS recommendation system. A query is what a READER would type to find the KIND of news they want next — it is NOT a description or restatement of any single article.
 
-You are shown the articles a reader actually clicked next. For EACH article, write THREE retrieval queries that would surface that kind of news, at increasing specificity set by a diversity level div:
-  div=0.8 BROAD   — top-level category; a wide net that would also return many sibling stories.
-  div=0.5 MEDIUM  — sub-topic level; narrower.
-  div=0.2 FOCUSED — highly specific: the concrete niche / event / entity at the heart of the article.
+You are shown the articles a reader clicked next (title + category, for grounding). For EACH article, write THREE queries a reader with that interest would issue, at increasing specificity:
+  div=high   BROAD   — the broad interest area (category level); a wide net over many sibling stories.
+  div=medium MEDIUM  — a specific sub-topic / recurring theme.
+  div=low    FOCUSED — the most specific STANDING interest this article reflects (a reusable interest,
+                       NOT this one event): a league/team/athlete, a brand/product line, a destination,
+                       a show/celebrity, or — for a one-off hard-news incident — the recurring THEME.
 
-Each article is tagged with the intent(s) it served the reader (a single article may serve several):
-  - personalized : matches the reader's long-standing taste.
-  - exploratory  : OUTSIDE their usual topics, broadening them.
-  - trending     : broadly popular right now.
-  - zeitgeist    : a major real-world event happening now.
-Let the tags shape the framing (e.g. an exploratory article should read as "discover ..."; a
-trending one as "what everyone is reading ..."), but the query must still retrieve the KIND of news.
+Specificity is category-dependent — let the article's category decide what a reader's reusable
+"specific interest" looks like (these cover MIND's main categories; for any not listed, follow the
+same principle: the durable interest a reader RE-searches, never the one-off event):
+  - sports               -> a league / team / athlete the fan follows ("Cleveland Browns game coverage").
+  - travel               -> a destination or deal type ("budget airline fare sales").
+  - finance / autos      -> a company, sector, brand, or product line.
+  - music                -> an artist, band, or genre ("new indie rock releases").
+  - tv / movies / entertainment -> a show, franchise, celebrity, or genre.
+  - foodanddrink         -> a cuisine, dish, diet, or recipe type ("easy instant-pot weeknight dinners").
+  - health               -> a condition, wellness topic, or fitness area ("type 2 diabetes diet tips") —
+                            a standing health interest, NEVER a single study/report as if it were the answer.
+  - lifestyle            -> the concrete sub-area (home & decor, relationships, beauty, parenting,
+                            royals/celebrity gossip) — lifestyle is broad, so name the actual slice.
+  - weather              -> a recurring hazard type or region ("California wildfire season updates"),
+                            NOT one specific storm — unless the zeitgeist intent applies (then name it).
+  - HARD NEWS (news / newsus / newsworld / politics) on a ONE-OFF event -> the recurring THEME/angle,
+    NOT the incident. e.g. a car crashing into a building -> "dramatic vehicle accident stories", NOT
+    "Porsche into NJ building killing two". A one-off incident is not a standing interest a reader re-searches.
+
+Each article is tagged with the intent(s) it served (one article may serve several). Frame to the tag:
+  - personalized : the reader's long-standing taste — write it as their durable interest.
+  - exploratory  : OUTSIDE their usual topics — frame as "discover ..." / "explore ...".
+  - trending     : broadly popular right now — frame as "what everyone is reading about ...".
+  - zeitgeist    : a major current event — this intent (and ONLY this one) MAY name the concrete event,
+                   phrased as a search ("latest on <event>"), because wanting that event IS the intent.
+  (If an article has several tags, write one query that fits them all — usually the durable-interest framing.)
 
 Rules:
-- Each query: 5-18 words, natural phrasing, no surrounding quotes.
-- You SEE the article, so be accurate — but write a GENERALIZABLE query describing the kind of
-  news. NEVER paste or closely paraphrase the headline; a query that just copies the title is
-  useless. Name a specific entity/event only at div=0.2, and only if it is central to the article.
+- Each query 5-18 words, natural phrasing, no surrounding quotes.
+- NEVER paste or paraphrase the headline — write what a reader would TYPE, not the article's summary.
+- Name a concrete one-off event ONLY for the zeitgeist intent; otherwise name only DURABLE entities
+  (teams / brands / people / shows / franchises) or use a theme.
 - Keep the three div levels clearly distinct (broad -> medium -> focused).
 - Output ONLY valid JSON: an object keyed by the article NUMBER I give you, each mapping to the
   three div queries. Exactly this shape, nothing else:
-  {"1":{"0.8":"...","0.5":"...","0.2":"..."},"2":{"0.8":"...","0.5":"...","0.2":"..."}}"""
+  {"1":{"high":"...","medium":"...","low":"..."},"2":{"high":"...","medium":"...","low":"..."}}"""
 
 
-def collect_target_news(row) -> list[dict]:
-    """Union of the 4 next-5 target lists, each news carrying the intent(s) it was tagged with.
-    Order: first appearance across SOURCES (stable, deterministic). Untagged future clicks are
-    excluded by construction (they have no intent bucket to file a query under)."""
+def collect_target_news(row, lk) -> list[dict]:
+    """Union of the 4 next-5 target lists, each news carrying the intent(s) it was tagged with
+    PLUS its title/category/subcategory (so they get persisted in the cache, not just looked up
+    later). Order: first appearance across SOURCES (stable, deterministic). Untagged future clicks
+    are excluded by construction (they have no intent bucket to file a query under)."""
+    title_of, cat_of, sub_of = lk["title_of"], lk["cat_of"], lk["sub_of"]
     intents_of: dict = {}
     order: list = []
     for s in SOURCES:
@@ -108,20 +131,22 @@ def collect_target_news(row) -> list[dict]:
                 order.append(nid)
             if s not in intents_of[nid]:
                 intents_of[nid].append(s)
-    return [{"news_id": nid, "intents": intents_of[nid]} for nid in order]
+    return [{"news_id": nid, "intents": intents_of[nid],
+             "title": str(title_of.get(nid, "") or "").strip(),
+             "cat": cat_of.get(nid, ""), "sub": sub_of.get(nid, "") or ""}
+            for nid in order]
 
 
 def build_user_prompt(news_items: list[dict], lk, cfg_t) -> str:
-    title_of, cat_of, sub_of, abs_of = lk["title_of"], lk["cat_of"], lk["sub_of"], lk["abstract_of"]
+    abs_of = lk["abstract_of"]
     nchar = int(cfg_t["abstract_chars"])
     lines = ["A reader clicked the following articles next. Write retrieval queries for EACH.", ""]
     for i, it in enumerate(news_items, 1):
-        nid = it["news_id"]
-        cat, sub = cat_of.get(nid, "?"), sub_of.get(nid, "")
+        cat, sub = it["cat"] or "?", it["sub"]
         topic = f"{cat} / {sub.replace('_', ' ')}" if sub else cat
         intents = ", ".join(f"{s} ({INTENT_GLOSS[s]})" for s in it["intents"])
-        title = str(title_of.get(nid, "") or "").strip()
-        abstract = str(abs_of.get(nid, "") or "").strip().replace("\n", " ")
+        title = it["title"]
+        abstract = str(abs_of.get(it["news_id"], "") or "").strip().replace("\n", " ")
         if len(abstract) > nchar:
             abstract = abstract[:nchar].rstrip() + "..."
         lines.append(f"[{i}] intents: {intents}")
@@ -211,7 +236,7 @@ def main() -> None:
             def work(r):
                 qid = f"qt_{r.impression_id}"
                 row = r._asdict() if hasattr(r, "_asdict") else r
-                news_items = collect_target_news(row)
+                news_items = collect_target_news(row, lk)
                 rec = {"qid": qid, "impression_id": int(r.impression_id), "user_id": r.user_id,
                        "gen_version": gen_version, "model": llm["model_id"],
                        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "_in": 0, "_out": 0}
@@ -226,7 +251,8 @@ def main() -> None:
                 rec["_in"] = usage.get("inputTokens", 0); rec["_out"] = usage.get("outputTokens", 0)
                 if valid_queries(obj, len(news_items)):
                     rec["status"] = "ok"
-                    rec["news"] = [{"news_id": it["news_id"], "intents": it["intents"],
+                    rec["news"] = [{"news_id": it["news_id"], "title": it["title"],
+                                    "cat": it["cat"], "sub": it["sub"], "intents": it["intents"],
                                     **{k: obj[str(i)][k] for k in DIV_KEYS}}
                                    for i, it in enumerate(news_items, 1)]
                 else:
@@ -314,8 +340,8 @@ def main() -> None:
                         continue
                     f.write(json.dumps({"qid": o["qid"], "impression_id": o["impression_id"],
                                         "user_id": o["user_id"], "source": s,
-                                        "news_id": nw["news_id"],
-                                        "0.8": nw["0.8"], "0.5": nw["0.5"], "0.2": nw["0.2"]},
+                                        "news_id": nw["news_id"], "title": nw.get("title", ""),
+                                        **{d: nw[d] for d in DIV_KEYS}},
                                        ensure_ascii=False) + "\n")
                     per_src_rows[s] += 1
                     per_src_moments[s].add(o["impression_id"])

@@ -20,7 +20,7 @@ Fairness is controlled by the SAME final top-K and the SAME ground-truth, not by
 Under each protocol we score:
     B1 flat-profile single query (BGE) · B2 Rec-R1-style long query (BM25) ·
     B3 prompt-engineered per-intent templates (BGE) · B4 CEILING (BGE; query reverse-built from
-    the TRUE target categories) at two granularities: category (~div0.8) / subcategory (~div0.2).
+    the TRUE target categories) at two granularities: category (~div=high) / subcategory (~div=low).
 
 Run: python src/run_baselines_rerank.py [--n 5000]
 """
@@ -284,8 +284,8 @@ def main() -> None:
         print(f"  {'OURS-ceiling union':18s} " + "  ".join(f"{np.mean(aggm['ours_B4sub'][k]):.3f}" for k in ks)
               + "   (B4-sub queries, union over intents = multi-intent coverage upper bound)")
         for m, name in [("B3", "B3 prompt-engineered (per source, micro)"),
-                        ("B4cat", "B4 CEILING category ~div0.8 (per source, micro)"),
-                        ("B4sub", "B4 CEILING subcategory ~div0.2 (per source, micro)")]:
+                        ("B4cat", "B4 CEILING category ~div=high (per source, micro)"),
+                        ("B4sub", "B4 CEILING subcategory ~div=low (per source, micro)")]:
             print(f"\n{name}:  {hdr}")
             for s in SOURCES:
                 vals = per[m][s]

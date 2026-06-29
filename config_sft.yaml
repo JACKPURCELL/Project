@@ -106,14 +106,14 @@ teacher_generator: "target"
 # from the material we feed (profile / context burst) — NEVER from target or SESSION headlines
 # (anti reward-hacking; div=0.2 stays specific but never copies the answer).
 llm_query:
-  gen_version: "v1"             # bump when prompt changes; stored per row for clean resume
-  div_levels: [0.8, 0.5, 0.2]   # broad / medium / focused (stored as JSON keys)
+  gen_version: "v2"             # bump when prompt changes; v2 = div levels renamed 0.8/0.5/0.2 -> high/medium/low
+  div_levels: [high, medium, low]   # broad / medium / focused (stored as JSON keys; was 0.8/0.5/0.2)
   workers: 16
   max_tokens: 700
   temperature: 0.4
   # Small TEST run: sample this many moments per source (a moment may count toward several
   # sources if it has their target; we sample to roughly hit these per-source floors).
-  test_per_source: {personalized: 800, trending: 1200, exploratory: 1500, zeitgeist: 1500}
+  test_per_source: {personalized: 3000, trending: 3000, exploratory: 3000, zeitgeist: 3000}
   prefer_profiled: true         # prefer moments whose user has a real profile_nl
   # entity material caps fed to the LLM
   max_profile_entities: 6       # specific recurring interests from history (Personalized)
@@ -127,13 +127,13 @@ llm_query:
 # ---- Step 3-LLM (ALT generator): TARGET-based teacher (distillation) ----
 # Queries are built FROM the next-5 clicked news (the teacher SEES the answer; this is a
 # distillation signal, NOT an "input-only" teacher). Each clicked news carries its intent
-# tag(s); the teacher writes 3 div queries per news. Separate cache/version so it NEVER
-# clobbers llm_query. Sampling knobs (test_per_source / prefer_profiled) are read from
-# llm_query above, so both generators cover the SAME moments (head-to-head comparable).
+# tag(s); the teacher writes 3 div queries per news (div levels = high/medium/low). Separate
+# cache/version so it NEVER clobbers llm_query. Sampling knobs (test_per_source / prefer_profiled)
+# are read from llm_query above, so both generators cover the SAME moments (head-to-head comparable).
 llm_query_target:
-  gen_version: "t1"             # bump when prompt changes; stored per row for clean resume
+  gen_version: "t3"             # bump when prompt changes; t3 = category-aware "specific=durable interest" prompt + title/cat/sub stored
   workers: 16
-  max_tokens: 900               # up to 5 news x 3 div per moment -> a bit more output room
+  max_tokens: 1200              # up to 5 news x 3 div per moment; longer prompt -> more output room
   temperature: 0.4
   abstract_chars: 200           # truncate each article's abstract fed to the teacher
   backup_every_moments: 10      # rolling .bak snapshot every N moments (overwrite, not stacked)
