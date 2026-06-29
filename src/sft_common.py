@@ -6,6 +6,8 @@ build_conflict_samples.py, build_pseudo_queries.py, filter_by_recall.py, assembl
 """
 from __future__ import annotations
 
+import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -204,14 +206,14 @@ CAT_PHRASE = {
 }
 
 TEMPLATES = {
-    "personalized": ["{topic} stories and updates", "the latest {topic} coverage",
-                     "in-depth {topic} reporting"],
-    "exploratory": ["discover {topic} beyond my usual reading", "something new in {topic}",
-                    "explore {topic} stories"],
-    "trending": ["trending {topic} stories right now", "the most popular {topic} news today",
-                 "what everyone is reading in {topic}"],
-    "zeitgeist": ["breaking {topic} events happening now", "current {topic} developments in the news",
-                  "today's major {topic} stories"],
+    "personalized": ["personalized {topic} news updates analysis", "user interest {topic} coverage",
+                     "long term preference {topic} reporting"],
+    "exploratory": ["exploratory novel category {topic} news", "outside usual interests {topic} discovery",
+                    "broaden reading {topic} stories"],
+    "trending": ["trending popular current {topic} news", "high click volume {topic} stories today",
+                 "widely read {topic} news now"],
+    "zeitgeist": ["breaking current event {topic} news", "zeitgeist burst entity {topic} developments",
+                  "major today event {topic} coverage"],
 }
 
 
@@ -237,6 +239,115 @@ def context_categories(context_text: str, top_n: int) -> list[str]:
     # rank by first appearance (proxy for prominence in the 'Top trending categories:' list)
     cats.sort(key=lambda c: low.find(c))
     return cats[:top_n]
+
+
+# ---------- Retrieval document rendering ----------
+
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+def simple_tokenize(text: str) -> list[str]:
+    """Shared lexical tokenizer for BM25-style scoring."""
+    return _TOKEN_RE.findall((text or "").lower())
+
+
+def bm25_scores(query_tokens: list[str], docs_tokens: list[list[str]],
+                k1: float = 1.5, b: float = 0.75) -> list[float]:
+    """Small-corpus Okapi BM25 scorer for per-impression pools.
+
+    Avoids an external rank_bm25 dependency. Query term frequency is ignored, matching the
+    standard retrieval use here where internal queries are short keyword/entity sets.
+    """
+    n_docs = len(docs_tokens)
+    if n_docs == 0:
+        return []
+    qterms = list(dict.fromkeys(query_tokens))
+    if not qterms:
+        return [0.0] * n_docs
+    lens = [len(d) for d in docs_tokens]
+    avgdl = sum(lens) / max(1, n_docs)
+    counters = [Counter(d) for d in docs_tokens]
+    df = {t: sum(1 for c in counters if c.get(t, 0) > 0) for t in qterms}
+    scores = []
+    for dl, cnt in zip(lens, counters):
+        denom_norm = k1 * (1 - b + b * (dl / avgdl if avgdl else 0.0))
+        score = 0.0
+        for t in qterms:
+            tf = cnt.get(t, 0)
+            if tf <= 0:
+                continue
+            idf = math.log(1 + (n_docs - df[t] + 0.5) / (df[t] + 0.5))
+            score += idf * (tf * (k1 + 1)) / (tf + denom_norm)
+        scores.append(score)
+    return scores
+
+
+def load_entity_labels(cfg: dict) -> dict:
+    """Load Wikidata id -> label if the processed entity vocab exists; otherwise return {}."""
+    rel = cfg.get("paths", {}).get("entity_vocab_parquet", "data/processed/entity_vocab.parquet")
+    path = ppath(rel)
+    if not path.exists():
+        return {}
+    df = pd.read_parquet(path)
+    if "entity_id" not in df or "label" not in df:
+        return {}
+    return dict(zip(df["entity_id"], df["label"]))
+
+
+def _clean_meta_text(x) -> str:
+    if x is None or (isinstance(x, float) and pd.isna(x)):
+        return ""
+    return str(x).replace("_", " ").replace("-", " ").strip()
+
+
+def _entity_text(entity_ids, entity_labels: dict) -> str:
+    if entity_ids is None or (isinstance(entity_ids, float) and pd.isna(entity_ids)):
+        return ""
+    if hasattr(entity_ids, "tolist"):
+        entity_ids = entity_ids.tolist()
+    if not isinstance(entity_ids, (list, tuple, set)):
+        return ""
+    vals = []
+    for eid in entity_ids:
+        lab = entity_labels.get(eid)
+        vals.append(str(lab or eid).strip())
+    return " ".join(v for v in vals if v)
+
+
+def build_news_doc_texts(news_meta: pd.DataFrame, cfg: dict | None = None,
+                         entity_labels: dict | None = None) -> list[str]:
+    """Render news as metadata-enriched retrieval documents.
+
+    The policy emits internal retrieval queries, so the doc side should expose stable,
+    online-available fields: category, subcategory, title, abstract, and entity labels.
+    Field weights are implemented by repetition to work for both BM25 and dense encoders.
+    """
+    cfg = cfg or {}
+    rfcfg = cfg.get("retrieval", {})
+    weights = rfcfg.get("doc_field_weights", {}) or {}
+    w = {
+        "category": int(weights.get("category", 3)),
+        "subcategory": int(weights.get("subcategory", 3)),
+        "title": int(weights.get("title", 2)),
+        "abstract": int(weights.get("abstract", 1)),
+        "entities": int(weights.get("entities", 2)),
+    }
+    entity_labels = entity_labels or {}
+    out = []
+    for r in news_meta.itertuples(index=False):
+        fields = {
+            "category": _clean_meta_text(getattr(r, "category", "")),
+            "subcategory": _clean_meta_text(getattr(r, "subcategory", "")),
+            "title": _clean_meta_text(getattr(r, "title", "")),
+            "abstract": _clean_meta_text(getattr(r, "abstract", "")),
+            "entities": _entity_text(getattr(r, "entity_ids", []), entity_labels),
+        }
+        parts = []
+        for name in ("category", "subcategory", "title", "abstract", "entities"):
+            if fields[name] and w[name] > 0:
+                parts.extend([fields[name]] * w[name])
+        out.append(". ".join(parts).strip())
+    return out
 
 
 def build_query_for_source(source: str, *, profile_cats, target_cats, context_cats,

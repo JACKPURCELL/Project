@@ -1,4 +1,4 @@
-"""Step 3-LLM — generate pseudo-label queries with Bedrock (Sonnet 4.6).
+"""Step 3-LLM — generate internal retrieval-query pseudo-labels with Bedrock (Sonnet 4.6).
 
 ONE call per moment produces ALL FOUR intents x THREE div levels (high broad / medium / low
 focused). Entities (team/event/person names) are allowed in a query ONLY when they appear
@@ -45,7 +45,9 @@ from sft_common import DIVS, SOURCES, load_config, load_news_lookups, ppath, top
 
 DIV_KEYS = DIVS  # ["high", "medium", "low"]
 
-SYSTEM_PROMPT = """You generate natural-language search queries for a NEWS recommendation system. Each query describes the KIND of news a reader wants next — it is a retrieval query, not a headline.
+SYSTEM_PROMPT = """You generate INTERNAL RETRIEVAL QUERIES for a NEWS recommendation system.
+These queries are NOT shown to users. They are strings used by BM25 / dense / hybrid retrievers
+to match news documents rendered as: category + subcategory + title + abstract + entity labels.
 
 You serve FOUR coexisting intents at once for one reader at one moment:
   - personalized : content matching the reader's long-standing taste.
@@ -54,12 +56,14 @@ You serve FOUR coexisting intents at once for one reader at one moment:
   - zeitgeist    : major real-world events happening right now.
 
 For EACH intent, produce THREE queries at increasing specificity, set by a diversity level div:
-  div=high   BROAD   — top-level categories; a wide net.
-  div=medium MEDIUM  — sub-topic level; narrower.
-  div=low    FOCUSED — highly specific: the reader's precise niche, or the concrete current event.
+  div=high   BROAD   — top-level categories and broad keywords; a wide net.
+  div=medium MEDIUM  — sub-topic level, durable entities, and related terms.
+  div=low    FOCUSED — dense useful retrieval string: specific entities, event/theme terms,
+                       category/subcategory words, and durable keywords.
 
 Rules:
-- Each query: 5–18 words, natural phrasing, no surrounding quotes.
+- Each query: 6-40 tokens, no surrounding quotes. It may be a keyword/entity/category string,
+  a long information-rich phrase, or a natural-language fragment.
 - You MAY name specific entities (people, teams, places, events, products) ONLY if they appear in the material provided for that intent. NEVER invent names not given. NEVER use clicked/headline text.
 - div=low should be the most specific — use the concrete entities from the material when given; if none are given for that intent, make it a specific sub-topic instead.
 - Exploratory points AWAY from the usual categories; never reuse them.

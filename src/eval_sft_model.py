@@ -2,7 +2,7 @@
 
 The SFT model (verl LoRA, merged to HF) generates ONE query per test row
 (moment x intent x div) with vLLM (greedy). We then score those queries through the
-EXACT same frozen-BGE recall protocol as src/eval_llm_queries.py, on the SAME 238 test
+EXACT same frozen-retriever recall protocol as src/eval_llm_queries.py, on the SAME 238 test
 moments, against:
   - B3        : fair template (profile/context categories, never target) -- the floor.
   - SFT_d     : OUR trained model's query (the thing under test).
@@ -30,13 +30,17 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sft_common import (  # noqa: E402
     SOURCES,
+    bm25_scores,
     build_future_targets,
+    build_news_doc_texts,
     canon_div,
     category_counter,
     context_categories,
     load_config,
+    load_entity_labels,
     load_news_lookups,
     ppath,
+    simple_tokenize,
     top_categories,
 )
 from eval_llm_queries import BGE, DIVS, b3_query_fair  # noqa: E402
@@ -80,7 +84,7 @@ def gen_sft_queries(model_path, test_df, out_path, max_len, regen, n_samples=5):
         enc = tok(batch, return_tensors="pt", padding=True, truncation=True,
                   max_length=max_len).to("cuda")
         with torch.no_grad():
-            out = model.generate(**enc, max_new_tokens=64, do_sample=True,
+            out = model.generate(**enc, max_new_tokens=96, do_sample=True,
                                  temperature=0.8, top_p=0.95,
                                  num_return_sequences=n_samples,
                                  pad_token_id=tok.pad_token_id)
@@ -176,25 +180,69 @@ def main() -> None:
         novel = [c for c in top_categories(list(r.target_exploratory), cat_of, 3) if c not in prof_top5]
         csr[r.impression_id] = {"profile_cats": prof_cats, "context_cats": ctx_cats, "novel_cats": novel}
 
+    retrieval_cfg = cfg.get("retrieval", {})
+    backend = retrieval_cfg.get("backend", "hybrid")
+    if backend not in {"bge", "bm25", "hybrid"}:
+        raise ValueError(f"unknown retrieval.backend={backend!r}; expected bge|bm25|hybrid")
     enc = BGE(rf["retriever_model"], rf["bge_query_prefix"], int(rf["encode_batch_size"]))
-    emb = np.load(ppath(cfg["paths"]["processed_dir"]) / "cache" / "bge_news_emb.npy")
+    cache_dir = ppath(cfg["paths"]["processed_dir"]) / "cache"
+    emb_path = cache_dir / retrieval_cfg.get("bge_doc_cache", "bge_news_meta_emb.npy")
+    if emb_path.exists() and np.load(emb_path, mmap_mode="r").shape[0] == len(ids):
+        emb = np.load(emb_path)
+    else:
+        docs = build_news_doc_texts(nm, cfg, load_entity_labels(cfg))
+        print(f"encoding metadata-enriched news docs -> {emb_path.name}")
+        emb = enc.enc(docs, is_query=False)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        np.save(emb_path, emb)
+    news_docs = build_news_doc_texts(nm, cfg, load_entity_labels(cfg))
+    doc_toks = {n: simple_tokenize(news_docs[i]) for i, n in enumerate(ids)}
+    q_toks_cache = {}
     tsub = targets[targets.impression_id.isin(imps)]
 
-    def topk(qe, pool, K):
-        prow = [id2row[p] for p in pool]
-        order = np.argsort(-(emb[prow] @ qe))[:K]
-        return set(pool[j] for j in order)
+    def _norm_scores(x):
+        x = np.asarray(x, dtype=np.float32)
+        if len(x) == 0:
+            return x
+        lo, hi = float(np.min(x)), float(np.max(x))
+        if hi <= lo:
+            return np.zeros_like(x, dtype=np.float32)
+        return (x - lo) / (hi - lo)
 
-    def rrf_topk(qembs, pool, K, c=60):
-        """Reciprocal-rank fusion of several query rankings over ONE pool -> top-K set."""
+    def rank_query(row, pool):
+        """Rank one candidate pool for a query row using BGE, BM25, or hybrid."""
         prow = [id2row[p] for p in pool]
-        M = emb[prow]
+        score = np.zeros(len(pool), dtype=np.float32)
+        if backend in {"bge", "hybrid"}:
+            bge_score = emb[prow] @ E[row]
+            weight = float(retrieval_cfg.get("bge_weight", 0.5 if backend == "hybrid" else 1.0))
+            score += weight * _norm_scores(bge_score)
+        if backend in {"bm25", "hybrid"}:
+            qt = q_toks_cache.get(row)
+            if qt is None:
+                qt = simple_tokenize(flat[row])
+                q_toks_cache[row] = qt
+            bm25_score = bm25_scores(
+                qt, [doc_toks[p] for p in pool],
+                k1=float(retrieval_cfg.get("bm25_k1", 1.5)),
+                b=float(retrieval_cfg.get("bm25_b", 0.75)),
+            )
+            weight = float(retrieval_cfg.get("bm25_weight", 0.5 if backend == "hybrid" else 1.0))
+            score += weight * _norm_scores(bm25_score)
+        order = np.argsort(-score)
+        return [pool[j] for j in order]
+
+    def topk(row, pool, K):
+        return set(rank_query(row, pool)[:K])
+
+    def rrf_topk(rows, pool, K, c=60):
+        """Reciprocal-rank fusion of several query rankings over ONE pool -> top-K set."""
         score = np.zeros(len(pool))
-        for qe in qembs:
-            order = np.argsort(-(M @ qe))            # best first
-            ranks = np.empty(len(pool), dtype=np.int64)
-            ranks[order] = np.arange(len(pool))      # 0 = best
-            score += 1.0 / (c + ranks + 1)           # rank starts at 1
+        pos = {p: i for i, p in enumerate(pool)}
+        for row in rows:
+            ranked = rank_query(row, pool)
+            for rank, nid in enumerate(ranked):
+                score[pos[nid]] += 1.0 / (c + rank + 1)
         top = np.argsort(-score)[:K]
         return set(pool[j] for j in top)
 
@@ -252,11 +300,11 @@ def main() -> None:
                     [b3_query_fair(s, ph["profile_cats"], ph["context_cats"], ph["novel_cats"])])
 
     print(f"encoding {len(flat):,} queries...")
-    E = enc.enc(flat)
+    E = enc.enc(flat, is_query=True)
 
     def hit_union(rows, t, pool, K):
         """True if target t is in the top-K of ANY of the queries (rows) — union recall."""
-        return any(t in topk(E[row], pool, K) for row in rows)
+        return any(t in topk(row, pool, K) for row in rows)
 
     # ---- Metric 1: per-source micro — union over that (intent,div)'s N queries ----
     for (me, which, imp, s), rows in emb_at.items():
@@ -282,8 +330,8 @@ def main() -> None:
             for me in methods:
                 # me already encodes the div (e.g. "Z_high"); collect the 4 intents' query rows
                 # at that method/div (each is a LIST of N) -> MULTI. personalized's rows -> SINGLE.
-                allrows = [E[row] for s in SOURCES for row in emb_at.get((me, which, imp, s), [])]
-                prows = [E[row] for row in emb_at.get((me, which, imp, "personalized"), [])]
+                allrows = [row for s in SOURCES for row in emb_at.get((me, which, imp, s), [])]
+                prows = [row for row in emb_at.get((me, which, imp, "personalized"), [])]
                 if not allrows:
                     continue
                 for K in ks:
@@ -296,11 +344,11 @@ def main() -> None:
                             agg1[me].setdefault((which, K), []).append(h1 / len(Tm))
                     else:
                         hit = sum(1 for t in Tm
-                                  if any(t in topk(qe, pool_for[t], K) for qe in allrows))
+                                  if any(t in topk(row, pool_for[t], K) for row in allrows))
                         agg[me].setdefault((which, K), []).append(hit / len(Tm))
                         if prows:
                             h1 = sum(1 for t in Tm
-                                     if any(t in topk(qe, pool_for[t], K) for qe in prows))
+                                     if any(t in topk(row, pool_for[t], K) for row in prows))
                             agg1[me].setdefault((which, K), []).append(h1 / len(Tm))
 
     # ---- table ----
@@ -310,7 +358,8 @@ def main() -> None:
     out = []
     out.append("# SFT model vs teacher / floor / ceiling — held-out test users, per-source micro recall")
     out.append(f"\n*{len(imps):,} test moments ({test.user_id.nunique()} held-out users) · "
-               f"frozen BGE-base-en-v1.5 · {args.n_eval} queries/(intent,div) union (same N all methods) · "
+               f"frozen {backend} retriever over metadata-enriched news docs · "
+               f"{args.n_eval} queries/(intent,div) union (same N all methods) · "
                f"same moment set for all methods.*\n")
     out.append("Chain: **B3 floor → Base 0-shot → SFT → Teacher (ceiling)**. "
                "B3 = fair template floor. **Z_d** = UNTRAINED base zero-shot (same prompt/div as SFT — "

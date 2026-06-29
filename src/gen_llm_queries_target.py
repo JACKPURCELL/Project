@@ -1,4 +1,4 @@
-"""Step 3-LLM (ALT) — TARGET-based teacher: generate queries FROM the next-5 clicked news.
+"""Step 3-LLM (ALT) — TARGET-based teacher: generate internal retrieval queries FROM next-5 clicks.
 
 This is the *distillation* generator. Unlike `gen_llm_queries.py` (which feeds the teacher only
 input-side material — PROFILE / CONTEXT — and never the answer), here the teacher SEES the
@@ -19,9 +19,9 @@ click tagged that intent. There is NO floor-of-1 here — a moment with no zeitg
 no zeitgeist query. #queries per intent ≈ #clicked news tagged that intent (the dynamic
 allocation the design doc wanted, realised directly from the data).
 
-Anti-trivial-copy: the teacher may use the article's topic/entities (it sees them) but must write
-a generalizable "kind of news" query — NEVER paste the headline. A verbatim-title query is
-unlearnable anyway (the student never sees titles), so this keeps the signal learnable.
+Anti-trivial-copy: the teacher may use the article's topic/entities/keywords (it sees them), but
+must not make the headline itself the only query. A verbatim-title query is unlearnable anyway
+(the student never sees target titles), so this keeps the signal learnable.
 
 Resumable + backed up (same machinery as gen_llm_queries.py):
   - source of truth = append-only jsonl (cache_jsonl); each line flushed immediately.
@@ -66,48 +66,33 @@ INTENT_GLOSS = {
     "zeitgeist": "a major real-world event happening now",
 }
 
-SYSTEM_PROMPT = """You generate natural-language SEARCH QUERIES for a NEWS recommendation system. A query is what a READER would type to find the KIND of news they want next — it is NOT a description or restatement of any single article.
+SYSTEM_PROMPT = """You generate INTERNAL RETRIEVAL QUERIES for a NEWS recommendation system.
+These queries are NOT shown to users. They are strings used by BM25 / dense / hybrid retrievers
+to match news documents rendered as: category + subcategory + title + abstract + entity labels.
 
-You are shown the articles a reader clicked next (title + category, for grounding). For EACH article, write THREE queries a reader with that interest would issue, at increasing specificity:
-  div=high   BROAD   — the broad interest area (category level); a wide net over many sibling stories.
-  div=medium MEDIUM  — a specific sub-topic / recurring theme.
-  div=low    FOCUSED — the most specific STANDING interest this article reflects (a reusable interest,
-                       NOT this one event): a league/team/athlete, a brand/product line, a destination,
-                       a show/celebrity, or — for a one-off hard-news incident — the recurring THEME.
+You are shown the articles a reader clicked next (title + abstract + category/subcategory, for
+grounding). For EACH article, write THREE retrieval queries at increasing specificity:
+  div=high   BROAD   — category/subcategory and broad topical keywords; wide net.
+  div=medium MEDIUM  — sub-topic, durable entities, and key related terms.
+  div=low    FOCUSED — the densest useful retrieval string: specific entities, event/theme terms,
+                       category/subcategory words, and durable keywords.
 
-Specificity is category-dependent — let the article's category decide what a reader's reusable
-"specific interest" looks like (these cover MIND's main categories; for any not listed, follow the
-same principle: the durable interest a reader RE-searches, never the one-off event):
-  - sports               -> a league / team / athlete the fan follows ("Cleveland Browns game coverage").
-  - travel               -> a destination or deal type ("budget airline fare sales").
-  - finance / autos      -> a company, sector, brand, or product line.
-  - music                -> an artist, band, or genre ("new indie rock releases").
-  - tv / movies / entertainment -> a show, franchise, celebrity, or genre.
-  - foodanddrink         -> a cuisine, dish, diet, or recipe type ("easy instant-pot weeknight dinners").
-  - health               -> a condition, wellness topic, or fitness area ("type 2 diabetes diet tips") —
-                            a standing health interest, NEVER a single study/report as if it were the answer.
-  - lifestyle            -> the concrete sub-area (home & decor, relationships, beauty, parenting,
-                            royals/celebrity gossip) — lifestyle is broad, so name the actual slice.
-  - weather              -> a recurring hazard type or region ("California wildfire season updates"),
-                            NOT one specific storm — unless the zeitgeist intent applies (then name it).
-  - HARD NEWS (news / newsus / newsworld / politics) on a ONE-OFF event -> the recurring THEME/angle,
-    NOT the incident. e.g. a car crashing into a building -> "dramatic vehicle accident stories", NOT
-    "Porsche into NJ building killing two". A one-off incident is not a standing interest a reader re-searches.
+A query may be a compact keyword/entity/category string, a long information-rich phrase, or a
+natural-language fragment. It does NOT need to sound like something a user would type. Optimize
+for matching the target news and close siblings in a metadata-enriched retrieval index.
 
-Each article is tagged with the intent(s) it served (one article may serve several). Frame to the tag:
-  - personalized : the reader's long-standing taste — write it as their durable interest.
-  - exploratory  : OUTSIDE their usual topics — frame as "discover ..." / "explore ...".
-  - trending     : broadly popular right now — frame as "what everyone is reading about ...".
-  - zeitgeist    : a major current event — this intent (and ONLY this one) MAY name the concrete event,
-                   phrased as a search ("latest on <event>"), because wanting that event IS the intent.
-  (If an article has several tags, write one query that fits them all — usually the durable-interest framing.)
+Each article is tagged with the intent(s) it served. Frame to the tag:
+  - personalized : durable taste signal.
+  - exploratory  : outside usual topics; use exploratory/broadening terms if useful.
+  - trending     : popular/current terms.
+  - zeitgeist    : current event/entity terms; concrete event names are allowed.
 
 Rules:
-- Each query 5-18 words, natural phrasing, no surrounding quotes.
-- NEVER paste or paraphrase the headline — write what a reader would TYPE, not the article's summary.
-- Name a concrete one-off event ONLY for the zeitgeist intent; otherwise name only DURABLE entities
-  (teams / brands / people / shows / franchises) or use a theme.
-- Keep the three div levels clearly distinct (broad -> medium -> focused).
+- Each query 6-40 tokens; no surrounding quotes.
+- Include useful category/subcategory words when available.
+- Use entities and durable keywords from title/abstract, but do NOT output only a verbatim headline.
+- Do not stuff unrelated terms. More terms help only if they improve retrieval precision/recall.
+- Keep div levels distinct (broad -> medium -> focused).
 - Output ONLY valid JSON: an object keyed by the article NUMBER I give you, each mapping to the
   three div queries. Exactly this shape, nothing else:
   {"1":{"high":"...","medium":"...","low":"..."},"2":{"high":"...","medium":"...","low":"..."}}"""
@@ -140,7 +125,7 @@ def collect_target_news(row, lk) -> list[dict]:
 def build_user_prompt(news_items: list[dict], lk, cfg_t) -> str:
     abs_of = lk["abstract_of"]
     nchar = int(cfg_t["abstract_chars"])
-    lines = ["A reader clicked the following articles next. Write retrieval queries for EACH.", ""]
+    lines = ["A reader clicked the following articles next. Write INTERNAL retrieval queries for EACH.", ""]
     for i, it in enumerate(news_items, 1):
         cat, sub = it["cat"] or "?", it["sub"]
         topic = f"{cat} / {sub.replace('_', ' ')}" if sub else cat

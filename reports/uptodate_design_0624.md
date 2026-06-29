@@ -6,9 +6,15 @@
 > / `updates_0623.md`。
 >
 > **当前一句话定位**：一个 ≤2B policy，在一个 user-moment 一次性为多个**并存意图**
-> （Personalized / Exploratory / Trending / Zeitgeist）各生成检索 query；冻结检索器（MIND 用 BGE）
-> 把 query 召回的点击当 reward，用 RL（GRPO）优化。核心假设 **H1（多意图 union 覆盖显著高于任何单一
+> （Personalized / Exploratory / Trending / Zeitgeist）各生成系统内部使用的 **retrieval query**；
+> 冻结检索器（MIND 先评 BM25 / BGE / hybrid）把 query 召回的点击当 reward，用 RL（GRPO）优化。
+> 核心假设 **H1（多意图 union 覆盖显著高于任何单一
 > 目标）已在 MIND-small 上经真实数据验证（~1.5×）**。
+
+> **重要口径修正（2026-06-30）**：这里的 query 不是展示给用户的搜索句，而是推荐系统内部的召回表示。
+> 它可以是自然语言，也可以是较长的 keyword/entity/category/subcategory 组合；目标是最大化 retriever recall。
+> 因此 retriever 不必只用 semantic BGE，BM25 / fielded BM25 / hybrid 都是合理主线。MIND 文档表示应使用
+> metadata-enriched text：`category + subcategory + title + abstract + entity_labels`（必要时做字段加权）。
 
 ---
 
@@ -30,7 +36,7 @@
 
 > **C1 定位说明**："用 RL 生成 query 做推荐"已由 Rec-R1（2025）实现（GRPO + 检索 metric reward），因此 **C1 不在 RL 这一手段上**，而落在"任务定义"层面。详见 §D。
 
-> **C1（主贡献，H1）**：把生成式推荐从 **"预测下一个真实 item"的单目标**，重定义为 **多意图并行生成** —— 一个 ≤1B 模型为每个并存的意图源各生成一条 query，用 end-to-end retrieval recall 做 reward。**整条 RecSys 生成式检索线（GPT4Rec/GLoSS/Rec-R1）全是单目标 next-item，没人做多意图。** 关键证据是源区分度（4 条 query 检索内容确实对应 4 种意图，不坍缩）。RL/GRPO 只是实现手段（沿用 Rec-R1 范式），不是卖点。
+> **C1（主贡献，H1）**：把生成式推荐从 **"预测下一个真实 item"的单目标**，重定义为 **多意图并行生成** —— 一个 ≤1B 模型为每个并存的意图源各生成一条 internal retrieval query，用 end-to-end retrieval recall 做 reward。**整条 RecSys 生成式检索线（GPT4Rec/GLoSS/Rec-R1）全是单目标 next-item，没人做多意图。** 关键证据是源区分度（4 条 query 检索内容确实对应 4 种意图，不坍缩）。RL/GRPO 只是实现手段（沿用 Rec-R1 范式），不是卖点。
 >
 > **C2（最差异化，H2）**：提出 **session-conditioned 的 profile 不确定性处理** —— policy 以当前 session 为条件，用 RL（behavioral reward）学会在 session 与长期 profile 矛盾时**动态降权过时 profile**，统一处理 staleness / cold-start / intent-shift。**几乎没人把 LLM-summarized profile 当作不确定输入、用行为 reward 来动态降权。** Rec-R1 自承"仅靠历史预测下一 item 在语言空间里很难"——C2 正面回应。机制见 §C.1（无额外 token，session 进 prompt + reward 塑造）。
 >
@@ -130,7 +136,7 @@ paper 正文只暴露"不写就无法复现 / 不写结果就不可信"的细节
 
 ### C.1 H2 = session-conditioning，reward 自然塑造（无新增 token、无新增机制）
 
-**生成流程**：和 H1 完全一样的 per-source 生成，只是 prompt 里**带上 `[SESSION]` 字段**（当前 session 的近期点击）。policy 通过 attention 自行权衡 PROFILE 与 SESSION，直接解码 NL query。**没有任何额外的 token 或解码步骤。**
+**生成流程**：和 H1 完全一样的 per-source 生成，只是 prompt 里**带上 `[SESSION]` 字段**（当前 session 的近期点击）。policy 通过 attention 自行权衡 PROFILE 与 SESSION，直接解码 internal retrieval query。**没有任何额外的 token 或解码步骤。**
 
 **为什么不需要显式机制就能学会降权**：
 - reward（per-source recall）是用用户在**本 session 的真实点击**算的。
@@ -313,7 +319,7 @@ Rec-R1（2025.3，开源，Qwen-2.5-3B-Instruct base）与我们重叠最深 —
 - **主指标**：Recall@K / NDCG@K（K=5,10），**分源报告 + 聚合报告**（对齐 PBR 的 per-category、GPT4Rec/GLoSS 的 Recall@5）。
 - **协议**：leave-one-out（held-out 下一行为当 target）。
 - **MIND 上避开全库 retrieve**：用候选内 rerank（Week1-2 的 ~37 候选）或受控候选池（真实候选 + 采样负样本），防 exposure bias 把"好但没曝光"算 miss。
-- **LLM-as-Judge**：⚠️ **只当辅助指标**（query 可读性 / 意图区分度 / novelty），**绝不当主指标** —— 这条线 13 篇没一篇用 judge 当 retrieval 主指标；judge 评不了"检索到没"，且 reward 与评估同 judge 会循环论证。
+- **LLM-as-Judge**：⚠️ **只当辅助指标**（query 意图区分度 / novelty / 是否 keyword stuffing），**绝不当主指标** —— query 是内部召回表示，不要求用户可读；judge 评不了"检索到没"，且 reward 与评估同 judge 会循环论证。
 - **H2 证据核心**：分桶（延续/shift/cold-start）+ **−session ablation**（去掉 SESSION 在 shift/cold-start 桶掉得最狠）。
 - **诚实成功标准**：不要求 Exploratory/Zeitgeist 绝对值追上 Personalized；成功 = 相对各源自己 baseline 的提升 + 更高 novelty。
 
@@ -449,7 +455,7 @@ Rec-R1（2025.3，开源，Qwen-2.5-3B-Instruct base）与我们重叠最深 —
 
 
 - **最佳数据集组合**：以 **MIND (Microsoft News, ~1M users / ~160K news / >15M impression logs)** 为主战场验证 H1/H2/H3（天然有 trending 流、zeitgeist 时间戳、impression session、cold-start news），辅以 **KuaiRand-1K**（1,000 users / 4.37M items / 11.7M std + 43,028 random-exposure interactions over 7,388 items）验证 exploratory 源（随机曝光视频提供无偏 exploration target），用 **Amazon Reviews 2023 (Movies_and_TV 子集，8.5M users / 757.8K items / 17.3M ratings)** 作为与 Prime Video 同生态的 robustness 验证。
-- **最佳训练栈**：Qwen2.5-1.5B-Instruct + BGE-base-en-v1.5 retriever，warm-start 用 GPT-4o 生成的 SFT 伪标签（4 个源各一条 sub-query），然后 GRPO（含 KL-to-SFT 约束）做 RL；retrieval Recall@K 为主 reward，源对齐分数 + 1-ILD 为辅助 reward；diversity-control vector 作为 prompt 中的 conditioning token（H3）。
+- **最佳训练栈**：Qwen2.5-1.5B-Instruct + 冻结 BM25/BGE/hybrid retriever（MIND 文档用 metadata-enriched text），warm-start 用 GPT-4o/Sonnet 生成的 SFT 伪标签（4 个源各一条 sub-query），然后 GRPO（含 KL-to-SFT 约束）做 RL；retrieval Recall@K 为主 reward，源对齐分数 + 1-ILD 为辅助 reward；diversity-control vector 作为 prompt 中的 conditioning token（H3）。
 - **最具借鉴价值的先验工作**：**LeReT**（ICLR 2025，RL 探索 search query 的范式，IPO/DPO + 多样化 few-shot 采样，"can improve the absolute retrieval accuracy by up to 29%"）、**DMQR-RAG**（多 query rewriting 的 diversity 形式化，4 种 rewriting strategy）、**Nogueira & Cho 2017**（task-oriented query reformulation 开山之作，reward=document recall，与本项目 H1 完全同构）。
 
 ---
@@ -628,12 +634,12 @@ Impression session 天然存在（history + 当前 impression + 点击标签 = H
   - **Zeitgeist target**：被点击 news 中发布 < 24h 且 entity 当天 burst（今日新出频次 ≥ 3× **前 3 天**日均、且 ≥2）的。
 - **SFT 伪标签构造（分层质控，质量靠 retrieval recall 这个客观裁判保证，不靠 GPT 主观）**：
   - **核心 insight**：质量不在"生成瞬间"保证（GPT 凭空编，语义合理 ≠ 检索得准），而在"筛选时"保证 —— 我们有客观裁判 `retrieval recall`（用真实 target items 自动打分，确定性、无需人工）。
-  - **主力｜方案 2（从 target 反向构造，便宜且 recall 天然不差）← 已实现，且为当前默认教师**：取该源 target news 的 title/category/entity，抽**共性**（genre/category 级，**不用具体标题词**，防 reward-hacking 伪标签）压成一条 query。query 从"答案"反推，recall 几乎必然不差。
+  - **主力｜方案 2（从 target 反向构造，便宜且 recall 天然不差）← 已实现，且为当前默认教师**：取该源 target news 的 title/category/subcategory/entity/keywords，抽可迁移的检索信号压成一条 internal query。query 从"答案"反推，recall 几乎必然不差；但它不是用户搜索句，可以是长关键词/实体/类目组合。
     - **实现 = `src/gen_llm_queries_target.py`（`config_sft.yaml: teacher_generator: "target"`，默认）**：输入**只给一个 moment 的 next-5 真实点击新闻**，每条标注它命中的意图（一条新闻可同属多个意图），**不给 PROFILE/SESSION/CONTEXT**；教师为**每条新闻**产出 3 个 div（`high`/`medium`/`low`）query。这是**显式蒸馏**——教师看着答案造伪标签（强伪标签器，非上线 policy），student 训练/评估仍只看 profile/session/context、不碰 target。
-    - **反平凡抄袭**：教师看得到标题，但被硬约束写"可泛化的那类新闻"query，**绝不照抄标题**（student 看不到标题，抄了学不会）。**无 floor**：某意图在 next-5 无点击则该 moment 不产该意图 query（#query/意图 ≈ 该意图被点新闻数），天然实现动态分配。
+    - **反平凡抄袭**：教师看得到标题，但不能把标题原样作为唯一 query；允许抽取可迁移实体/关键词/类目组合，避免机械复述导致 student 学不到（student 看不到 target 标题）。**无 floor**：某意图在 next-5 无点击则该 moment 不产该意图 query（#query/意图 ≈ 该意图被点新闻数），天然实现动态分配。
     - **旧的 `gen_llm_queries.py`（`teacher_generator: "input"`）保留为可切换备选**：一次 call/moment 出 4 意图 × 3 div。⚠️ 它**并非真正 input-only**——personalized←profile、trending←CONTEXT，但 **exploratory/zeitgeist 实际从 `target_*` 类目反构**（`:112`/`:119`），只是被洗成类目词、不喂标题。两套教师共用 `sample_moments`，覆盖同一批 moment，可 head-to-head 比较。
-  - **补充｜方案 1（GPT-4o 广撒网，只在方案 2 效果差的样本上补）**：每样本生成 N=8 候选，过 BGE 算 recall，只留 recall 最高的。**GPT 主观质量不重要，recall 是最终裁判。** 只补差样本以省 API 成本。
-  - **统一裁判**：所有候选都过 `recall ≥ baseline` 筛选。**瓶颈不在 GPT，而在 4 源 target 拆得准不准** —— 这把"怎么造好 query"（主观、难）转移到"怎么拆好 target"（已设计的客观统计逻辑）。
+  - **补充｜方案 1（GPT-4o 广撒网，只在方案 2 效果差的样本上补）**：每样本生成 N=8 候选，过当前冻结 retriever（BM25/BGE/hybrid）算 recall，只留 recall 最高的。**GPT 主观质量不重要，recall 是最终裁判。** 只补差样本以省 API 成本。
+  - **统一裁判**：所有候选都过 `recall ≥ baseline` 筛选。**瓶颈不在 GPT，而在 4 源 target 拆得准不准 + retriever/doc 表示是否匹配 query** —— 这把"怎么造好 query"（主观、难）转移到"怎么拆好 target / 怎么构造检索文档"（可测的工程问题）。
   - **规模**：有 recall 筛选保底，**5-10K 高质量样本可能就够**（Instruct 模型 + LoRA 学得快），不必硬凑 50K。
   - **SFT 不需完美**：只需"比随机好、给 RL 一个非 0 起点"；真正的质量提升在 RL 阶段。
 - **位置 debias**：用 IPS 估计 impression position propensity；reward 时 reciprocal-position 权重。简单替代：仅用 position ≤ 10 的样本。
@@ -641,7 +647,12 @@ Impression session 天然存在（history + 当前 impression + 点击标签 = H
 
 #### A.2 模型
 - **Generator policy**: Qwen2.5-1.5B-Instruct。
-- **Retriever**: BGE-base-en-v1.5（768-dim），编码所有 news（title + abstract + entity）。冻结。
+- **Retriever**: 冻结、可配置。主线同时评估 **BM25 / BGE / hybrid**：
+  - **Doc text**：MIND news 用 metadata-enriched 表示 `category + subcategory + title + abstract + entity_labels`；
+    category/subcategory 是真实 metadata，线上可用，不是 target leakage。
+  - **BM25**：适合 internal query 的词面/entity/category 匹配，可做字段加权（category/subcategory/title 权重高于 abstract）。
+  - **BGE**：保留 semantic recall 能力，适合自然语言 query。
+  - **Hybrid**：归一化 BM25 与 BGE 分数后加权融合，作为默认候选。所有 retriever 都冻结；RL 只更新 generator。
 - **Reward model（可选）**：直接用 retrieval recall 作 scalar reward。
 
 #### A.3 SFT warm-start
@@ -653,7 +664,7 @@ Impression session 天然存在（history + 当前 impression + 点击标签 = H
   [TRENDING CONTEXT] {全局 top trending 类目/标题, 预计算, 每小时更新}
   [ZEITGEIST CONTEXT] {全局 burst entities/events, 预计算, 每天更新}
   [SOURCE] {Trending|Personalized|Exploratory|Zeitgeist}
-  → Generate a natural-language discovery prompt:
+  → Generate an internal retrieval query:
   ```
   - **H2 不靠额外 token**：PROFILE 与 SESSION 都在 prompt 里，policy 通过 attention 自行权衡；RL recall reward（基于本 session 真实点击）教它在两者矛盾时偏向 session。详见 §C.1。`<div>` 是唯一的控制 token（H3），因为 diversity 是外部指令、无法从其它字段推出。
   - **为什么必须加 context 字段**：Trending/Zeitgeist 本质是**外部的、时变的信息**，无法从 profile/session 推出。不喂外部 context，模型生成 Trending/Zeitgeist query 时只能 (a) 从 profile 瞎猜 → 退化成 Personalized，或 (b) 从训练数据背的旧热点编造 → 过时内容。两种都错。
@@ -665,16 +676,19 @@ Impression session 天然存在（history + 当前 impression + 点击标签 = H
 - Target：单条 sub-query（4 个 source 各做一次 forward）。
 - 超参：lr=1e-5, batch 64, 3 epochs, BF16, LoRA r=16 in attention（可关）。
 - 在 val set 上 recall@20 应已 ≥ "flat profile retrieval" baseline。
-- **关于 Instruct 模型的 SFT（重要澄清）**：Instruct 版已做过通用 instruction tuning，但**不能替代本项目的 SFT** —— 它不知道"什么样的 query 对 BGE 检索得准"（retrieval-aware ≠ 通顺），不认识我们的 prompt 格式/source 语义/diversity token，且输出分布离任务太远会让 RL 直接 reward 全 0 而崩。Instruct 的帮助是让 SFT **可轻量化**：
+- **Internal query 不是用户搜索句**：输出可包含 compact keywords、entities、category/subcategory、短语和必要的自然语言片段；
+  不需要像用户会输入的完整句子，也不展示给用户。约束是：(1) 只用输入侧可得信息，不能偷 target；
+  (2) 每个 source 的 query 要服务该 source，不能四源塌成同一个大词包；(3) 长度以 recall 和 drift 控制，不是越长越好。
+- **关于 Instruct 模型的 SFT（重要澄清）**：Instruct 版已做过通用 instruction tuning，但**不能替代本项目的 SFT** —— 它不知道"什么样的 internal query 对当前 retriever 检索得准"（retrieval-aware ≠ 通顺），不认识我们的 prompt 格式/source 语义/diversity token，且输出分布离任务太远会让 RL 直接 reward 全 0 而崩。Instruct 的帮助是让 SFT **可轻量化**：
   - 数据量小（5-10K 够，见 A.1）、用 LoRA（r=16，不全参）、epochs 少（2-3，看 val recall 收敛即停，**别 overfit 把通用能力训没**）。
   - KL 锚点用 **SFT 后**的模型（锚到"已懂任务"的模型比锚到原始 Instruct 更有意义）。
 - **可做的消融｜SFT 必要性**：(1) Instruct→few-shot 直接推理[下界]；(2) Instruct→few-shot→直接 RL（skip SFT，LeReT 路线，KL 锚原始 Instruct）；(3) Instruct→SFT→RL[主方案]。比 (2) vs (3)：差不多 → SFT 可省（有用发现）；(3) 明显好 → 证明 SFT 必要。成本低、对工程决策有用，值得写进报告。
 
 #### A.4 Reward 设计（最关键）
-- **主 reward**: `R_recall(s) = Recall@K(retrieved | target_items[s])`，K=20，per source。Position-debiased，weighted by 1/log(rank+1)。
+- **主 reward**: `R_recall(s) = Recall@K(retrieved | target_items[s])`，K=20，per source。retrieved 由冻结 BM25/BGE/hybrid retriever 给出；Position-debiased，weighted by 1/log(rank+1)。
 - **辅助 reward**：
   - `R_div = 1 − cos(emb(q_s), emb(profile_top_k_items))`，对 Exploratory 源 ≥ 0.3 加 bonus。
-  - `R_format = 1` if 合法 NL + 长度 5-25 词。
+  - `R_format = 1` if 合法 internal query + 长度合理（先用 5-40 tokens；允许 keyword/entity/category 组合，不要求完整 NL）。
   - `R_cross = −max_{s'≠s} cos(emb(q_s), emb(q_{s'}))`（4 query 互不重复，对 H1 关键）。
 - **Diversity-conditioning reward (H3)**：`R_followdiv = 1 − |ILD(retrieved) − d_target|`。
 - **总 reward**: `R = R_recall + 0.2·R_div + 0.1·R_format + 0.2·R_cross + 0.3·R_followdiv`。归一化每分量到 [0,1]；running mean/std 做 reward whitening。
@@ -830,7 +844,7 @@ Exploratory 源和 cold-start 场景的信号本质上比 Personalized 弱、噪
 ④ 训练集    assemble_sft_verl.py          每行=(moment×intent×div) chat, loss 只算 assistant
                                           按用户隔离: train 24,012 / val 1,488 / test 2,856(159 held-out 用户)
 ⑤ SFT 训练  run_sft_verl.sh(verl,8×A100)  Qwen3-4B-Instruct-2507 + LoRA(r16) + FSDP, 3 epoch/279步/~37min
-⑥ 评估      eval_sft_model.py(冻结 BGE)   B3 floor → Base 0-shot → Teacher → SFT → B4 oracle
+⑥ 评估      eval_sft_model.py(冻结 retriever) B3 floor → Base 0-shot → Teacher → SFT → B4 oracle
 ```
 
 接口与 design 一致：JOINT（一条样本列出全部 4 意图）、next-5 跨屏目标、动态分配（每意图
@@ -844,7 +858,7 @@ Exploratory 源和 cold-start 场景的信号本质上比 Personalized 弱、噪
 
 ### 2. Baseline 与 Metric 体系
 
-**Baselines**：B1 flat-profile 单 query(BGE) · B2 Rec-R1 长 query(BM25，其原生) · **B3 模板 floor**
+**Baselines**：B1 flat-profile 单 query(BGE/BM25/hybrid) · B2 Rec-R1 长 query(BM25，其原生) · **B3 模板 floor**
 （每意图一句手写模板，`{类目}` 只从输入侧 profile/context 填，不看 target）· **B4 oracle ceiling**
 （从真 target 类目反构）· **Base zero-shot 对照**（同 Qwen3-4B、同 prompt、同 div，唯一差别 = 是否经我们的数据训练），
 用于区分"模型本身能力"与"训练增益"——这是 LoRA 训练应有的标准对照。retriever 不统一——各方法用各自原生形式，
@@ -889,9 +903,9 @@ Exploratory 源和 cold-start 场景的信号本质上比 Personalized 弱、噪
 
 ### 4. 当前路线
 
-1. **数据质量靠 self-distill 保证**：监督信号必须 ≥ base，因此 SFT 标签用 **self-distill / 拒绝采样**——用 base 多采样 → 冻结 BGE 打 recall 分 → 只留高于 base 平均的样本当 SFT 标签（STaR 思路），使监督信号天然 ≥ base。
+1. **数据质量靠 self-distill 保证**：监督信号必须 ≥ base，因此 SFT 标签用 **self-distill / 拒绝采样**——用 base 多采样 → 冻结 retriever 打 recall 分 → 只留高于 base 平均的样本当 SFT 标签（STaR 思路），使监督信号天然 ≥ base。
 2. **模型用 ~2B**：proposal 设定 ≤2B，policy 用 ~2B（Qwen3.5-2B，需处理它与 verl 0.9 逐-turn 渲染的 chat-template 兼容），降低 RL rollout 成本。
-3. **RL（GRPO）是主引擎**：base 离 oracle 仍有大 gap（Exploratory 0.10→0.32），而 **RL 不需要 teacher**——直接用冻结 BGE recall 当 reward 奖励高召回 query，不受"teacher 弱于 base"约束。起点可 base 直上，或经轻量 SFT。
+3. **RL（GRPO）是主引擎**：base 离 oracle 仍有大 gap（Exploratory 0.10→0.32），而 **RL 不需要 teacher**——直接用冻结 retriever recall 当 reward 奖励高召回 query，不受"teacher 弱于 base"约束。起点可 base 直上，或经轻量 SFT。
 
 > **SFT 的定位**：SFT 是 warm-start，但其**前提**是监督信号 ≥ base——当 base 已强而 teacher 偏弱时，模仿式 SFT 无正收益，此时应让位给"直接用任务信号（recall）强化"。warm-start 的价值不在于必跑，而在于提供一个 ≥ base 的起点。worked example 见 `updates_0616.md`。
 

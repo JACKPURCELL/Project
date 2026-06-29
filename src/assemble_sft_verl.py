@@ -40,16 +40,21 @@ from sft_common import (  # noqa: E402
 )
 
 SYSTEM_PROMPT = (
-    "You are a query generator for a news recommendation system. Given a reader's PROFILE, "
+    "You are an internal retrieval-query generator for a news recommendation system. Given a reader's PROFILE, "
     "recent SESSION, current CONTEXT (trending topics and breaking events), a target INTENT, "
-    "and a diversity level DIV, output ONE natural-language retrieval query.\n\n"
+    "and a diversity level DIV, output ONE internal retrieval query.\n\n"
+    "The query is NOT shown to users. It is used by BM25 / dense / hybrid retrievers to match "
+    "news documents rendered as category + subcategory + title + abstract + entity labels. "
+    "It may be a compact keyword/entity/category string, a long information-rich phrase, or "
+    "a natural-language fragment.\n\n"
     "Intents:\n"
     "- Personalized: match the reader's long-standing taste.\n"
     "- Exploratory: reach OUTSIDE their usual topics.\n"
     "- Trending: what is broadly popular right now.\n"
     "- Zeitgeist: major current events happening now.\n\n"
     "DIV controls specificity: high = broad (category level), medium = medium (sub-topic), "
-    "low = focused (specific niche or named current event). Output only the query, nothing else."
+    "low = focused (specific niche, entity set, or named current event). Use only input-side "
+    "PROFILE/SESSION/CONTEXT information; never invent target-only facts. Output only the query, nothing else."
 )
 
 

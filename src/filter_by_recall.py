@@ -1,4 +1,4 @@
-"""SFT Step 4 — recall filter on JOINT rows with VARIABLE per-intent query lists (frozen BGE).
+"""SFT Step 4 — recall filter on JOINT rows with VARIABLE per-intent query lists (frozen retriever).
 
 Each row has queries_<source> = list of queries for that intent. For each intent WITH a real
 future target, we validate its query list: encode all queries, build the candidate pool
@@ -20,7 +20,13 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sft_common import SOURCES, load_config, ppath  # noqa: E402
+from sft_common import (  # noqa: E402
+    SOURCES,
+    build_news_doc_texts,
+    load_config,
+    load_entity_labels,
+    ppath,
+)
 
 
 def l2norm(x):
@@ -67,20 +73,20 @@ def main() -> None:
     if args.limit:
         df = df.head(args.limit).copy()
     news_meta = pd.read_parquet(ppath(paths["news_meta_parquet"])).copy()
-    news_meta["doc"] = (news_meta["title"].fillna("") + ". " + news_meta["abstract"].fillna("")).str.strip()
+    news_docs = build_news_doc_texts(news_meta, cfg, load_entity_labels(cfg))
     all_ids = news_meta["news_id"].tolist()
     id_to_row = {nid: i for i, nid in enumerate(all_ids)}
 
     enc = BGEEncoder(rf["retriever_model"], rf["bge_query_prefix"], int(rf["encode_batch_size"]))
     cache_dir = ppath(paths["processed_dir"]) / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    emb_path = cache_dir / "bge_news_emb.npy"
+    emb_path = cache_dir / cfg.get("retrieval", {}).get("bge_doc_cache", "bge_news_meta_emb.npy")
     if emb_path.exists() and np.load(emb_path, mmap_mode="r").shape[0] == len(all_ids):
         print(f"  loading cached corpus embeddings {emb_path.name}")
         doc_emb = np.load(emb_path)
     else:
         print(f"  encoding corpus ({len(all_ids):,} news)...")
-        doc_emb = enc.encode(news_meta["doc"].tolist(), is_query=False)
+        doc_emb = enc.encode(news_docs, is_query=False)
         np.save(emb_path, doc_emb)
 
     max_neg = int(rf["max_neg_pool"])

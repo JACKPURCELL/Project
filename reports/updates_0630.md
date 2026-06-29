@@ -3,6 +3,8 @@
 > **一句话**：核查代码发现旧教师"不看 target"的说法**不准确**（4 意图里有 2 个其实从 target 类目反构）；
 > 据此新写了一个干净的 **target-based 蒸馏教师**——只喂 next-5 真实点击新闻 + 意图标签、不给 profile/context，
 > 每条新闻产 3 个 div 的 query。已**设为默认**生成策略，旧的 input-based 教师保留为可切换备选。
+> **6/30 口径修正**：这里的 query 是推荐系统内部使用的 **retrieval query**，不是展示给用户的搜索句。
+> 因此它可以是长关键词/实体/类目组合，也可以是自然语言；目标是让 retriever 更准地召回 news target。
 
 ---
 
@@ -39,10 +41,13 @@
 **设计（完全照"从答案反构"的思路）：**
 - **输入**：只给一个 moment 的 **next-5 真实点击新闻**，每条标注它命中的意图（**一条新闻可同时属多个意图**）；
   **不给 PROFILE / SESSION / CONTEXT**。
-- **输出**：为**每条新闻**产出 3 个 div（`high` 宽 / `medium` 中 / `low` 窄）的检索 query。
+- **输出**：为**每条新闻**产出 3 个 div（`high` 宽 / `medium` 中 / `low` 窄）的内部检索 query。
   （div 标签从数字 `0.8/0.5/0.2` 改成词 `high/medium/low`；data-gen / 训练 / inference 三处 prompt 同步改、版本 bump 到 `t2`。）
-- **反平凡抄袭**：教师看得到标题，但被硬性要求写"可泛化的那类新闻"的 query，**绝不照抄/复述标题**
-  （student 永远看不到标题，抄了也学不会）。
+- **内部 query 口径**：query 不需要像真实用户会输入的短搜索句；可以包含 category / subcategory / entity /
+  durable keywords / compact natural-language fragments。它不展示给用户，只服务召回。关键约束不是"像人说话"，
+  而是**只使用上线 policy 可得的信息**；target teacher 可看 target 造伪标签，student/RL 推理时不能看 target。
+- **反平凡抄袭**：教师看得到标题，但不能把标题原样作为唯一 query；允许抽取可迁移实体/关键词/类目组合，
+  但要避免机械复述导致 student 学不到（student 永远看不到 target 标题）。
 - **无 floor**：某意图在 next-5 里没有点击 → 该意图这个 moment 不产 query
   （#query/意图 ≈ 该意图被点新闻数）。这天然实现了 design 的动态分配，但每意图覆盖率随数据浮动
   （导出时打印覆盖统计）。
@@ -93,8 +98,9 @@ teacher_generator: "target"   # 默认 = 蒸馏型;  "input" = 旧的半泄露 n
 
 - **div 标签改名**（数字 → 词）：`0.8/0.5/0.2` → `high/medium/low`，data-gen / 训练 / inference 三处 prompt 同步改；
   权威定义集中到 `sft_common.py` 的 `DIVS` + `canon_div()`（旧数字缓存仍能读）。教师版本 bump 到 `t3`。
-- **prompt 改进**（避免 `low` 退化成复述标题）：明确"query = 读者会搜的那类新闻，不是文章本身"，且**"具体"随 category 变**
-  （sports→队/球员、travel→目的地、硬新闻一次性事件→主题角度、唯 zeitgeist 可点名当下事件）。覆盖 MIND 主要高频类目。
+- **prompt 改进**（旧口径，待替换）：此前为了避免 `low` 退化成复述标题，明确"query = 读者会搜的那类新闻，不是文章本身"。
+  现在修正为 **internal retrieval query**：允许更长、更 keyword/entity-heavy 的表达，目标是匹配
+  `category + subcategory + title + abstract + entities` 的 news 文档表示；不再要求它像用户会输入的句子。
 - **全量教师生成**：`gen_llm_queries_target.py` 跑出 **4,931 moment / 31,758 query**（每条新闻带 `title/cat/sub`），失败仅 16（0.3%）。
 - **新训练集**：`assemble_sft_verl.py` → **train 81,240 / val 4,479 / test 9,555 行**（按用户隔离；旧 24k 已覆盖）。
   token 长度 max 964，`max_length=1280` 0% 截断。
@@ -170,6 +176,12 @@ Base **0.425** vs Teacher **0.365**，同一批 target、同一个池。）看 t
 - A 的分母是"当前屏那批分散的 personalized 点击"（可能是 MLB，而 teacher 那条写的是 Browns）→ **窄 query 脱靶**；
   Base 的宽 query 反而能覆盖多条 → 反超。
 - 同一条窄 query 到了 **B** 里要召回的正是那条 Browns 新闻 → **精准命中** → 碾压。
+
+**④ 新的修正：query 过窄不一定是错，错在把它当"用户搜索句"来约束。** 这些 query 本来就是内部召回用的
+retrieval representation。下一轮应允许一条 query 携带更多可检索信号（category/subcategory/entity/keyword），
+并同时评估 BM25 / BGE / hybrid retriever。BM25 对实体和词面重合更敏感，可能比纯 BGE 更适合这种 internal query。
+news 文档侧也应从 `title + abstract` 升级为 metadata-enriched text：
+`category + subcategory + title + abstract + entity_labels`（可做字段加权）。
 
 **④ 结论：Teacher 只在 Protocol B 是天花板；在 Protocol A 它结构性地不是上界**（它没为当前屏生成）。
 A 上的合理参照是 Base / B3，**SFT ≈ Base 即达标**。这也意味着：用"当前屏+未来"硬拼一个 A 不可行——
@@ -248,10 +260,10 @@ multi-query union 真正放大的是 **Metric 2 的 H1（MULTI vs SINGLE）**，
 ## 9. 下一步
 
 - **结论：别再在 SFT 上打转**。换 teacher / 调数据都改变不了"模仿学不到信息优势"这个本质——SFT 上限就是 base。
-- **RL（GRPO）是唯一能突破的杠杆**：用**冻结 BGE recall 当 reward** 直接奖励高召回 query，不经过"模仿看了答案的 teacher"这个失真环节，
+- **RL（GRPO）是唯一能突破的杠杆**：用**冻结 retriever recall 当 reward** 直接奖励高召回 query，不经过"模仿看了答案的 teacher"这个失真环节，
   学生能在自己看得到的输入上被直接优化到超过 base。起点用谁都行（base 直上，或这个 ≈base 的 SFT 做 KL 锚点）。
-  verl 已带 GRPO + 自定义 reward 接口；BGE recall 模块（`eval_sft_model.py` 的 `BGE`/`topk`/pool 构造）可直接复用为 reward。
-  `R_cross` 同时解决 §7.2 的意图坍缩。
+  verl 已带 GRPO + 自定义 reward 接口；原 BGE recall 模块（`eval_sft_model.py` 的 `BGE`/`topk`/pool 构造）
+  已开始抽象成 retriever 接口，支持 BGE、BM25 和 hybrid。`R_cross` 同时解决 §7.2 的意图坍缩。
 - 模型瘦身回 ~2B（proposal 设定 ≤2B，降 RL rollout 成本）仍在 backlog。
 
 > 遗留（需要时再精确化）：`updates_0623.md` 的旧"不抄 target"表述；B3 的 exploratory novel 类目也碰了一点 target。

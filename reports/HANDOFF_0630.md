@@ -9,9 +9,12 @@ This doc is the 5-minute orientation + the exact open threads.
 
 ## 1. What the project is (one paragraph)
 
-A ≤2B policy generates, for one user-moment, a retrieval **query per coexisting intent**
-(Personalized / Exploratory / Trending / Zeitgeist) on MIND news. A **frozen BGE** retriever
-turns each query's recall of the user's real clicks into the training/eval signal. Core
+A ≤2B policy generates, for one user-moment, an internal retrieval **query per coexisting intent**
+(Personalized / Exploratory / Trending / Zeitgeist) on MIND news. These queries are NOT
+user-facing search sentences; they are retrieval strings that may contain categories,
+subcategories, entities, and dense keyword context. A **frozen retriever** (now configurable:
+BM25 / BGE / hybrid over metadata-enriched news docs) turns each query's recall of the user's
+real clicks into the training/eval signal. Core
 hypothesis **H1**: the union of multi-intent queries covers far more of the user's near-future
 clicks than any single objective (~1.5× on MIND-small, already shown). Plan: SFT warm-start →
 **GRPO RL** with recall as reward. Two design contributions beyond Rec-R1: multi-intent (C1),
@@ -28,9 +31,11 @@ build_profiles → build_sft_inputs/build_conflict_samples → gen_llm_queries_t
 - **Env**: `/home/ubuntu/miniconda3/envs/verl2/bin/python` (transformers 5.12, verl 0.9, 8×A100). `base`/system python has nothing.
 - **All LLM calls = Bedrock `us.anthropic.claude-sonnet-4-6`** (token in env `AWS_BEARER_TOKEN_BEDROCK`).
 - **Config**: `config_sft.yaml`. Targets config: `config.yaml`.
-- **Teacher cache**: `data/processed/cache/llm_queries_target.jsonl` (version `t3`, 4,931 ok moments / 31,758 queries).
+- **Teacher cache**: `data/processed/cache/llm_queries_target.jsonl` (old version `t3`, 4,931 ok moments / 31,758 queries).
+  Current prompt version is **`t4`** because the output contract changed to internal retrieval queries.
 - **Train data**: `data/processed/sft_verl_{train,val,test}.parquet` (81,240 / 4,479 / 9,555 rows, split by user).
-- **Trained model**: `checkpoints/sft_qwen3_4b_lora/merged_fixed_t3` (use THIS, see §5 merge caveat). Adapter at `global_step_951`.
+- **Trained model**: `checkpoints/sft_qwen3_4b_lora/merged_fixed_t3` (old t3 SFT; use only as the previous checkpoint / KL anchor).
+  A true t4 run requires regenerating teacher cache and reassembling SFT data.
 - **Eval output table**: `reports/eval_sft_table.md`.
 
 ---
@@ -126,11 +131,10 @@ This is where the actual gains should come from (SFT is exhausted, see §4.1). D
   `algorithm.adv_estimator=grpo`; custom reward via `reward.custom_reward_function.{path,name}`
   (loader: `verl/trainer/ppo/reward.py::get_custom_reward_fn`). Reward fn signature:
   `compute_score(data_source, solution_str, ground_truth, extra_info, **kwargs) -> {"score": float, ...}`.
-- **Reward = frozen BGE recall — reuse, don't reimplement**: `eval_sft_model.py` already has the `BGE`
-  encoder class (from `eval_llm_queries.py`), the `topk(qe, pool, K)` scorer, cached news embeddings
-  `data/processed/cache/bge_news_emb.npy`, pool construction (`pool_of`, `build_future_targets` →
-  `_origin`), and the per-source target columns. A reward fn just needs: encode query → topk in the
-  moment's pool → recall vs that source's targets.
+- **Reward = frozen retriever recall — reuse, don't reimplement**: `eval_sft_model.py` now has the
+  pool construction (`pool_of`, `build_future_targets` → `_origin`) plus metadata-enriched doc rendering
+  and BM25/BGE/hybrid scoring. Cached dense docs now use `data/processed/cache/bge_news_meta_emb.npy`.
+  A reward fn just needs: score query in the moment's pool → recall vs that source's targets.
 - **Reward components** (design §A.4): main `R_recall` per source; `R_cross` (fixes §4.3 collapse);
   `R_div`, `R_format`, `R_followdiv` (H3). Start minimal (recall + R_cross), add the rest as ablations
   (Rec-R1 shows 1 reward can suffice — justify any extra).

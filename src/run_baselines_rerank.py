@@ -10,11 +10,11 @@ Protocol B — RETRIEVAL (our multi-intent evidence; keeps future-5 + @1/3/5):
              (a controlled pool, median ~60 — not full-corpus, so no exposure-bias collapse;
              targets are guaranteed in-pool because they came from these impressions).
 
-Retriever is part of each method, NOT unified (decided 2026-06-16):
-    - Ours / B1 / B3 / B4  -> frozen BGE (dense semantic; our native form).
-    - B2 = Rec-R1           -> BM25 over a Rec-R1-style information-rich long query (its native
-                              form). We do not force Rec-R1 onto BGE (its long query collapses
-                              there) nor our category queries onto BM25 (we never copy titles).
+Retriever/doc view:
+    Queries are internal retrieval strings, not user-facing search sentences. News docs are rendered
+    as metadata-enriched text (category + subcategory + title + abstract + entity labels). B2 keeps
+    Rec-R1's native BM25 long-query form; other baselines use the frozen BGE side unless explicitly
+    ablated elsewhere.
 Fairness is controlled by the SAME final top-K and the SAME ground-truth, not by the retriever.
 
 Under each protocol we score:
@@ -38,23 +38,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sft_common import (  # noqa: E402
     SOURCES,
     TEMPLATES,
+    bm25_scores,
     build_future_pools,
     build_future_targets,
+    build_news_doc_texts,
     cat_phrase,
     category_counter,
     join_phrases,
     load_config,
+    load_entity_labels,
     load_news_lookups,
     parse_history,
     ppath,
+    simple_tokenize,
     top_categories,
 )
 
 B3_TMPL = {
-    "personalized": "{c} news similar to what I usually read",
-    "exploratory": "interesting news outside my usual {c} topics",
-    "trending": "popular trending news right now",
-    "zeitgeist": "breaking news and current events happening today",
+    "personalized": "personalized long term interest {c} news updates analysis",
+    "exploratory": "exploratory novel category outside usual {c} topics news",
+    "trending": "trending popular high click volume news current topics",
+    "zeitgeist": "zeitgeist breaking current event burst news today",
 }
 
 
@@ -122,20 +126,23 @@ def main() -> None:
     pool_of = dict(zip(beh.impression_id,
                        beh.impressions.map(lambda s: [t[:t.rfind("-")] for t in str(s).split()] if s else [])))
     abstract_of = lk["abstract_of"]
+    news_docs = build_news_doc_texts(nm, cfg, load_entity_labels(cfg))
 
     # BM25 token lookup (for B2 = Rec-R1, its native retriever).
-    import re
-    from rank_bm25 import BM25Okapi
-    _tok_re = re.compile(r"[a-z0-9]+")
-    def toks(t):
-        return _tok_re.findall((t or "").lower())
-    doc_toks = {n: toks(title_of.get(n, "") + " " + abstract_of.get(n, "")) for n in ids}
+    doc_toks = {n: simple_tokenize(news_docs[i]) for i, n in enumerate(ids)}
 
     print("rolling future targets (with per-target origin screen)...")
     fut = build_future_targets(targets, future_k)
 
     enc = BGE(rf["retriever_model"], rf["bge_query_prefix"], int(rf["encode_batch_size"]))
-    emb = np.load(ppath(cfg["paths"]["processed_dir"]) / "cache" / "bge_news_emb.npy")
+    cache_dir = ppath(cfg["paths"]["processed_dir"]) / "cache"
+    emb_path = cache_dir / cfg.get("retrieval", {}).get("bge_doc_cache", "bge_news_meta_emb.npy")
+    if emb_path.exists() and np.load(emb_path, mmap_mode="r").shape[0] == len(ids):
+        emb = np.load(emb_path)
+    else:
+        emb = enc.enc(news_docs, q=False)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        np.save(emb_path, emb)
     sub = targets.sample(n=min(args.n, len(targets)), random_state=42)
 
     def hist_titles(uid, cap=15):
@@ -147,7 +154,7 @@ def main() -> None:
         parts = []
         for n in hist_of.get(uid, [])[-cap:]:
             parts.append(title_of.get(n, "")); parts.append(abstract_of.get(n, ""))
-        return toks(" ".join(parts)) or ["news"]
+        return simple_tokenize(" ".join(parts)) or ["news"]
 
     # cache a BGE-scored ranking of a pool for a given query embedding
     def topk_bge(qe, pool, K):
@@ -162,8 +169,10 @@ def main() -> None:
         return [pool[j] for j in order]
 
     def rank_bm25(qtok, pool):
-        bm = BM25Okapi([doc_toks[p] for p in pool])
-        order = np.argsort(-bm.get_scores(qtok))
+        scores = bm25_scores(qtok, [doc_toks[p] for p in pool],
+                             k1=float(cfg.get("retrieval", {}).get("bm25_k1", 1.5)),
+                             b=float(cfg.get("retrieval", {}).get("bm25_b", 0.75)))
+        order = np.argsort(-np.asarray(scores, dtype=np.float32))
         return [pool[j] for j in order]
 
     # ---------- Metrics per the formal definitions (Decision 2.6) ----------

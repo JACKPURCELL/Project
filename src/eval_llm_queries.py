@@ -1,7 +1,7 @@
 """Evaluate the LLM-generated queries (3 div levels) against the baselines, same metrics.
 
 For the moments that have LLM queries (llm_queries_<source>.jsonl), score each div level
-(0.8/0.5/0.2) with the frozen BGE retriever under BOTH protocols and report per-source
+(0.8/0.5/0.2) with the frozen retriever under BOTH protocols and report per-source
 (Metric 1, micro) + aggregate (Metric 2). Alongside, on the SAME moment set, recompute the
 reference baselines B3 (template) and B4-sub (ceiling) so the comparison is apples-to-apples.
 
@@ -25,12 +25,14 @@ from sft_common import (  # noqa: E402
     SOURCES,
     TEMPLATES,
     build_future_targets,
+    build_news_doc_texts,
     canon_div,
     cat_phrase,
     category_counter,
     context_categories,
     join_phrases,
     load_config,
+    load_entity_labels,
     load_news_lookups,
     ppath,
     top_categories,
@@ -46,16 +48,16 @@ def b3_query_fair(source, profile_cats, context_cats, novel_cats):
     Each intent reads the field it should (P<-profile, E<-novel beyond profile, T/Z<-context)."""
     if source == "personalized":
         c = join_phrases([cat_phrase(x) for x in (profile_cats[:2] or ["general"])])
-        return f"{c} news similar to what I usually read"
+        return f"personalized long term interest {c} news updates analysis"
     if source == "exploratory":
         c = join_phrases([cat_phrase(x) for x in (novel_cats[:2] or ["new"])])
-        return f"interesting news outside my usual topics, such as {c}"
+        return f"exploratory novel category outside usual interests {c} news"
     if source == "trending":
         c = join_phrases([cat_phrase(x) for x in (context_cats[:2] or ["general"])])
-        return f"popular trending {c} stories right now"
+        return f"trending popular high click volume {c} news today"
     # zeitgeist
     c = join_phrases([cat_phrase(x) for x in (context_cats[:2] or ["news"])])
-    return f"breaking {c} events and current developments happening today"
+    return f"zeitgeist breaking current event burst {c} developments today"
 
 
 def b4_sub_query(source, tg_ids, cat_of, sub_of, top_n=2):
@@ -75,8 +77,8 @@ class BGE:
         self.m = AutoModel.from_pretrained(name).to(self.dev).eval()
         self.prefix, self.bs = prefix, bs
 
-    def enc(self, texts):
-        texts = [self.prefix + (t or "") for t in texts]
+    def enc(self, texts, is_query=True):
+        texts = [(self.prefix + (t or "")) if is_query else (t or "") for t in texts]
         out = []
         with self.t.no_grad():
             for i in range(0, len(texts), self.bs):
@@ -138,7 +140,15 @@ def main() -> None:
                                 "novel_cats": novel}
 
     enc = BGE(rf["retriever_model"], rf["bge_query_prefix"], int(rf["encode_batch_size"]))
-    emb = np.load(ppath(cfg["paths"]["processed_dir"]) / "cache" / "bge_news_emb.npy")
+    cache_dir = ppath(cfg["paths"]["processed_dir"]) / "cache"
+    emb_path = cache_dir / cfg.get("retrieval", {}).get("bge_doc_cache", "bge_news_meta_emb.npy")
+    if emb_path.exists() and np.load(emb_path, mmap_mode="r").shape[0] == len(ids):
+        emb = np.load(emb_path)
+    else:
+        docs = build_news_doc_texts(nm, cfg, load_entity_labels(cfg))
+        emb = enc.enc(docs, is_query=False)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        np.save(emb_path, emb)
 
     # only the target rows for our moments
     tsub = targets[targets.impression_id.isin(imps)]
@@ -195,7 +205,7 @@ def main() -> None:
                 flat.append(b4_sub_query(s, stg[s], cat_of, sub_of)); idx.append(("B4sub", which, r.impression_id, s))
 
     print(f"encoding {len(flat):,} queries...")
-    E = enc.enc(flat)
+    E = enc.enc(flat, is_query=True)
 
     # score per-source micro
     for k_i, (m, which, imp, s) in enumerate(idx):
@@ -214,7 +224,7 @@ def main() -> None:
 
     out = []
     out.append("# LLM-generated queries vs baselines — per-source micro recall")
-    out.append(f"\n*{len(imps):,} moments · frozen BGE-base-en-v1.5 · same moment set for all methods.*")
+    out.append(f"\n*{len(imps):,} moments · frozen metadata-enriched BGE doc index · same moment set for all methods.*")
     out.append("\nB3 = fair template (profile/context categories, never target). "
                "LLM_{div} = our Sonnet-4.6 queries at 3 diversity levels. B4sub = oracle ceiling "
                "(query reverse-built from TRUE target sub-categories).\n")

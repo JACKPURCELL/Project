@@ -4,7 +4,8 @@ Time split (dev was discarded; we split train internally):
     corpus period : impressions on 11-09 .. 11-13  (used only to know what news exist early)
     eval set      : impressions on 11-14            (held-out; we score retrieval here)
 
-Retrieval corpus = ALL news (title + abstract) encoded once.
+Retrieval corpus = ALL news rendered as metadata-enriched text
+(category + subcategory + title + abstract + entity labels) and encoded once.
 Leakage guard at SCORING time: a retrieved news only counts if it could plausibly exist at
 eval time — i.e. first_seen_time < eval_day_end. In practice every eval-day target IS an
 eval-day news, so we keep the corpus full but never reward retrieving a *future* (post-eval)
@@ -32,6 +33,7 @@ import pandas as pd
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+from sft_common import build_news_doc_texts, load_entity_labels, simple_tokenize  # noqa: E402
 
 SEED = 42
 np.random.seed(SEED)
@@ -156,8 +158,7 @@ def main() -> None:
     news_ids = news_meta["news_id"].tolist()
     id2row = {nid: i for i, nid in enumerate(news_ids)}
     titles = news_meta["title"].fillna("").tolist()
-    abstracts = news_meta["abstract"].fillna("").tolist()
-    docs = [(t + ". " + a).strip(" .") for t, a in zip(titles, abstracts)]
+    docs = build_news_doc_texts(news_meta, cfg, load_entity_labels(cfg))
     cat_of = dict(zip(news_meta["news_id"], news_meta["category"]))
     title_of = dict(zip(news_meta["news_id"], titles))
     print(f"  corpus size (all news): {len(docs):,}")
@@ -299,7 +300,7 @@ def main() -> None:
 
     # BM25 inverted index
     log("Building BM25 inverted index...")
-    tokenized = [d.lower().split() for d in docs]
+    tokenized = [simple_tokenize(d) for d in docs]
     bm25 = FastBM25(tokenized, k1=float(bcfg["bm25_k1"]), b=float(bcfg["bm25_b"]))
     log(f"  BM25 ready ({len(bm25.postings):,} unique terms)")
 
@@ -322,7 +323,7 @@ def main() -> None:
         return [c for c, _ in scored[:topk]]
 
     # Precompute query token lists (B1) and per-source query strings already in src_queries.
-    b1_qtokens = [list(dict.fromkeys(p.lower().split())) for p in profile_texts]
+    b1_qtokens = [list(dict.fromkeys(simple_tokenize(p))) for p in profile_texts]
 
     # accumulators: results[mode][baseline] = {"recall":[], "ndcg":[]}
     modes = bcfg.get("eval_modes", ["in_impression"])
