@@ -1,0 +1,53 @@
+# Direct RL branch — MIND joint multi-intent internal retrieval query generation.
+# Default experiment: base instruct model -> GRPO, no SFT warmup.
+
+branch: mind_direct_rl_no_warmup
+
+model:
+  base_model: Qwen/Qwen3-4B-Instruct-2507
+  enable_thinking: false
+
+data:
+  train_files: data/processed/grpo_direct/train.parquet
+  val_files: data/processed/grpo_direct/val.parquet
+  prompt_key: prompt
+  max_prompt_length: 2560
+  max_response_length: 1024
+
+reward:
+  path: src/compute_recall_reward.py
+  name: compute_score
+  retrieval_backend: hybrid
+  retrieval_metric: ndcg
+  topk: 5
+  lambda_format: 0.1
+  lambda_cross: 0.1
+  query_token_cap: 80
+  generation_temperature: 0.7
+  generation_top_p: 0.8
+  generation_top_k: 20
+  generation_min_p: 0.0
+  repetition_penalty: 1.05
+
+grpo:
+  rollout_n: 4
+  train_batch_size: 128
+  ppo_mini_batch_size: 64
+  ppo_micro_batch_size_per_gpu: 2
+  log_prob_micro_batch_size_per_gpu: 2
+  actor_lr: 5.0e-7
+  kl_loss_coef: 0.05
+  rollout_temperature: 0.7
+  rollout_top_p: 0.8
+  rollout_top_k: 20
+  repetition_penalty: 1.05
+  rollout_tensor_model_parallel_size: 2
+  rollout_max_model_len: 4096
+  total_epochs: 3
+  save_freq: 50
+  test_freq: 10
+
+output:
+  project_name: mind-direct-rl
+  experiment_name: qwen3_4b_no_warmup_grpo
+  checkpoint_dir: checkpoints/grpo_mind_direct_qwen3_4b

@@ -160,6 +160,36 @@ sft_verl:
   lr: 1.0e-4
   epochs: 3
 
+# ---- Direct RL branch (DEFAULT next experiment): base instruct -> GRPO, no SFT warmup ----
+grpo:
+  branch: "mind_direct_rl_no_warmup"
+  base_model: "Qwen/Qwen3-4B-Instruct-2507"
+  enable_thinking: false
+  data_dir: "data/processed/grpo_direct"
+  train_parquet: "data/processed/grpo_direct/train.parquet"
+  val_parquet: "data/processed/grpo_direct/val.parquet"
+  test_parquet: "data/processed/grpo_direct/test.parquet"
+  val_user_frac: 0.05
+  test_user_frac: 0.10
+  max_prompt_length: 2560
+  max_response_length: 1024
+  train_batch_size: 128
+  ppo_mini_batch_size: 64
+  ppo_micro_batch_size_per_gpu: 2
+  rollout_n: 4
+  rollout_temperature: 0.7
+  rollout_top_p: 0.8
+  rollout_top_k: 20
+  generation_min_p: 0.0
+  repetition_penalty: 1.05
+  rollout_tensor_model_parallel_size: 2
+  rollout_max_model_len: 4096
+  reward_topk: 5
+  lambda_format: 0.1
+  lambda_cross: 0.1
+  query_token_cap: 80
+  retrieval_backend: "hybrid"   # "bge" | "bm25" | "hybrid"; defaults to retrieval.backend if empty
+
 # ---- Retrieval / reward scorer (frozen; generator is the only trainable part) ----
 retrieval:
   # Query is an INTERNAL retrieval representation, not user-facing search text.
