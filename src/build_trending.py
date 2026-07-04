@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-PROJECT_ROOT = Path("/Users/jcliang/Desktop/Project")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def load_config() -> dict:
