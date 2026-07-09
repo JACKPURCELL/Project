@@ -76,6 +76,54 @@ def extract_answer_json(text: str, token_cap: int = 100) -> dict[str, Any]:
     }
 
 
+BOOLEAN_WORDS = {"and", "or", "not"}
+GENERIC_COMPONENTS = {
+    "best",
+    "popular",
+    "good",
+    "great",
+    "product",
+    "products",
+    "item",
+    "items",
+    "beauty",
+    "personal care",
+}
+
+
+def extract_query_components(query: str, *, max_components: int = 8, max_component_tokens: int = 6) -> list[str]:
+    """Extract retrieval components from a generated Boolean-ish query.
+
+    Quoted phrases are preferred because the prompt encourages Boolean query groups. If a
+    model emits unquoted text, fall back to splitting around Boolean operators and punctuation.
+    """
+    query = re.sub(r"\s+", " ", query or "").strip()
+    if not query:
+        return []
+
+    parts = [m.group(1).strip() for m in re.finditer(r'"([^"]+)"', query)]
+    if not parts:
+        rough = re.sub(r"[(){}\[\]]", " ", query)
+        parts = re.split(r"\bAND\b|\bOR\b|[;,/|]+", rough, flags=re.IGNORECASE)
+
+    components: list[str] = []
+    seen: set[str] = set()
+    for raw in parts:
+        toks = [t for t in simple_tokenize(raw) if t.lower() not in BOOLEAN_WORDS]
+        if not toks:
+            continue
+        toks = toks[: int(max_component_tokens)]
+        comp = " ".join(toks).strip()
+        norm = comp.lower()
+        if len(norm) < 3 or norm in GENERIC_COMPONENTS or norm in seen:
+            continue
+        seen.add(norm)
+        components.append(comp)
+        if len(components) >= int(max_components):
+            break
+    return components
+
+
 class LuceneBM25:
     def __init__(self, *, k1: float = 1.2, b: float = 0.75) -> None:
         from pyserini.search.lucene import LuceneSearcher
@@ -122,6 +170,14 @@ def _zero(parsed: dict[str, Any]) -> dict[str, float]:
     return {
         "score": 0.0,
         "retrieval_reward": 0.0,
+        "component_reward": 0.0,
+        "best_component_ndcg": 0.0,
+        "top_component_ndcg": 0.0,
+        "mean_component_ndcg": 0.0,
+        "component_count": 0.0,
+        "component_gate": 0.0,
+        "useful_component_rate": 0.0,
+        "noisy_component_rate": 0.0,
         "format_reward": 0.0,
         "rank": 0.0,
         "parse_success": float(parsed["parse_success"]),
@@ -149,6 +205,11 @@ def compute_score(
     extra_info: dict | None = None,
     reward_topk: int = 1000,
     lambda_format: float = 0.03,
+    lambda_component: float = 0.0,
+    lambda_component_noise: float = 0.0,
+    max_components: int = 8,
+    min_component_count: int = 1,
+    component_topn: int = 3,
     query_token_cap: int = 100,
     **kwargs,
 ) -> dict[str, float]:
@@ -157,14 +218,54 @@ def compute_score(
     if not parsed["parse_success"]:
         return _zero(parsed)
 
-    rank = get_retriever().rank_of(parsed["query"], str(gt.get("target_item", "")), topk=int(reward_topk))
+    retriever = get_retriever()
+    target_item = str(gt.get("target_item", ""))
+    rank = retriever.rank_of(parsed["query"], target_item, topk=int(reward_topk))
     retrieval_reward = _ndcg(rank, int(reward_topk))
     format_reward = 0.5 if parsed["too_long"] else 1.0
-    score = retrieval_reward + float(lambda_format) * format_reward
+
+    components = extract_query_components(parsed["query"], max_components=int(max_components))
+    component_ndcgs: list[float] = []
+    for comp in components:
+        comp_rank = retriever.rank_of(comp, target_item, topk=int(reward_topk))
+        component_ndcgs.append(_ndcg(comp_rank, int(reward_topk)))
+    if component_ndcgs:
+        sorted_ndcg = sorted(component_ndcgs, reverse=True)
+        topn = max(1, min(int(component_topn), len(sorted_ndcg)))
+        top_component_ndcg = float(sum(sorted_ndcg[:topn]) / topn)
+        best_component_ndcg = float(sorted_ndcg[0])
+        mean_component_ndcg = float(sum(component_ndcgs) / len(component_ndcgs))
+        useful_component_rate = float(sum(v > 0.0 for v in component_ndcgs) / len(component_ndcgs))
+        noisy_component_rate = float(sum(v <= 0.0 for v in component_ndcgs) / len(component_ndcgs))
+    else:
+        top_component_ndcg = 0.0
+        best_component_ndcg = 0.0
+        mean_component_ndcg = 0.0
+        useful_component_rate = 0.0
+        noisy_component_rate = 0.0
+    component_gate = float(len(components) >= int(min_component_count))
+    component_reward = top_component_ndcg * component_gate
+
+    # Keep noisy_component_rate as a diagnostic only. Penalizing it directly caused
+    # the policy to shorten or invalidate queries instead of improving retrieval.
+    _ = lambda_component_noise
+    score = (
+        retrieval_reward
+        + float(lambda_format) * format_reward
+        + float(lambda_component) * component_reward
+    )
 
     return {
         "score": float(score),
         "retrieval_reward": float(retrieval_reward),
+        "component_reward": float(component_reward),
+        "best_component_ndcg": float(best_component_ndcg),
+        "top_component_ndcg": float(top_component_ndcg),
+        "mean_component_ndcg": float(mean_component_ndcg),
+        "component_count": float(len(components)),
+        "component_gate": float(component_gate),
+        "useful_component_rate": float(useful_component_rate),
+        "noisy_component_rate": float(noisy_component_rate),
         "format_reward": float(format_reward),
         "rank": float(rank or 0),
         "parse_success": float(parsed["parse_success"]),

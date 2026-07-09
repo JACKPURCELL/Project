@@ -49,6 +49,14 @@ def split_metrics(rows: list[dict[str, Any]]) -> tuple[list[dict[str, float]], l
                 "step": float(step),
                 "score": float(data.get(VAL_CORE, 0.0)),
                 "retrieval_reward": val_metric(data, "retrieval_reward") or 0.0,
+                "component_reward": val_metric(data, "component_reward") or 0.0,
+                "best_component_ndcg": val_metric(data, "best_component_ndcg") or 0.0,
+                "top_component_ndcg": val_metric(data, "top_component_ndcg") or 0.0,
+                "mean_component_ndcg": val_metric(data, "mean_component_ndcg") or 0.0,
+                "component_count": val_metric(data, "component_count") or 0.0,
+                "component_gate": val_metric(data, "component_gate") or 0.0,
+                "useful_component_rate": val_metric(data, "useful_component_rate") or 0.0,
+                "noisy_component_rate": val_metric(data, "noisy_component_rate") or 0.0,
                 "format_reward": val_metric(data, "format_reward") or 0.0,
                 "parse_success": val_metric(data, "parse_success") or 0.0,
                 "recall@10": val_metric(data, "recall@10") or 0.0,
@@ -108,6 +116,8 @@ def plot(train: list[dict[str, float]], val: list[dict[str, float]], out_prefix:
         axes[1, 0].plot(xs, [r["retrieval_reward"] for r in val], marker="o", label="NDCG@1000 reward")
         axes[1, 0].plot(xs, [r["score"] for r in val], marker="o", label="score")
         axes[1, 0].plot(xs, [r["parse_success"] for r in val], marker="o", label="parse")
+        if any(r.get("component_reward", 0.0) for r in val):
+            axes[1, 0].plot(xs, [r["component_reward"] for r in val], marker="o", label="component reward")
         axes[1, 0].set_title("Validation")
         axes[1, 0].set_xlabel("step")
         axes[1, 0].legend()
