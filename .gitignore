@@ -5,7 +5,7 @@ data/
 
 # Installers / binaries
 Miniconda3-*.sh
-*.sh
+*.whl
 
 # Python
 *.pyc
@@ -26,11 +26,14 @@ logs/
 *.html
 
 # Models / checkpoints
+models/
 *.pt
 *.pth
 *.ckpt
 *.bin
 *.h5
+*.safetensors
+*.tar.gz
 
 # OS / editor
 .DS_Store

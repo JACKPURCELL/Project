@@ -1,0 +1,12 @@
+{
+  "n": 100.0,
+  "mean_parse_success": 0.96,
+  "mean_retrieval_reward": 0.2474972925600438,
+  "mean_recall@1": 0.08833333333333332,
+  "mean_recall@5": 0.3808333333333333,
+  "mean_recall@10": 0.5383333333333333,
+  "mean_ndcg@1": 0.13,
+  "mean_ndcg@5": 0.2474972925600438,
+  "mean_ndcg@10": 0.3015973040373048,
+  "mean_avg_query_length": 41.92
+}

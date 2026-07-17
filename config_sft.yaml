@@ -163,7 +163,7 @@ sft_verl:
 # ---- Direct RL branch (DEFAULT next experiment): base instruct -> GRPO, no SFT warmup ----
 grpo:
   branch: "mind_direct_rl_no_warmup"
-  base_model: "Qwen/Qwen3-4B-Instruct-2507"
+  base_model: "Qwen/Qwen3.5-4B"
   enable_thinking: false
   data_dir: "data/processed/grpo_direct"
   train_parquet: "data/processed/grpo_direct/train.parquet"

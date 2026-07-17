@@ -10,6 +10,8 @@ import argparse
 import csv
 import json
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -55,6 +57,14 @@ Example output format:
 {{ "query": "(\\"sports\\" OR \\"NBA\\" OR \\"Los Angeles Lakers\\") AND (\\"playoffs\\" OR \\"trade rumors\\" OR \\"injury report\\")" }}
 </answer>"""
 
+STRICT_JSON_REMINDER = """
+
+[STRICT JSON REMINDER]
+The value of "query" must be a JSON string.
+Valid: { "query": "(sports OR NBA OR Lakers) AND (playoffs OR injury report)" }
+Invalid: { "query": ("sports" OR "NBA") AND ("playoffs") }
+Start the final response with <answer> and put only valid JSON inside it."""
+
 
 def apply_chat_template(tokenizer: Any, messages: list[dict[str, str]], enable_thinking: bool) -> str:
     try:
@@ -72,7 +82,7 @@ def load_or_create_sample(args: argparse.Namespace) -> pd.DataFrame:
     sample_path = Path(args.sample_path) if args.sample_path else None
     if sample_path and sample_path.exists():
         df = pd.read_json(sample_path, lines=True)
-        return df
+        return df.head(int(args.sample_size)).copy()
 
     df = pd.read_parquet(args.data)
     if args.max_prompt_chars > 0:
@@ -124,7 +134,24 @@ def build_generation_messages(row: pd.Series, mode: str, student_rows: dict[int,
     return [{"role": "system", "content": REWRITE_SYSTEM}, {"role": "user", "content": user}]
 
 
+def maybe_add_strict_json(messages: list[dict[str, str]], enabled: bool) -> list[dict[str, str]]:
+    if not enabled:
+        return messages
+    out = [dict(m) for m in messages]
+    for i in range(len(out) - 1, -1, -1):
+        if out[i].get("role") == "user":
+            out[i]["content"] = out[i].get("content", "") + STRICT_JSON_REMINDER
+            break
+    return out
+
+
 def generate(args: argparse.Namespace, sample: pd.DataFrame) -> list[str]:
+    if args.provider == "bedrock":
+        return generate_bedrock(args, sample)
+    return generate_vllm(args, sample)
+
+
+def generate_vllm(args: argparse.Namespace, sample: pd.DataFrame) -> list[str]:
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
 
@@ -133,7 +160,7 @@ def generate(args: argparse.Namespace, sample: pd.DataFrame) -> list[str]:
     prompts = [
         apply_chat_template(
             tokenizer,
-            build_generation_messages(row, args.mode, student_rows),
+            maybe_add_strict_json(build_generation_messages(row, args.mode, student_rows), args.strict_json_prompt),
             enable_thinking=args.enable_thinking,
         )
         for row in sample.itertuples(index=False)
@@ -166,6 +193,82 @@ def generate(args: argparse.Namespace, sample: pd.DataFrame) -> list[str]:
         )
     outputs = llm.generate(prompts, sampling)
     return [o.outputs[0].text for o in outputs]
+
+
+def call_bedrock_once(client: Any, model_id: str, messages: list[dict[str, str]], args: argparse.Namespace) -> str:
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    user_messages = [
+        {"role": m["role"], "content": [{"text": m["content"]}]}
+        for m in messages
+        if m["role"] != "system"
+    ]
+    delay = 2.0
+    last_err: Exception | None = None
+    for _ in range(args.max_retries):
+        try:
+            inference_config = {
+                "maxTokens": int(args.max_tokens),
+                "temperature": float(args.temperature),
+            }
+            if args.bedrock_use_top_p:
+                inference_config.pop("temperature", None)
+                inference_config["topP"] = float(args.top_p)
+            response = client.converse(
+                modelId=model_id,
+                system=[{"text": system}] if system else [],
+                messages=user_messages,
+                inferenceConfig=inference_config,
+            )
+            return response["output"]["message"]["content"][0]["text"]
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            name = type(exc).__name__
+            if (
+                "Throttl" in name
+                or "TooManyRequests" in name
+                or "ServiceUnavailable" in name
+                or "Timeout" in name
+                or "ModelTimeout" in name
+            ):
+                time.sleep(delay)
+                delay = min(delay * 2, 30.0)
+                continue
+            raise
+    raise RuntimeError(f"Bedrock failed after {args.max_retries} retries: {last_err}")
+
+
+def generate_bedrock(args: argparse.Namespace, sample: pd.DataFrame) -> list[str]:
+    import boto3
+    from botocore.config import Config
+
+    client = boto3.client(
+        "bedrock-runtime",
+        region_name=args.bedrock_region,
+        config=Config(
+            connect_timeout=int(args.connect_timeout),
+            read_timeout=int(args.read_timeout),
+            retries={"max_attempts": 1},
+        ),
+    )
+    student_rows = read_student_csv(args.student_csv) if args.student_csv else None
+    prompts = [
+        maybe_add_strict_json(build_generation_messages(row, args.mode, student_rows), args.strict_json_prompt)
+        for row in sample.itertuples(index=False)
+    ]
+    outputs = [""] * len(prompts)
+
+    def work(i: int, messages: list[dict[str, str]]) -> tuple[int, str]:
+        text = call_bedrock_once(client, args.model, messages, args)
+        return i, text
+
+    with ThreadPoolExecutor(max_workers=int(args.workers)) as executor:
+        futures = [executor.submit(work, i, messages) for i, messages in enumerate(prompts)]
+        for done, fut in enumerate(as_completed(futures), start=1):
+            i, text = fut.result()
+            outputs[i] = text
+            if done % 10 == 0 or done == len(futures):
+                print(f"bedrock generations: {done}/{len(futures)}", flush=True)
+    return outputs
 
 
 def evaluate_rows(sample: pd.DataFrame, raw_outputs: list[str], args: argparse.Namespace) -> list[dict[str, Any]]:
@@ -243,6 +346,13 @@ def main() -> None:
     ap.add_argument("--out_csv", default="reports/mind_impression_teacher_100/results.csv")
     ap.add_argument("--summary_json", default="reports/mind_impression_teacher_100/summary.json")
     ap.add_argument("--model", default="Qwen/Qwen3-30B-A3B-Instruct-2507")
+    ap.add_argument("--provider", choices=["vllm", "bedrock"], default="vllm")
+    ap.add_argument("--bedrock_region", default="us-east-1")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--max_retries", type=int, default=6)
+    ap.add_argument("--connect_timeout", type=int, default=10)
+    ap.add_argument("--read_timeout", type=int, default=60)
+    ap.add_argument("--bedrock_use_top_p", action="store_true")
     ap.add_argument("--mode", choices=["zero_shot", "rewrite"], default="zero_shot")
     ap.add_argument("--student_csv", default="")
     ap.add_argument("--sample_size", type=int, default=100)
@@ -263,6 +373,7 @@ def main() -> None:
     ap.add_argument("--enable_thinking", action="store_true")
     ap.add_argument("--trust_remote_code", action="store_true")
     ap.add_argument("--prepare_only", action="store_true")
+    ap.add_argument("--strict_json_prompt", action="store_true")
     args = ap.parse_args()
 
     sample = load_or_create_sample(args)

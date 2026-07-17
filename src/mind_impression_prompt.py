@@ -38,6 +38,7 @@ Each item is a previously clicked news article. Most recent items are last.
 Return exactly one JSON object inside <answer> tags.
 The JSON must contain exactly one key: "query".
 The value must be a single retrieval query string.
+The value of "query" must be a JSON string; do not output a bare Boolean expression outside quotes.
 Do not include explanations, scores, rationales, nested objects, candidate ids, or extra keys.
 
 Example output format:
@@ -51,4 +52,3 @@ def build_messages(*, recent_click_history: str) -> list[dict[str, str]]:
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": USER_TEMPLATE.format(recent_click_history=recent_click_history or "none")},
     ]
-

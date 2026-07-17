@@ -108,7 +108,29 @@ python scripts/eval_mind_impression_teacher_100.py \
   --repetition_penalty 1.05
 ```
 
-## 4. Compare
+## 4. Run Claude Sonnet Zero-Shot
+
+This uses AWS Bedrock and does not require GPUs. It expects Bedrock credentials in the environment.
+Use `--strict_json_prompt`; Sonnet otherwise sometimes emits an unquoted Boolean expression as the JSON value.
+
+```bash
+PYTHONPATH=/home/ubuntu/Project/src \
+python scripts/eval_mind_impression_teacher_100.py \
+  --provider bedrock \
+  --data data/processed/mind_impression_grpo_history/val.parquet \
+  --sample_path reports/mind_impression_teacher_100/sample_100.jsonl \
+  --out_csv reports/mind_impression_teacher_100/sonnet_zero_shot_strict.csv \
+  --summary_json reports/mind_impression_teacher_100/sonnet_zero_shot_strict_summary.json \
+  --model us.anthropic.claude-sonnet-4-6 \
+  --mode zero_shot \
+  --workers 4 \
+  --max_tokens 256 \
+  --temperature 0.6 \
+  --repetition_penalty 1.05 \
+  --strict_json_prompt
+```
+
+## 5. Compare
 
 ```bash
 python scripts/compare_mind_teacher_results.py \
@@ -122,6 +144,13 @@ python scripts/compare_mind_teacher_results.py \
   --base_csv reports/mind_impression_teacher_100/qwen3_4b_zero_shot.csv \
   --candidate_csv reports/mind_impression_teacher_100/qwen3_30b_a3b_rewrite_4b.csv \
   --out_json reports/mind_impression_teacher_100/compare_30b_rewrite_vs_4b.json
+```
+
+```bash
+python scripts/compare_mind_teacher_results.py \
+  --base_csv reports/mind_impression_teacher_100/qwen3_4b_zero_shot.csv \
+  --candidate_csv reports/mind_impression_teacher_100/sonnet_zero_shot_strict.csv \
+  --out_json reports/mind_impression_teacher_100/compare_sonnet_vs_4b.json
 ```
 
 Decision rule:

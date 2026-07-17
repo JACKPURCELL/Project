@@ -1,0 +1,13 @@
+{
+  "n_common": 100,
+  "base_mean_ndcg@5": 0.242505953937789,
+  "candidate_mean_ndcg@5": 0.28330606904273997,
+  "mean_delta_ndcg@5": 0.04080011510495101,
+  "candidate_better_rate": 0.18,
+  "candidate_equal_rate": 0.72,
+  "candidate_worse_rate": 0.1,
+  "base_recall@5": 0.37,
+  "candidate_recall@5": 0.43416666666666665,
+  "base_parse_success": 0.88,
+  "candidate_parse_success": 0.99
+}
