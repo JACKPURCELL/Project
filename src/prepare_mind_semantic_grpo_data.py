@@ -13,7 +13,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mind_direct_rl_prompt import split_context  # noqa: E402
-from mind_semantic_prompt import INTENT_LABELS, build_messages  # noqa: E402
+from mind_intent_retrieval_prompt import build_intent_retrieval_messages  # noqa: E402
+from mind_semantic_prompt import INTENT_LABELS, build_messages as build_current_messages  # noqa: E402
+from mind_user_description_prompt import build_user_description_messages  # noqa: E402
 from sft_common import (  # noqa: E402
     SOURCES,
     join_contexts,
@@ -141,9 +143,12 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
     paths = cfg["paths"]
     news_meta = pd.read_parquet(ppath(paths["news_meta_parquet"]))
     behaviors = pd.read_parquet(ppath(paths["behaviors_parquet"]))
-    targets = pd.read_parquet(ppath(paths["targets_parquet"]))
-    trending = pd.read_parquet(ppath(paths["trending_context_parquet"]))
-    zeitgeist = pd.read_parquet(ppath(paths["zeitgeist_context_parquet"]))
+    targets_path = ppath(args.targets_path or paths["targets_parquet"])
+    trending_path = ppath(args.trending_context_path or paths["trending_context_parquet"])
+    zeitgeist_path = ppath(args.zeitgeist_context_path or paths["zeitgeist_context_parquet"])
+    targets = pd.read_parquet(targets_path)
+    trending = pd.read_parquet(trending_path)
+    zeitgeist = pd.read_parquet(zeitgeist_path)
 
     lookups = load_news_lookups(news_meta)
     title_of = lookups["title_of"]
@@ -156,7 +161,8 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
     tr = trending[~trending["is_empty"]]
     trending_by_hour = dict(zip(pd.to_datetime(tr["hour_bucket"]), tr["context_text"]))
     zg = zeitgeist[~zeitgeist["is_empty"]]
-    zeitgeist_by_day = dict(zip(pd.to_datetime(zg["day_bucket"]), zg["context_text"]))
+    zeitgeist_bucket = "hour_bucket" if "hour_bucket" in zg.columns else "day_bucket"
+    zeitgeist_by_bucket = dict(zip(pd.to_datetime(zg[zeitgeist_bucket]), zg["context_text"]))
 
     sources_by_imp = target_sources(targets)
     pool_by_imp = {
@@ -182,6 +188,12 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
     source_counts = Counter()
     horizon_counts = Counter()
     behavior_by_imp = {int(r.impression_id): r for r in behaviors.itertuples(index=False)}
+    prompt_builders = {
+        "current": build_current_messages,
+        "user_description": build_user_description_messages,
+        "intent_retrieval": build_intent_retrieval_messages,
+    }
+    prompt_builder = prompt_builders[args.prompt_style]
 
     for anchor in targets.sort_values(["user_id", "time", "impression_id"]).itertuples(index=False):
         imp_id = int(anchor.impression_id)
@@ -213,9 +225,13 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
             entity_of=entity_of,
             cap=int(args.session_clicks),
         )
+        anchor_time = pd.Timestamp(anchor.time)
+        zeitgeist_key = (
+            anchor_time.floor("h") if zeitgeist_bucket == "hour_bucket" else anchor_time.normalize()
+        )
         context = join_contexts(
-            trending_by_hour.get(pd.Timestamp(anchor.time).floor("h"), ""),
-            zeitgeist_by_day.get(pd.Timestamp(anchor.time).normalize(), ""),
+            trending_by_hour.get(anchor_time.floor("h"), ""),
+            zeitgeist_by_bucket.get(zeitgeist_key, ""),
         )
         trending_text, zeitgeist_text = split_context(context)
 
@@ -224,6 +240,10 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
             blocks: dict[int, list[str]] = {}
             positions = []
             for event in horizon:
+                if source in {"trending", "zeitgeist"} and int(event["position"]) > int(
+                    args.dynamic_intent_max_position
+                ):
+                    continue
                 if source not in event["sources"]:
                     continue
                 origin = int(event["origin_impression_id"])
@@ -249,10 +269,11 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
                 "horizon_size": len(horizon),
                 "target_positions": positions,
                 "target_blocks": target_blocks,
+                "dynamic_intent_max_position": int(args.dynamic_intent_max_position),
             }
             rows[split].append({
-                "data_source": "mind_semantic_multiintent_rl",
-                "prompt": build_messages(
+                "data_source": f"mind_semantic_{source}",
+                "prompt": prompt_builder(
                     intent=source,
                     long_term_history=long_term_text,
                     current_session=session_text,
@@ -267,10 +288,12 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
                     "user_id": str(anchor.user_id),
                     "intent": source,
                     "intent_label": INTENT_LABELS[source],
+                    "prompt_style": args.prompt_style,
                     "horizon_size": len(horizon),
                     "target_positions": positions,
                     "n_target_blocks": len(target_blocks),
                     "n_targets": sum(len(x["target_items"]) for x in target_blocks),
+                    "dynamic_intent_max_position": int(args.dynamic_intent_max_position),
                 },
             })
             source_counts[(split, source)] += 1
@@ -287,7 +310,12 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
         "horizon_k": int(args.horizon_k),
         "session_clicks": int(args.session_clicks),
         "history_cap": int(args.history_cap),
+        "prompt_style": args.prompt_style,
+        "dynamic_intent_max_position": int(args.dynamic_intent_max_position),
         "seed": int(args.seed),
+        "targets_path": str(targets_path),
+        "trending_context_path": str(trending_path),
+        "zeitgeist_context_path": str(zeitgeist_path),
     }]
     return rows
 
@@ -298,12 +326,27 @@ def main() -> None:
     ap.add_argument("--horizon_k", type=int, default=5)
     ap.add_argument("--session_clicks", type=int, default=3)
     ap.add_argument("--history_cap", type=int, default=20)
+    ap.add_argument("--targets_path", default="")
+    ap.add_argument("--trending_context_path", default="")
+    ap.add_argument("--zeitgeist_context_path", default="")
+    ap.add_argument(
+        "--dynamic_intent_max_position",
+        type=int,
+        default=0,
+        help="Maximum click position rewarded for Trending/Zeitgeist; 0 keeps them current-moment causal.",
+    )
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--val_user_frac", type=float, default=0.05)
     ap.add_argument("--test_user_frac", type=float, default=0.10)
     ap.add_argument("--max_train_rows", type=int, default=0)
     ap.add_argument("--max_val_rows", type=int, default=0)
     ap.add_argument("--max_test_rows", type=int, default=0)
+    ap.add_argument("--rows_per_shard", type=int, default=20000)
+    ap.add_argument(
+        "--prompt_style",
+        choices=("current", "user_description", "intent_retrieval"),
+        default="intent_retrieval",
+    )
     args = ap.parse_args()
 
     out_dir = ppath(args.out_dir)
@@ -311,9 +354,20 @@ def main() -> None:
     rows = build_rows(args)
     stats = rows.pop("_stats")[0]
     for split, split_rows in rows.items():
-        path = out_dir / f"{split}.parquet"
-        pd.DataFrame(split_rows).to_parquet(path, index=False)
-        print(f"{split}: {len(split_rows):,} -> {path}")
+        shard_size = max(1, int(args.rows_per_shard))
+        paths = []
+        for shard_idx, start in enumerate(range(0, len(split_rows), shard_size)):
+            shard_rows = split_rows[start:start + shard_size]
+            path = out_dir / f"{split}-{shard_idx:05d}.parquet"
+            pd.DataFrame(shard_rows).to_parquet(
+                path,
+                index=False,
+                engine="pyarrow",
+                row_group_size=len(shard_rows),
+            )
+            paths.append(path)
+        print(f"{split}: {len(split_rows):,} -> {len(paths)} shards in {out_dir}")
+    stats["rows_per_shard"] = int(args.rows_per_shard)
     (out_dir / "stats.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(json.dumps(stats, indent=2))
 

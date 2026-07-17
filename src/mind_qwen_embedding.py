@@ -14,6 +14,7 @@ import requests
 from sft_common import load_config, load_entity_labels, ppath
 
 MODEL_NAME = "Qwen/Qwen3-Embedding-4B"
+MAX_ABSTRACT_CHARS = 1200
 QUERY_TASK = (
     "Given a natural-language description of a user's intent-specific news preference, "
     "retrieve the news articles they are most likely to click."
@@ -24,6 +25,12 @@ def clean_text(value: Any) -> str:
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return ""
     return " ".join(str(value).replace("_", " ").split())
+
+
+def truncate_words(text: str, max_chars: int) -> str:
+    if len(text) <= int(max_chars):
+        return text
+    return text[: int(max_chars)].rsplit(" ", 1)[0]
 
 
 def entity_text(value: Any, labels: dict[str, str]) -> str:
@@ -46,7 +53,7 @@ def build_news_documents(news_meta: pd.DataFrame) -> tuple[list[str], list[str]]
             ("Category", clean_text(getattr(r, "category", ""))),
             ("Subcategory", clean_text(getattr(r, "subcategory", ""))),
             ("Title", clean_text(getattr(r, "title", ""))),
-            ("Abstract", clean_text(getattr(r, "abstract", ""))),
+            ("Abstract", truncate_words(clean_text(getattr(r, "abstract", "")), MAX_ABSTRACT_CHARS)),
             ("Entities", entity_text(getattr(r, "entity_ids", []), labels)),
         ]
         docs.append("\n".join(f"{name}: {value}" for name, value in fields if value))

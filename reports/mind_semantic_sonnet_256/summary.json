@@ -1,0 +1,80 @@
+{
+  "model": "us.anthropic.claude-sonnet-4-6",
+  "rows": 256,
+  "overall": {
+    "score": 0.4143481018182184,
+    "retrieval_reward": 0.3693895022175836,
+    "ndcg@10": 0.3693895022175836,
+    "recall@5": 0.4581163194444444,
+    "recall@10": 0.6256944444444443,
+    "semantic_reward": 0.2495859960063478,
+    "semantic_margin": -0.0915733961491949,
+    "format_reward": 1.0,
+    "parse_success": 1.0,
+    "too_short_rate": 0.0,
+    "too_long_rate": 0.0,
+    "avg_query_length": 142.1796875
+  },
+  "per_intent": {
+    "personalized": {
+      "rows": 64,
+      "score": 0.4872787185423929,
+      "retrieval_reward": 0.43621419840382347,
+      "ndcg@10": 0.43621419840382347,
+      "recall@5": 0.4917534722222222,
+      "recall@10": 0.6662326388888888,
+      "semantic_reward": 0.310645201385694,
+      "semantic_margin": -0.06591641370000112,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 143.875
+    },
+    "exploratory": {
+      "rows": 64,
+      "score": 0.343204712100179,
+      "retrieval_reward": 0.3045721514339907,
+      "ndcg@10": 0.3045721514339907,
+      "recall@5": 0.39192708333333337,
+      "recall@10": 0.6002604166666666,
+      "semantic_reward": 0.18632560666188336,
+      "semantic_margin": -0.11046333427980749,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 138.875
+    },
+    "trending": {
+      "rows": 64,
+      "score": 0.43505462813047935,
+      "retrieval_reward": 0.3897101043620794,
+      "ndcg@10": 0.3897101043620794,
+      "recall@5": 0.4878472222222222,
+      "recall@10": 0.6399305555555556,
+      "semantic_reward": 0.2534452376839989,
+      "semantic_margin": -0.09912668696164878,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 146.328125
+    },
+    "zeitgeist": {
+      "rows": 64,
+      "score": 0.39185434849982226,
+      "retrieval_reward": 0.34706155467044075,
+      "ndcg@10": 0.34706155467044075,
+      "recall@5": 0.4609375,
+      "recall@10": 0.5963541666666667,
+      "semantic_reward": 0.24792793829381482,
+      "semantic_margin": -0.09078714965532224,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 139.640625
+    }
+  }
+}

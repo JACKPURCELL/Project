@@ -102,6 +102,17 @@ def first_rank(ranked: list[str], targets: set[str]) -> int:
     return 0
 
 
+def rank_percentile(ranked: list[str], targets: set[str]) -> float:
+    """Return mean normalized inverse rank, with rank 1 = 1 and last rank = 0."""
+    target_ranks = [rank for rank, nid in enumerate(ranked, start=1) if nid in targets]
+    if not target_ranks:
+        return 0.0
+    if len(ranked) == 1:
+        return 1.0
+    denominator = max(1, len(ranked) - 1)
+    return float(np.mean([(len(ranked) - rank) / denominator for rank in target_ranks]))
+
+
 def sigmoid(value: float) -> float:
     value = max(-30.0, min(30.0, value))
     return 1.0 / (1.0 + math.exp(-value))
@@ -111,6 +122,7 @@ def zero_score(parsed: dict[str, Any], intent: str = "") -> dict[str, float]:
     out = {
         "score": 0.0,
         "retrieval_reward": 0.0,
+        "rank_percentile": 0.0,
         "semantic_reward": 0.0,
         "semantic_positive": 0.0,
         "semantic_hard_negative": 0.0,
@@ -129,8 +141,7 @@ def zero_score(parsed: dict[str, Any], intent: str = "") -> dict[str, float]:
     for source in ("personalized", "exploratory", "trending", "zeitgeist"):
         out[f"ndcg_{source}"] = 0.0
         out[f"recall5_{source}"] = 0.0
-    if intent in ("personalized", "exploratory", "trending", "zeitgeist"):
-        out[f"intent_{intent}"] = 1.0
+        out[f"intent_{source}"] = 1.0 if source == intent else 0.0
     return out
 
 
@@ -142,6 +153,7 @@ def score_one(
     rank_topk: int,
     semantic_temperature: float,
     hard_negative_k: int,
+    lambda_rank_percentile: float,
     lambda_semantic: float,
     lambda_format: float,
 ) -> dict[str, float]:
@@ -152,6 +164,7 @@ def score_one(
 
     cache = get_cache()
     block_ndcg, block_recall5, block_recall10, block_rank = [], [], [], []
+    block_rank_percentile = []
     positives, negatives, margins = [], [], []
     for block in gt.get("target_blocks", []):
         candidate_ids, candidate_embeddings = cache.get([str(x) for x in block.get("candidate_items", [])])
@@ -165,6 +178,7 @@ def score_one(
         block_recall5.append(recall(ranked, targets, 5))
         block_recall10.append(recall(ranked, targets, 10))
         block_rank.append(first_rank(ranked, targets))
+        block_rank_percentile.append(rank_percentile(ranked, targets))
 
         pos_scores = [float(scores[i]) for i, nid in enumerate(candidate_ids) if nid in targets]
         neg_scores = sorted(
@@ -181,16 +195,19 @@ def score_one(
     if not block_ndcg:
         return zero_score(parsed, intent)
     retrieval_reward = float(np.mean(block_ndcg))
+    rank_percentile_reward = float(np.mean(block_rank_percentile))
     margin = float(np.mean(margins)) if margins else 0.0
     semantic_reward = sigmoid(margin / max(1e-6, float(semantic_temperature)))
     total = (
         retrieval_reward
+        + float(lambda_rank_percentile) * rank_percentile_reward
         + float(lambda_semantic) * semantic_reward
         + float(lambda_format) * float(parsed["format_reward"])
     )
     out = {
         "score": float(total),
         "retrieval_reward": retrieval_reward,
+        "rank_percentile": rank_percentile_reward,
         "semantic_reward": float(semantic_reward),
         "semantic_positive": float(np.mean(positives)) if positives else 0.0,
         "semantic_hard_negative": float(np.mean(negatives)) if negatives else 0.0,
@@ -223,6 +240,7 @@ def compute_score(
     max_query_tokens: int = 250,
     semantic_temperature: float = 0.05,
     hard_negative_k: int = 3,
+    lambda_rank_percentile: float = 0.0,
     lambda_semantic: float = 0.1,
     lambda_format: float = 0.02,
     **kwargs,
@@ -247,6 +265,7 @@ def compute_score(
             rank_topk=int(rank_topk),
             semantic_temperature=float(semantic_temperature),
             hard_negative_k=int(hard_negative_k),
+            lambda_rank_percentile=float(lambda_rank_percentile),
             lambda_semantic=float(lambda_semantic),
             lambda_format=float(lambda_format),
         )

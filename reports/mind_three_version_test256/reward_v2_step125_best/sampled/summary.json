@@ -1,0 +1,90 @@
+{
+  "model": "/home/ubuntu/Project/checkpoints/mind_semantic_qwen3_4b_intent_causal_reward_v2_400step/global_step_125/actor_merged_hf",
+  "prompt_style": "current",
+  "decoding": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repetition_penalty": 1.05,
+    "seed": 20260714
+  },
+  "rows": 256,
+  "overall": {
+    "score": 0.4350669277031712,
+    "retrieval_reward": 0.387778347510243,
+    "ndcg@10": 0.387778347510243,
+    "recall@5": 0.46067708333333335,
+    "recall@10": 0.6376953125,
+    "semantic_reward": 0.2732061144292822,
+    "semantic_margin": -0.07708148372653846,
+    "format_reward": 0.9983984375,
+    "parse_success": 1.0,
+    "too_short_rate": 0.015625,
+    "too_long_rate": 0.0,
+    "avg_query_length": 140.5078125
+  },
+  "per_intent": {
+    "personalized": {
+      "rows": 64,
+      "score": 0.36449245332910113,
+      "retrieval_reward": 0.3228180928195566,
+      "ndcg@10": 0.3228180928195566,
+      "recall@5": 0.32968749999999997,
+      "recall@10": 0.5520833333333333,
+      "semantic_reward": 0.21780610509544496,
+      "semantic_margin": -0.08934968580918697,
+      "format_reward": 0.9946875,
+      "parse_success": 1.0,
+      "too_short_rate": 0.046875,
+      "too_long_rate": 0.0,
+      "avg_query_length": 133.71875
+    },
+    "exploratory": {
+      "rows": 64,
+      "score": 0.3274409713280922,
+      "retrieval_reward": 0.28738584155196156,
+      "ndcg@10": 0.28738584155196156,
+      "recall@5": 0.3567708333333333,
+      "recall@10": 0.46744791666666663,
+      "semantic_reward": 0.2005512977613062,
+      "semantic_margin": -0.10657720794875383,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 126.125
+    },
+    "trending": {
+      "rows": 64,
+      "score": 0.5141440349026254,
+      "retrieval_reward": 0.46380180933343934,
+      "ndcg@10": 0.46380180933343934,
+      "recall@5": 0.59375,
+      "recall@10": 0.78125,
+      "semantic_reward": 0.30342225569186015,
+      "semantic_margin": -0.07662935314389567,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 154.5625
+    },
+    "zeitgeist": {
+      "rows": 64,
+      "score": 0.5341902512528662,
+      "retrieval_reward": 0.4771076463360144,
+      "ndcg@10": 0.4771076463360144,
+      "recall@5": 0.5625,
+      "recall@10": 0.75,
+      "semantic_reward": 0.3710447991685176,
+      "semantic_margin": -0.03576968800431738,
+      "format_reward": 0.99890625,
+      "parse_success": 1.0,
+      "too_short_rate": 0.015625,
+      "too_long_rate": 0.0,
+      "avg_query_length": 147.625
+    }
+  }
+}

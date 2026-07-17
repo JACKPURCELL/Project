@@ -2,6 +2,103 @@
 
 > 目标：保留 MIND multi-intent personalized query generation，放弃 Rec-R1 的 lexical entity/Boolean query，改为适合 dense embedding retrieval 的长自然语言 retrieval description，并使用 impression 内 cosine ranking、NDCG@10 和 semantic similarity reward 训练 Qwen3-4B-Instruct。
 
+## 0. 2026-07-12 执行状态
+
+| 项目 | 状态 / 结果 |
+|---|---|
+| Policy | `Qwen/Qwen3-4B-Instruct-2507`，no-think，direct GRPO |
+| Retriever | `Qwen/Qwen3-Embedding-4B`，65,238 条 news FP16 normalized cache |
+| Data | 354,068 train / 20,577 val / 41,011 test 个 `(moment, intent)` 样本 |
+| Input | long-term click history + last-3 current session + pre-moment trending/zeitgeist；不再输入由 history 手工聚合的 profile summary |
+| Target | current click + next four clicks，严格位置 0–4，然后做 intent tagging |
+| Reward | `NDCG@10 + 0.1 * semantic_margin_reward + 0.02 * format_reward` |
+| Smoke | parse 100%，reward 非全零，8-GPU policy + TP=8 embedding 同卡共存通过 |
+| Formal run | `mind_semantic_qwen3_4b_ndcg10_v3`，应要求在 step 387 停止；最后持久化 checkpoint 为 step 375 |
+
+Deterministic base zero-shot validation（verl 训练时内部抽取的 256 条；不是下文固定集）：
+
+| Intent | NDCG@10 | Recall@5 | Recall@10 | Parse success |
+|---|---:|---:|---:|---:|
+| Personalized | 0.2897 | 0.3298 | 0.5436 | 1.000 |
+| Exploratory | 0.2568 | 0.3066 | 0.4670 | 1.000 |
+| Trending | 0.3057 | 0.3625 | 0.5691 | 1.000 |
+| Zeitgeist | 0.3187 | 0.5045 | 0.5856 | 1.000 |
+
+### 0.1 GRPO 停止结果与固定 256 条对比
+
+训练在 step 387 正常停止。最后一个可复现、可部署的 checkpoint 是
+`global_step_375`；step 387 只完成了训练日志，没有保存模型，因此正式离线比较使用 step 375。
+训练 reward 的 20-step mean 从初期约 `0.37` 上升到停止前约 `0.44`。训练曲线：
+`reports/figures/mind_semantic_qwen3_4b_v3_reward.png`。
+
+Qwen base、Qwen step 375 与 Claude Sonnet 4.6 使用完全相同的固定 256 条 validation rows（每个 intent 64 条）、
+相同 system/user prompt、`temperature=0`、`max_tokens=384`，并由同一个
+Qwen3-Embedding-4B impression ranker 和 reward 实现评分。
+
+| Intent | Base NDCG@10 | GRPO NDCG@10 | Sonnet NDCG@10 |
+|---|---:|---:|---:|
+| Personalized | 0.3752 | **0.4476** | 0.4362 |
+| Exploratory | 0.2031 | 0.2896 | **0.3046** |
+| Trending | 0.3018 | 0.3736 | **0.3897** |
+| Zeitgeist | 0.3434 | **0.4075** | 0.3471 |
+| **Macro** | 0.3059 | **0.3796** | 0.3694 |
+
+| Intent | Base Recall@5 | GRPO Recall@5 | Sonnet Recall@5 |
+|---|---:|---:|---:|
+| Personalized | 0.4188 | **0.5052** | 0.4918 |
+| Exploratory | 0.2201 | 0.3542 | **0.3919** |
+| Trending | 0.4197 | 0.4345 | **0.4878** |
+| Zeitgeist | 0.3724 | **0.5234** | 0.4609 |
+| **Macro** | 0.3577 | 0.4543 | **0.4581** |
+
+| Intent | Base Recall@10 | GRPO Recall@10 | Sonnet Recall@10 |
+|---|---:|---:|---:|
+| Personalized | 0.5881 | 0.6350 | **0.6662** |
+| Exploratory | 0.4167 | 0.4974 | **0.6003** |
+| Trending | 0.5465 | 0.6360 | **0.6399** |
+| Zeitgeist | 0.6328 | **0.6641** | 0.5964 |
+| **Macro** | 0.5460 | 0.6081 | **0.6257** |
+
+| Model | Total reward | Semantic reward | Parse success | Avg query tokens |
+|---|---:|---:|---:|---:|
+| Qwen base | 0.3448 | 0.1929 | 1.000 | 117.0 |
+| Qwen step 375 | **0.4268** | **0.2729** | 1.000 | 126.9 |
+| Sonnet 4.6 | 0.4143 | 0.2496 | 1.000 | 142.2 |
+
+逐 intent 结论：
+
+| Intent | Step 375 GRPO 结果 |
+|---|---|
+| Personalized | GRPO 的 NDCG@10（0.4476）和 Recall@5（0.5052）最高；Sonnet 的 Recall@10（0.6662）更高，说明 Sonnet top-10 覆盖更宽。 |
+| Exploratory | GRPO 明显高于 base，但仍全面低于 Sonnet；最大差距是 Recall@10：0.4974 vs 0.6003。 |
+| Trending | GRPO 明显高于 base；与 Sonnet 的 Recall@10 基本持平（0.6360 vs 0.6399），但 Recall@5 低 0.0533。 |
+| Zeitgeist | GRPO 三项指标均最高：NDCG@10 0.4075、Recall@5 0.5234、Recall@10 0.6641。 |
+
+**Takeaway：** GRPO 相对同集 base 将 macro NDCG@10 从 `0.3059` 提升到 `0.3796`
+（`+0.0737`），Recall@5 从 `0.3577` 提升到 `0.4543`（`+0.0966`），说明提升不是 validation
+抽样差异。step 375 Qwen 在 macro NDCG@10 上略高于 Sonnet（`+0.0102`），但 Recall@5/10 仍略低。
+提升集中在 Personalized 和 Zeitgeist；Exploratory 是主要短板，
+其 Recall@10 比 Sonnet 低 `0.1029`。因此不能概括为 Qwen 全面超过 Sonnet，更准确的结论是：
+GRPO 学到了更强的 top-rank precision，但 intent 间收益不均衡，下一步应优先分析 Exploratory target/query。
+
+固定集结果：
+
+~~~text
+Base:   reports/mind_semantic_qwen_base_fixed256/{summary.json,results.csv,generations.jsonl}
+Qwen:   reports/mind_semantic_qwen_step375_fixed256/{summary.json,results.csv,generations.jsonl}
+Sonnet: reports/mind_semantic_sonnet_256/{summary.json,results.csv,generations.jsonl}
+~~~
+
+运行路径：
+
+~~~text
+data:       data/processed/mind_semantic_grpo_v3/
+embeddings: data/processed/mind_qwen3_embedding_4b/
+metrics:    logs/grpo_mind_semantic/file/mind_semantic_qwen3_4b_ndcg10_v3.jsonl
+stdout:     logs/grpo_mind_semantic/stdout/mind_semantic_qwen3_4b_ndcg10_v3.out
+checkpoint: checkpoints/grpo_mind_semantic_qwen3_4b_ndcg10_v3/
+~~~
+
 ## 1. 核心定义
 
 Policy 仍然不是 reranker，也不输出 item ID。它根据用户在当前时刻之前可见的 long-term history、current session 和 context，为四个 intent 分别生成 internal query：
@@ -235,7 +332,7 @@ Abstract: ...
 Entities: ...
 ~~~
 
-Dense embedding 不使用 BM25 版本的字段重复加权。所有 document embedding 使用 Qwen3-Embedding-4B 离线预计算、L2 normalize，并缓存为 FP16。
+Dense embedding 不使用 BM25 版本的字段重复加权。所有 document embedding 使用 Qwen3-Embedding-4B 离线预计算、L2 normalize，并缓存为 FP16。为保证 pooling input 不超过 512 tokens，category、subcategory、title 和 entities 完整保留，仅将极少数过长 abstract 截断到 1,200 字符。
 
 Qwen 官方建议 query 侧使用 task instruction，document 侧不加 instruction：
 

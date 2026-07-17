@@ -1,0 +1,81 @@
+{
+  "model": "us.anthropic.claude-sonnet-4-6",
+  "prompt_style": "user_description",
+  "rows": 256,
+  "overall": {
+    "score": 0.41857056977805773,
+    "retrieval_reward": 0.37426240003821526,
+    "ndcg@10": 0.37426240003821526,
+    "recall@5": 0.4450954861111111,
+    "recall@10": 0.6138671874999999,
+    "semantic_reward": 0.2430816973984249,
+    "semantic_margin": -0.09235595979973571,
+    "format_reward": 1.0,
+    "parse_success": 1.0,
+    "too_short_rate": 0.0,
+    "too_long_rate": 0.0,
+    "avg_query_length": 175.453125
+  },
+  "per_intent": {
+    "personalized": {
+      "rows": 64,
+      "score": 0.48430661591208624,
+      "retrieval_reward": 0.4363404166458243,
+      "ndcg@10": 0.4363404166458243,
+      "recall@5": 0.4904513888888889,
+      "recall@10": 0.6553819444444444,
+      "semantic_reward": 0.2796619926626192,
+      "semantic_margin": -0.07768704008129942,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 176.03125
+    },
+    "exploratory": {
+      "rows": 64,
+      "score": 0.31902021330896924,
+      "retrieval_reward": 0.28159477954961937,
+      "ndcg@10": 0.28159477954961937,
+      "recall@5": 0.34635416666666663,
+      "recall@10": 0.49348958333333337,
+      "semantic_reward": 0.17425433759349856,
+      "semantic_margin": -0.1141051784506999,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 169.53125
+    },
+    "trending": {
+      "rows": 64,
+      "score": 0.43297140269180345,
+      "retrieval_reward": 0.38844294281043024,
+      "ndcg@10": 0.38844294281043024,
+      "recall@5": 0.4774305555555555,
+      "recall@10": 0.6542534722222222,
+      "semantic_reward": 0.2452845988137317,
+      "semantic_margin": -0.10025946146601604,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 177.078125
+    },
+    "zeitgeist": {
+      "rows": 64,
+      "score": 0.437984047199372,
+      "retrieval_reward": 0.39067146114698703,
+      "ndcg@10": 0.39067146114698703,
+      "recall@5": 0.46614583333333337,
+      "recall@10": 0.65234375,
+      "semantic_reward": 0.27312586052385013,
+      "semantic_margin": -0.07737215920092744,
+      "format_reward": 1.0,
+      "parse_success": 1.0,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0,
+      "avg_query_length": 179.171875
+    }
+  }
+}

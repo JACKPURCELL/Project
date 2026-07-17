@@ -45,6 +45,7 @@ def main() -> None:
         "dtype": str(embeddings.dtype),
         "normalized": True,
         "document_fields": ["category", "subcategory", "title", "abstract", "entity_labels"],
+        "max_abstract_chars": 1200,
         "query_instruction_only": True,
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
