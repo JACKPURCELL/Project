@@ -1,5 +1,23 @@
 # MIND Candidate-Aware Per-Intent Next-1 GRPO
 
+> **⭐ MAIN MODEL = v5 (2026-07-19).** Full spec: `reports/mind_v5_main_model_spec.md`.
+> v5 = unified "signal×user" objectives (Trending/Zeitgeist now use history/session to pick which
+> popular/breaking story the reader clicks) + history_cap 50 (was 15) + 12288-token window.
+>
+> **Test set (512/intent balanced, seed 42, dense NDCG@10):**
+>
+> | intent | v3 | **v5 (main)** | Δ |
+> |---|---|---|---|
+> | Personalized | 0.369 | 0.371 | +0.002 |
+> | Exploratory | 0.377 | **0.401** | +0.024 |
+> | Trending | 0.465 | 0.475 | +0.010 |
+> | Zeitgeist | 0.387 | **0.467** | **+0.080** |
+> | **MACRO (bal)** | 0.399 | **0.429** | **+0.030** |
+> | NDCG (nat-freq wtd) | 0.412 | 0.427 | +0.015 |
+>
+> Checkpoint: `checkpoints/mind_candidate_aware_intent_next1_session_v5_400step/global_step_400/actor/merged_hf`.
+> The sections below describe the earlier per-intent design; see the v5 spec for current details.
+
 ## Decision
 
 Training and inference both predict only the current impression (`next-1`). No future impression or future click is

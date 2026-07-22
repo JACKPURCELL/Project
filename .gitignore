@@ -25,6 +25,10 @@ logs/
 # Reports HTML exports
 *.html
 
+# Report intermediate/cache artifacts (regenerable; large)
+reports/_*.jsonl
+reports/_*.json
+
 # Models / checkpoints
 models/
 *.pt

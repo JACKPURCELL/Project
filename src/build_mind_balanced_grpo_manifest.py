@@ -13,6 +13,9 @@ import pandas as pd
 
 
 INTENTS = ("personalized", "exploratory", "trending", "zeitgeist")
+import os
+if os.environ.get("MANIFEST_INTENTS"):
+    INTENTS = tuple(os.environ["MANIFEST_INTENTS"].split(","))
 
 
 def sha256(path: Path) -> str:
@@ -90,8 +93,8 @@ def main() -> None:
                 manifest_rows.append({
                     **trace,
                     "intent": intent,
-                    "user_id": ground_truth["user_id"],
-                    "anchor_impression_id": ground_truth["anchor_impression_id"],
+                    "user_id": ground_truth.get("user_id", ""),
+                    "anchor_impression_id": ground_truth.get("anchor_impression_id", ground_truth.get("target_item", "")),
                 })
                 manifest_index += 1
 

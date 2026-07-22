@@ -1,0 +1,18 @@
+{
+  "old_macro_ndcg": 0.4258423999188615,
+  "new_macro_ndcg": 0.42292813738399765,
+  "old_by_intent": {
+    "personalized": 0.45815849545829224,
+    "exploratory": 0.28710148171485383,
+    "trending": 0.5083850476370058,
+    "zeitgeist": 0.44972457486529416
+  },
+  "new_by_intent": {
+    "personalized": 0.4402802994366112,
+    "exploratory": 0.2797687110792152,
+    "trending": 0.5052913006586774,
+    "zeitgeist": 0.46637223836148683
+  },
+  "multi_old": 0.33228368965024424,
+  "multi_new": 0.31751828855522946
+}

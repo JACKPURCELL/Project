@@ -1,0 +1,20 @@
+=== personalized (NEW prompt) ===
+Stories involving missing persons or unresolved incidents in the US, particularly in rural or remote areas like the Grand Canyon or California's mountains, with a focus on outdoor emergencies or natural hazards. Also prioritize reports on long-term environmental or natural phenomena, such as sharks in coastal regions or weather-related events like the Niagara Falls barge shift. Include cases involving medical or health risks tied to outdoor activities, such as infections from tattoos or exposure to extreme conditions, and maintain a consistent presence of real-world events tied to specific locations like Florida, Mississippi, or the East Coast.
+
+Stories about weight loss and fitness routines that emphasize mindset, small consistent changes, and real-life success stories, particularly involving women and individuals overcoming past challenges. Focus on content featuring people like Jess Dukes or Sophie Guidolin who lost significant weight without strict dieting, using daily affirmations or mindful habits. Also include stories about physical transformation and resilience, such as the bride who walked down the aisle in a wheelchair, and the Rob Kardashian weight loss update, to align with the user's long-term interest in personal transformation and health journeys.
+
+=== exploratory (NEW prompt) ===
+A mural honoring climate activist Greta Thunberg is being installed in San Francisco, highlighting her global influence and the growing movement around environmental action, which aligns with recent interest in science-related events like the Mercury transit and vaping health concerns, offering a tangible connection to emerging environmental and public health narratives.
+
+A decommissioned nuclear missile complex in Arizona, once housing the U.S.'s largest land-based missile—the Titan II, which remained armed for 24 years—is now being sold for $400,000, offering a rare glimpse into Cold War-era military infrastructure and its unexpected revival in the modern era.
+
+=== trending (NEW prompt) ===
+Broadway actress Laurel Griggs dies at age 13 amid widespread mourning in the music and theater community; alongside, a trending news story about a roommate and her boyfriend being charged in the death of a missing Atlanta student, and a separate report on a missing California hiker found dead at a glacier just weeks before she was due to have a baby.
+
+Houston Astros facing renewed scrutiny over sign-stealing allegations following new revelations, amid ongoing debates about baseball ethics; alongside Sarah Palin's public statement that she is fighting to repair her marriage, and John Legend being named PEOPLE's Sexiest Man Alive 2019, all tied to current trending topics in sports and news
+
+=== zeitgeist (NEW prompt) ===
+The Houston Astros are facing renewed scrutiny over their sign-stealing allegations as new reports emerge linking the team to ethical violations in baseball, following a surge in coverage tied to the broader burst of stories around the organization in the past six hours. This follows their 2017 scandal and recent developments highlighting ongoing cultural questions. The story should focus on current investigative updates, official statements, or legal implications tied to the team's past and present conduct.
+
+Veterans Day-related stories highlighting military recognition, veteran services, and recent events such as the honor flights in Ohio and the 60+ restaurants offering free meals to veterans, including coverage of the Ohio connection and the broader national observance amid rising public interest in veteran support and remembrance.
+

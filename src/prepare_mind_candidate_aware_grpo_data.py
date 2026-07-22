@@ -208,6 +208,7 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
                     trending_context=trending_text,
                     zeitgeist_context=zeitgeist_text,
                     candidate_news=candidate_text,
+                    template_version=args.template_version,
                 ),
                 "ability": f"candidate_aware_news_retrieval_{source}",
                 "reward_model": {"style": "rule", "ground_truth": json.dumps(ground_truth)},
@@ -266,6 +267,7 @@ def main() -> None:
     parser.add_argument("--max_val_rows", type=int, default=0)
     parser.add_argument("--max_test_rows", type=int, default=0)
     parser.add_argument("--rows_per_shard", type=int, default=10000)
+    parser.add_argument("--template_version", default="v1", choices=["v1", "v2"])
     args = parser.parse_args()
 
     out_dir = ppath(args.out_dir)

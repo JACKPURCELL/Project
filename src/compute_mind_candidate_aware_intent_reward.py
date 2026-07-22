@@ -106,6 +106,32 @@ def recall(ranked: list[str], targets: set[str], topk: int) -> float:
     return len(set(ranked[: int(topk)]) & targets) / len(targets) if targets else 0.0
 
 
+def auc_reward(scores: np.ndarray, candidate_ids: list[str], targets: set[str]) -> float:
+    """Impression-level ROC-AUC: fraction of (pos, neg) pairs where pos scores higher
+    (ties count 0.5). Dense, un-truncated ranking signal, insensitive to pool size.
+    Returns 0.5 (chance) when AUC is undefined (all pos or all neg)."""
+    labels = np.array([1 if nid in targets else 0 for nid in candidate_ids])
+    n_pos = int(labels.sum())
+    n_neg = len(labels) - n_pos
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    order = np.argsort(scores, kind="mergesort")
+    ranks = np.empty(len(scores), dtype=np.float64)
+    ranks[order] = np.arange(1, len(scores) + 1)
+    s_sorted = scores[order]
+    i = 0
+    while i < len(s_sorted):
+        j = i
+        while j + 1 < len(s_sorted) and s_sorted[j + 1] == s_sorted[i]:
+            j += 1
+        if j > i:
+            avg = (ranks[order[i]] + ranks[order[j]]) / 2.0
+            for k in range(i, j + 1):
+                ranks[order[k]] = avg
+        i = j + 1
+    return float((ranks[labels == 1].sum() - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
+
+
 def first_rank(ranked: list[str], targets: set[str]) -> int:
     return next((rank for rank, news_id in enumerate(ranked, start=1) if news_id in targets), 0)
 
@@ -161,7 +187,7 @@ def _empty_metrics(parsed: dict[str, Any], intent: str = "") -> dict[str, float]
         "candidate_pool_size": 0.0,
         "target_count": 0.0,
     }
-    for source in SOURCES:
+    for source in (*SOURCES, "single"):
         active = float(source == intent)
         out[f"applicable_{source}"] = active
         out[f"ndcg_{source}"] = 0.0
@@ -182,6 +208,7 @@ def compute_score(
     hard_negative_k: int = 5,
     ndcg_weight: float = 0.7,
     semantic_weight: float = 0.3,
+    auc_weight: float = 0.0,
     format_weight: float = 0.01,
     **kwargs: Any,
 ) -> dict[str, float]:
@@ -190,7 +217,7 @@ def compute_score(
     intent = str(gt.get("intent", "")).lower()
     parsed = parse_answer(solution_str, max_tokens=int(max_query_tokens))
     out = _empty_metrics(parsed, intent)
-    if intent not in SOURCES or not parsed["parse_success"]:
+    if (intent not in SOURCES and intent != "single") or not parsed["parse_success"]:
         return out
 
     candidate_ids, candidate_embeddings = get_cache().get([
@@ -215,7 +242,10 @@ def compute_score(
         temperature=float(semantic_temperature),
         hard_negative_k=int(hard_negative_k),
     )
-    source_reward = float(ndcg_weight) * retrieval + float(semantic_weight) * semantic
+    auc_val = auc_reward(scores, candidate_ids, targets) if float(auc_weight) else 0.0
+    source_reward = (float(ndcg_weight) * retrieval
+                     + float(semantic_weight) * semantic
+                     + float(auc_weight) * auc_val)
     format_reward = 0.5 if parsed["too_long"] else 1.0
     if parsed["partial"]:
         format_reward *= 0.8
@@ -229,6 +259,7 @@ def compute_score(
         "source_reward": float(source_reward),
         "retrieval_reward": float(retrieval),
         "semantic_reward": float(semantic),
+        "auc_reward": float(auc_val),
         "recall@5": float(recall5),
         "recall@10": float(recall10),
         "first_relevant_rank": float(first_rank(ranked, targets)),
