@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mind_candidate_aware_intent_prompt import build_single_messages  # noqa: E402
+from mind_candidate_aware_intent_prompt import build_single_messages, build_single_multi_messages  # noqa: E402
 from prepare_mind_semantic_grpo_data import build_entity_lookup, render_items, user_split  # noqa: E402
 from prepare_mind_candidate_aware_grpo_data import _list, render_candidates  # noqa: E402
 from sft_common import (  # noqa: E402
@@ -100,9 +100,10 @@ def build_rows(args: argparse.Namespace) -> dict[str, list[dict[str, Any]]]:
             "user_id": str(behavior.user_id), "intent": "single",
             "candidate_items": candidates, "target_items": union_targets,
         }
+        builder = build_single_multi_messages if args.multi_intent_aware else build_single_messages
         rows[split].append({
             "data_source": "mind_single_query",
-            "prompt": build_single_messages(
+            "prompt": builder(
                 long_term_history=long_term_text, current_session=session_text,
                 trending_context=trending_text, zeitgeist_context=zeitgeist_text,
                 candidate_news=candidate_text, template_version=args.template_version),
@@ -148,6 +149,8 @@ def main() -> None:
     p.add_argument("--max_test_rows", type=int, default=0)
     p.add_argument("--rows_per_shard", type=int, default=10000)
     p.add_argument("--template_version", default="v2", choices=["v1", "v2"])
+    p.add_argument("--multi_intent_aware", action="store_true",
+                   help="use the multi-intent-aware single-query prompt (all intents folded into one paragraph)")
     args = p.parse_args()
 
     out_dir = ppath(args.out_dir)

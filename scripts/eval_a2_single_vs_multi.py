@@ -39,6 +39,12 @@ def ctx_blocks(user):
 
 
 def parse_query(text, mx=220):
+    """Parse the generated query, salvaging one that hit max_tokens mid-JSON.
+
+    The trained single-query policy writes ~100-word queries, and a fraction run past the response
+    budget and never close `<answer>`; dropping those to "" scores the model as if it had generated
+    nothing and understates it badly (0.11 vs 0.40 on the MIND test set).
+    """
     raw = text or ""; s = raw.find("<answer>")
     if s < 0:
         return ""
@@ -46,7 +52,9 @@ def parse_query(text, mx=220):
     try:
         v = json.loads(b.strip()).get("query", "")
     except Exception:
-        m = re.search(r'"query"\s*:\s*"(.*?)"', b, re.S); v = m.group(1) if m else ""
+        m = (re.search(r'"query"\s*:\s*"(.*?)"\s*[},]', b, re.S)
+             or re.search(r'"query"\s*:\s*"(.*)', b, re.S))
+        v = m.group(1) if m else ""
     if not isinstance(v, str):
         return ""
     w = re.findall(r"[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)?", v)
@@ -103,6 +111,9 @@ def main():
     ap.add_argument("--test-glob", default="data/processed/mind_single_query_next1/test-*.parquet")
     ap.add_argument("--max-impr", type=int, default=1500)
     ap.add_argument("--gpu-mem", type=float, default=0.40)
+    ap.add_argument("--multi-label", default="multi-intent")
+    ap.add_argument("--template-version", default="v2", choices=["v1", "v2"])
+    ap.add_argument("--max-tokens", type=int, default=384)
     ap.add_argument("--out", default="reports/mind_a2_single_vs_multi.md")
     args = ap.parse_args()
 
@@ -114,7 +125,7 @@ def main():
 
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
-    SP = SamplingParams(temperature=0.0, top_p=1.0, max_tokens=384)
+    SP = SamplingParams(temperature=0.0, top_p=1.0, max_tokens=args.max_tokens)
 
     # ---- single model: 1 query per impression (its own prompt) ----
     tok_s = AutoTokenizer.from_pretrained(args.single_ckpt)
@@ -133,7 +144,7 @@ def main():
         u = next(m["content"] for m in r["prompt"] if m["role"] == "user")
         b = ctx_blocks(u)
         for intent in INTENTS:
-            msgs = build_messages(intent=intent, template_version="v2",
+            msgs = build_messages(intent=intent, template_version=args.template_version,
                                   long_term_history=b["hist"], current_session=b["sess"],
                                   trending_context=b["trend"], zeitgeist_context=b["zeit"], candidate_news=b["cand"])
             multi_items.append((idx, tok_m.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)))
@@ -186,11 +197,12 @@ def main():
     sa, ma = np.mean(s_auc), np.mean(m_auc)
     lines = ["# A2 ablation: single-query vs multi-intent (same口径, union-of-intent-matched-clicks target)", "",
              f"- {len(s_nd10)} impressions, full pool, target = union of intent-matched clicks",
-             f"- single = 1 query; multi (v5) = 4 intent queries max-pooled",
+             f"- single = 1 query; multi ({args.multi_label}) = 4 intent queries max-pooled",
+             f"- single ckpt: `{args.single_ckpt}`", f"- multi ckpt: `{args.multi_ckpt}`",
              f"- AUC computed impression-level (pos=union targets, neg=other candidates; {len(s_auc)} impr with both)", "",
              "| model | AUC | MRR | nDCG@5 | NDCG@10 |", "|---|---|---|---|---|",
              f"| single-query | {sa:.4f} | {np.mean(s_mrr):.4f} | {np.mean(s_nd5):.4f} | {np.mean(s_nd10):.4f} |",
-             f"| multi-intent v5 | {ma:.4f} | {np.mean(m_mrr):.4f} | {np.mean(m_nd5):.4f} | {np.mean(m_nd10):.4f} |",
+             f"| multi-intent {args.multi_label} | {ma:.4f} | {np.mean(m_mrr):.4f} | {np.mean(m_nd5):.4f} | {np.mean(m_nd10):.4f} |",
              f"| **Δ (multi−single)** | {ma-sa:+.4f} | {np.mean(m_mrr)-np.mean(s_mrr):+.4f} | {np.mean(m_nd5)-np.mean(s_nd5):+.4f} | {np.mean(m_nd10)-np.mean(s_nd10):+.4f} |",
              "",
              "Interpretation: positive Δ = intent decomposition helps beyond identical context+reward.",

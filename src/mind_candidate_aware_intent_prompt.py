@@ -261,3 +261,62 @@ def build_single_messages(
             ),
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Single-query MULTI-INTENT-AWARE baseline (the H1 ablation the paper needs).
+# Same intent knowledge as the four per-intent prompts, but folded into ONE
+# natural-language paragraph and retrieved with ONE query. Isolates purely
+# "N separate retrievals vs 1 blended retrieval" — the intent INFORMATION is
+# held constant; only the decomposition is removed.
+# ---------------------------------------------------------------------------
+
+SINGLE_MULTI_SYSTEM_PROMPT = """You generate one internal retrieval description for news recommendation.
+
+This reader's next click could be driven by any of several coexisting intents, and you must weigh all of them in a single description:
+- Personalized: continuing a specific fine-grained sub-topic they return to (read the LONG-TERM CLICK HISTORY for the recurring sub-topics, and the CURRENT SESSION for which one is active now).
+- Exploratory: a fresh direction in the CURRENT SESSION that is NOT one of their long-term staples.
+- Trending: a broadly-popular story of the moment (TRENDING CONTEXT) that still fits this reader's interests.
+- Zeitgeist: a rapidly-breaking event or entity (ZEITGEIST CONTEXT) that fits this reader's interests.
+
+Judge which of these intents this particular impression is most likely about — it may be one of them or a blend — and write a single retrieval description that best covers the story this reader will actually click. Fold the relevant intents into one coherent paragraph; do not emit separate queries and do not label the intents.
+
+A frozen dense embedding retriever encodes your description and ranks the visible candidates by similarity, so describe the target news content itself. Generate a retrieval description, not candidate ids and not a direct ranking.
+
+Return only one valid JSON object inside <answer> tags. Do not reveal analysis or reasoning."""
+
+SINGLE_MULTI_OBJECTIVE = (
+    "Weigh all four coexisting intents at once: Personalized (a recurring fine-grained sub-topic from the LONG-TERM "
+    "CLICK HISTORY that the CURRENT SESSION is on), Exploratory (a fresh non-staple direction in the CURRENT SESSION), "
+    "Trending (a broadly-popular story from the TRENDING CONTEXT that fits this reader), and Zeitgeist (a fast-breaking "
+    "event from the ZEITGEIST CONTEXT that fits this reader). Decide which intent(s) this impression is most likely "
+    "about and write ONE retrieval description that best matches the story this reader will click, folding the relevant "
+    "intents into a single coherent paragraph using concrete topics, people, places, and organizations."
+)
+
+
+def build_single_multi_messages(
+    *,
+    long_term_history: str,
+    current_session: str,
+    trending_context: str,
+    zeitgeist_context: str,
+    candidate_news: str,
+    template_version: str = "v2",
+) -> list[dict[str, str]]:
+    template = USER_TEMPLATE_V2 if template_version == "v2" else USER_TEMPLATE
+    return [
+        {"role": "system", "content": SINGLE_MULTI_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": template.format(
+                intent_label="Next-click (weigh all intents)",
+                intent_objective=SINGLE_MULTI_OBJECTIVE,
+                long_term_history=long_term_history or "none",
+                current_session=current_session or "none",
+                trending_context=trending_context or "none",
+                zeitgeist_context=zeitgeist_context or "none",
+                candidate_news=candidate_news or "none",
+            ),
+        },
+    ]

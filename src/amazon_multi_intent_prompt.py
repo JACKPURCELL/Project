@@ -171,3 +171,40 @@ def build_single_messages(*, purchase_history: str, recent_purchases: str, trend
             purchase_history=purchase_history or "none", recent_purchases=recent_purchases or "none",
             trending_context=trending_context or "none")},
     ]
+
+
+# --- single-query MULTI-INTENT-AWARE baseline (the H1 ablation) ---
+# Same intent knowledge as the four per-intent prompts, folded into ONE paragraph and
+# retrieved with ONE query. Isolates "4 retrievals vs 1 blended retrieval"; intent
+# INFORMATION is held constant, only the decomposition is removed.
+SINGLE_MULTI_SYSTEM = (
+    "You generate one internal product-retrieval description for sequential recommendation.\n\n"
+    "This shopper's next purchase could be driven by any of several coexisting intents, and you must weigh all of "
+    "them in a single description:\n"
+    "- Personalized: continue a durable, repeatedly-purchased fine category from the PURCHASE HISTORY.\n"
+    "- Complementary: a follow-on product (often a different category) that the RECENT PURCHASES naturally lead to.\n"
+    "- Trending: a currently top-selling product type (TRENDING CONTEXT) that fits this shopper.\n"
+    "- Brand-loyal: a product from a brand the shopper already trusts, possibly in a new category.\n\n"
+    "Judge which of these intents this next purchase is most likely about — it may be one or a blend — and write a "
+    "single retrieval description that best matches the product this shopper will actually buy. Fold the relevant "
+    "intents into one coherent product listing; do not emit separate queries and do not label the intents.\n\n"
+    + _RETRIEVER_TAIL
+)
+SINGLE_MULTI_OBJECTIVE = (
+    "Weigh all four coexisting intents at once: Personalized (a durable repeatedly-purchased category from the "
+    "PURCHASE HISTORY), Complementary (a follow-on, often cross-category, product the RECENT PURCHASES lead to), "
+    "Trending (a top-selling type from the TRENDING CONTEXT that fits this shopper), and Brand-loyal (a product from "
+    "a brand already in the history). Decide which intent(s) this purchase is most likely about and write ONE "
+    "product-retrieval description that best matches what the shopper will buy, folding the relevant intents into a "
+    "single coherent listing with concrete category, type, attributes, and brand."
+)
+
+
+def build_single_multi_messages(*, purchase_history: str, recent_purchases: str, trending_context: str) -> list[dict[str, str]]:
+    return [
+        {"role": "system", "content": SINGLE_MULTI_SYSTEM},
+        {"role": "user", "content": USER_TEMPLATE.format(
+            intent_label="Next-purchase (weigh all intents)", intent_objective=SINGLE_MULTI_OBJECTIVE,
+            purchase_history=purchase_history or "none", recent_purchases=recent_purchases or "none",
+            trending_context=trending_context or "none")},
+    ]

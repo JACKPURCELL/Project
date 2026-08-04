@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 from amazon_qwen_embedding import EmbeddingClient, ProductEmbeddingCache, query_input
+from thinking_eval import parse_query_thinking, render_prompts, think_stats
 
 INTENTS = ["personalized", "complementary", "trending", "brand_loyalty"]
 
@@ -40,7 +41,24 @@ def main():
     ap.add_argument("--gpu-mem", type=float, default=0.40)
     ap.add_argument("--label", default="")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--thinking", action="store_true",
+                    help="induce a reasoning phase before the answer (see src/thinking_eval.py)")
+    ap.add_argument("--max-tokens", type=int, default=0,
+                    help="response budget; 0 = 384 normally, 2048 under --thinking")
+    ap.add_argument("--dump-rows", default="",
+                    help="write per-row JSONL {intent, truncated, parsed, ndcg10} so a later analysis "
+                         "can restrict both arms to the same rows without re-generating")
+    ap.add_argument("--max-model-len", type=int, default=0,
+                    help="context window override; 0 = protocol default")
+    ap.add_argument("--think-parse", action="store_true",
+                    help="parse the answer from after a reasoning trace WITHOUT injecting our own "
+                         "instruction/prefix — for natively-thinking models whose template already "
+                         "opens <think> (e.g. Qwen3-4B-Thinking-2507)")
     args = ap.parse_args()
+    max_tokens = args.max_tokens or (2048 if args.thinking else 384)
+    # Native thinkers get the plain prompt (their template opens <think> itself);
+    # only the *parsing* has to skip the trace.
+    think_parse = args.thinking or args.think_parse
 
     df = pd.concat([pd.read_parquet(p) for p in sorted(Path().glob(args.test_glob))], ignore_index=True)
     df["_intent"] = df["extra_info"].map(lambda v: v["intent"])
@@ -56,13 +74,17 @@ def main():
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     tok = AutoTokenizer.from_pretrained(args.checkpoint)
-    prompts = [tok.apply_chat_template([dict(m) for m in r["prompt"]], tokenize=False,
-                                        add_generation_prompt=True, enable_thinking=False)
-               for _, r in sample.iterrows()]
+    prompts = render_prompts(tok, [r for _, r in sample.iterrows()], args.thinking)
     llm = LLM(model=args.checkpoint, dtype="bfloat16", gpu_memory_utilization=args.gpu_mem,
-              max_model_len=4608, enforce_eager=True, tensor_parallel_size=1)
-    gen = llm.generate(prompts, SamplingParams(temperature=0.0, top_p=1.0, max_tokens=384))
-    queries = [parse_query(g.outputs[0].text) for g in gen]
+              max_model_len=(args.max_model_len or 16384) if think_parse else 4608, enforce_eager=True,
+              tensor_parallel_size=1)
+    gen = llm.generate(prompts, SamplingParams(temperature=0.0, top_p=1.0, max_tokens=max_tokens))
+    # Under --thinking the answer follows a reasoning trace that may quote draft queries.
+    queries = [parse_query_thinking(g.outputs[0].text) if think_parse
+               else parse_query(g.outputs[0].text) for g in gen]
+    truncated_row = [g.outputs[0].finish_reason == "length" for g in gen]
+    tstats = think_stats(gen)
+    print(f"gen stats: {tstats}", flush=True)
     del llm
 
     cache = ProductEmbeddingCache()
@@ -75,6 +97,7 @@ def main():
             qemb[i] = np.asarray(e, dtype=np.float32)
 
     KS = [10, 50, 100, 500]
+    rows_out = []
     nd = {it: defaultdict(list) for it in INTENTS}
     rc = {it: defaultdict(list) for it in INTENTS}
     ranks = defaultdict(list)
@@ -90,7 +113,9 @@ def main():
         if i not in qemb:
             for k in KS:
                 nd[it][k].append(0.0); rc[it][k].append(0.0)
-            ranks[it].append(len(emb)); continue
+            ranks[it].append(len(emb))
+            rows_out.append(dict(i=i, intent=it, truncated=truncated_row[i], parsed=False, ndcg10=0.0))
+            continue
         scores = emb @ qemb[i]
         pos = float(scores[ti])
         rank = 1 + int(np.count_nonzero(scores > pos))
@@ -98,9 +123,16 @@ def main():
         for k in KS:
             nd[it][k].append(1.0 / math.log2(rank + 1) if rank <= k else 0.0)
             rc[it][k].append(1.0 if rank <= k else 0.0)
+        rows_out.append(dict(i=i, intent=it, truncated=truncated_row[i], parsed=True,
+                             ndcg10=nd[it][10][-1]))
 
     lines = [f"# Amazon multi-intent test-set eval — {args.label or args.checkpoint}", "",
-             f"- {args.per_intent}/intent, full ~{len(emb)} catalog retrieval, greedy", "",
+             f"- {args.per_intent}/intent, full ~{len(emb)} catalog retrieval, greedy",
+             f"- Thinking: **{'induced' if args.thinking else ('native' if args.think_parse else 'off')}**, max_tokens={max_tokens}"
+             + (f"; traces mean {tstats['out_tok_mean']:.0f} tok (max {tstats['out_tok_max']}), "
+                f"truncated {tstats['truncated']}/{tstats['n']}, "
+                f"kept `<answer>` {tstats['has_answer']}/{tstats['n']}" if think_parse and tstats else ""),
+             "",
              "| intent | N@10 | N@50 | N@100 | N@500 | R@10 | R@100 | R@500 | rank | parse | n |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     macro = {k: [] for k in KS}
@@ -114,6 +146,9 @@ def main():
                      f"{np.mean(nd[it][500]):.4f} | {np.mean(rc[it][10]):.3f} | {np.mean(rc[it][100]):.3f} | "
                      f"{np.mean(rc[it][500]):.3f} | {np.median(ranks[it]):.0f} | {np.mean(parse_ok[it]):.2f} | {n} |")
     lines.append(f"| **MACRO** | {np.mean(macro[10]):.4f} | {np.mean(macro[50]):.4f} | {np.mean(macro[100]):.4f} | {np.mean(macro[500]):.4f} | | | | | | |")
+    if args.dump_rows:
+        Path(args.dump_rows).write_text("\n".join(json.dumps(r) for r in rows_out) + "\n")
+        print(f"wrote {args.dump_rows} ({len(rows_out)} rows)")
     Path(args.out).write_text("\n".join(lines))
     print("\n".join(lines)); print(f"wrote {args.out}")
 

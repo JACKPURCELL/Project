@@ -70,7 +70,9 @@ def _zero(parsed):
            "too_long_rate": float(parsed["too_long"])}
     for k in (10, 50, 100, 500, 2000):
         out[f"recall@{k}"] = 0.0
-    for it in ("personalized", "complementary", "trending", "brand_loyalty"):
+    # "single" included so the single-query ablation always emits the same key set:
+    # a missing key on parse-failure rows makes verl's validation aggregation divide None.
+    for it in ("personalized", "complementary", "trending", "brand_loyalty", "single"):
         out[f"ndcg_{it}"] = 0.0
     return out
 
