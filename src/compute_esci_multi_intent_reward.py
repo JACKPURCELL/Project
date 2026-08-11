@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 
 from esci_qwen_embedding import CatalogEmbeddings, EmbeddingClient, query_input
+from rank_utility import aru, parse_anchors
 
 _CACHE = None
 _CLIENT = None
@@ -75,7 +76,7 @@ def _zero(parsed: dict[str, Any]) -> dict[str, float]:
     out = {"score": 0.0, "retrieval_reward": 0.0, "auc_reward": 0.0,
            "format_reward": float(parsed["format_reward"]), "parse_success": float(parsed["valid"]),
            "best_rank": 0.0, "avg_query_length": float(parsed["length"]),
-           "too_long_rate": float(parsed["too_long"]), "n_positives": 0.0}
+           "too_long_rate": float(parsed["too_long"]), "n_positives": 0.0, "aru": 0.0}
     for k in RECALL_KS:
         out[f"recall@{k}"] = 0.0
     # Every row emits every intent key: a missing key on parse-failure rows makes verl's
@@ -104,8 +105,13 @@ def score_one(
     ndcg_weight: float = 0.6,
     auc_weight: float = 0.4,
     format_weight: float = 0.02,
+    utility: str = "",
+    anchors: Any = None,
     **kwargs: Any,
 ) -> dict[str, float]:
+    # See src/rank_utility.py. `rank_topk` keeps controlling the *reported* NDCG@k only.
+    aru_anchors = (parse_anchors(anchors or "esci")
+                   if str(utility).lower() == "anchored" else None)
     parsed = parse_answer(solution_str, max_query_tokens)
     out = _zero(parsed)
     if not parsed["valid"]:
@@ -128,10 +134,17 @@ def score_one(
 
     ndcg = _ndcg_at_k(ranks, n_pos, int(rank_topk))
     auc = float(np.mean(1.0 - (ranks - 1) / (n - 1))) if n > 1 else 0.0
-    score = float(ndcg_weight) * ndcg + float(auc_weight) * auc + float(format_weight) * parsed["format_reward"]
+    if aru_anchors is not None:
+        aru_val = aru(ranks.tolist(), n, aru_anchors)
+        source = aru_val
+    else:
+        aru_val = 0.0
+        source = float(ndcg_weight) * ndcg + float(auc_weight) * auc
+    score = source + float(format_weight) * parsed["format_reward"]
 
     out.update({
         "score": float(score), "retrieval_reward": float(ndcg), "auc_reward": float(auc),
+        "aru": float(aru_val),
         "format_reward": float(parsed["format_reward"]), "parse_success": 1.0,
         "best_rank": float(ranks[0]), "avg_query_length": float(parsed["length"]),
         "too_long_rate": float(parsed["too_long"]), "n_positives": float(n_pos),

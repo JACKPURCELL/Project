@@ -1,0 +1,73 @@
+diff --git a/verl/trainer/ppo/metric_utils.py b/verl/trainer/ppo/metric_utils.py
+index 6b3367e3..2478fdbd 100644
+--- a/verl/trainer/ppo/metric_utils.py
++++ b/verl/trainer/ppo/metric_utils.py
+@@ -964,6 +964,17 @@ def process_validation_metrics(
+                 if not var_vals or isinstance(var_vals[0], str):
+                     continue
+ 
++                # A single None here takes the whole run down inside np.mean with a bare
++                # "unsupported operand type(s) for /: 'NoneType' and 'int'", naming neither the
++                # metric nor the step -- which is how a 400-step run died at step 49. Drop them,
++                # and say which key so the cause is diagnosable instead of guessed at.
++                if any(v is None for v in var_vals):
++                    n_none = sum(v is None for v in var_vals)
++                    print(f"[metric] {var_name}: dropping {n_none}/{len(var_vals)} None values")
++                    var_vals = [v for v in var_vals if v is not None]
++                    if not var_vals:
++                        continue
++
+                 # compute mean and std
+                 n_resps = len(var_vals)
+                 metric = {f"mean@{n_resps}": float(np_mean(var_vals))}
+diff --git a/verl/trainer/ppo/v1/agent_loop_tq.py b/verl/trainer/ppo/v1/agent_loop_tq.py
+index 5e147eef..36b0a447 100644
+--- a/verl/trainer/ppo/v1/agent_loop_tq.py
++++ b/verl/trainer/ppo/v1/agent_loop_tq.py
+@@ -137,6 +137,28 @@ class AgentLoopWorkerTQ(AgentLoopWorker):
+             logger.warning(f"Empty output for prompt {uid}_{session_id}")
+             return
+ 
++        # Intent-Q plan B: rewrite the last rollout of each group as `query + history keywords`.
++        # Position matters twice. It is before `_compute_score`, so whichever reward path runs
++        # scores the augmented text and not the text it replaced. And it is before the loop further
++        # down that derives input_ids / attention_mask / position_ids / loss_mask from response_ids
++        # -- mutating a rollout after those exist means keeping every derived view consistent by
++        # hand, which is what six earlier smoke runs died on, one stale field at a time.
++        # Off unless `+algorithm.rollout_augment.enable=True`. See Project/src/rollout_augment.py.
++        _aug_cfg = self.config.algorithm.get("rollout_augment", None)
++        if _aug_cfg and _aug_cfg.get("enable", False) and not validate:
++            from rollout_augment import augment_agent_loop_output
++
++            try:
++                augment_agent_loop_output(
++                    outputs[-1],
++                    kwargs,
++                    self.tokenizer,
++                    n_rollouts=int(self.config.actor_rollout_ref.rollout.n),
++                    session_id=int(session_id),
++                )
++            except Exception as e:  # noqa: BLE001 - never take a rollout down over an augmentation
++                logger.warning(f"rollout_augment failed for {uid}_{session_id}: {e}")
++
+         await self._compute_score(outputs, kwargs=kwargs)
+ 
+         final_output = outputs[-1]
+diff --git a/verl/trainer/ppo/v1/trainer_base.py b/verl/trainer/ppo/v1/trainer_base.py
+index 73bf9121..f6674ee0 100644
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -1329,7 +1329,12 @@ class PPOTrainer(ABC):
+         metrics.update(old_log_prob_metrics)
+ 
+         # 4. calculate rollout vs actor logprobs diff
+-        if self.config.actor_rollout_ref.rollout.calculate_log_probs:
++        # Intent-Q: this compares vLLM's log-probs for the text it generated against the actor's for
++        # the text now in the batch. When the plan-B hook has replaced a rollout those are different
++        # texts of different lengths, so the comparison is both meaningless and a shape error. It is
++        # a diagnostic only -- nothing in training reads it while bypass mode is off.
++        _aug_on = (self.config.algorithm.get("rollout_augment", None) or {}).get("enable", False)
++        if self.config.actor_rollout_ref.rollout.calculate_log_probs and not _aug_on:
+             metrics.update(calculate_debug_metrics(data))
+ 
+         return batch

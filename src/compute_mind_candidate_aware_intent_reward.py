@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 
 from mind_qwen_embedding import EmbeddingClient, NewsEmbeddingCache, query_input
+from rank_utility import aru, parse_anchors
 
 
 SOURCES = ("personalized", "exploratory", "trending", "zeitgeist")
@@ -186,6 +187,12 @@ def _empty_metrics(parsed: dict[str, Any], intent: str = "") -> dict[str, float]
         "avg_query_length": float(parsed.get("length", 0)),
         "candidate_pool_size": 0.0,
         "target_count": 0.0,
+        "aru": 0.0,
+        # Absent here, this key is simply missing on parse-failure rows, and verl's validation
+        # aggregation then averages a list containing None -- `TypeError: unsupported operand
+        # type(s) for /: 'NoneType' and 'int'`, naming neither the metric nor the step. That killed
+        # a 400-step run at step 49. Every key the success path emits has to appear here too.
+        "auc_reward": 0.0,
     }
     for source in (*SOURCES, "single"):
         active = float(source == intent)
@@ -210,9 +217,15 @@ def compute_score(
     semantic_weight: float = 0.3,
     auc_weight: float = 0.0,
     format_weight: float = 0.01,
+    utility: str = "",
+    anchors: Any = None,
     **kwargs: Any,
 ) -> dict[str, float]:
     del data_source, extra_info, kwargs
+    # `utility="anchored"` swaps the whole `w*NDCG@k + w*AUC` composite for a single Anchored Rank
+    # Utility. `rank_topk` then only controls the *reported* NDCG@k metric, never the reward.
+    aru_anchors = (parse_anchors(anchors or "mind")
+                   if str(utility).lower() == "anchored" else None)
     gt = json.loads(ground_truth) if isinstance(ground_truth, str) else ground_truth
     intent = str(gt.get("intent", "")).lower()
     parsed = parse_answer(solution_str, max_tokens=int(max_query_tokens))
@@ -243,9 +256,15 @@ def compute_score(
         hard_negative_k=int(hard_negative_k),
     )
     auc_val = auc_reward(scores, candidate_ids, targets) if float(auc_weight) else 0.0
-    source_reward = (float(ndcg_weight) * retrieval
-                     + float(semantic_weight) * semantic
-                     + float(auc_weight) * auc_val)
+    if aru_anchors is not None:
+        target_ranks = [i for i, news_id in enumerate(ranked, start=1) if news_id in targets]
+        aru_val = aru(target_ranks, len(candidate_ids), aru_anchors)
+        source_reward = aru_val
+    else:
+        aru_val = 0.0
+        source_reward = (float(ndcg_weight) * retrieval
+                         + float(semantic_weight) * semantic
+                         + float(auc_weight) * auc_val)
     format_reward = 0.5 if parsed["too_long"] else 1.0
     if parsed["partial"]:
         format_reward *= 0.8
@@ -260,6 +279,9 @@ def compute_score(
         "retrieval_reward": float(retrieval),
         "semantic_reward": float(semantic),
         "auc_reward": float(auc_val),
+        # `retrieval_reward` / `ndcg_<intent>` stay true NDCG@rank_topk so tensorboard remains
+        # comparable with every earlier run; `aru` is the new reward and is logged separately.
+        "aru": float(aru_val),
         "recall@5": float(recall5),
         "recall@10": float(recall10),
         "first_relevant_rank": float(first_rank(ranked, targets)),

@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from amazon_qwen_embedding import EmbeddingClient, ProductEmbeddingCache, query_input
+from rank_utility import aru, parse_anchors
 
 _CACHE = None
 _CLIENT = None
@@ -74,6 +75,7 @@ def _zero(parsed):
     # a missing key on parse-failure rows makes verl's validation aggregation divide None.
     for it in ("personalized", "complementary", "trending", "brand_loyalty", "single"):
         out[f"ndcg_{it}"] = 0.0
+    out["aru"] = 0.0
     return out
 
 
@@ -86,8 +88,13 @@ def score_one(
     ndcg_weight: float = 0.6,
     auc_weight: float = 0.4,
     format_weight: float = 0.02,
+    utility: str = "",
+    anchors: Any = None,
     **kwargs: Any,
 ) -> dict[str, float]:
+    # See src/rank_utility.py. `rank_topk` keeps controlling the *reported* NDCG@k only.
+    aru_anchors = (parse_anchors(anchors or "amazon")
+                   if str(utility).lower() == "anchored" else None)
     parsed = parse_answer(solution_str, max_query_tokens)
     out = _zero(parsed)
     if not parsed["valid"]:
@@ -107,9 +114,16 @@ def score_one(
     ndcg = 1.0 / math.log2(rank + 1) if rank <= int(rank_topk) else 0.0
     auc = 1.0 - (rank - 1) / (n - 1) if n > 1 else 0.0  # dense: target beats this fraction of pool
 
-    score = float(ndcg_weight) * ndcg + float(auc_weight) * auc + float(format_weight) * parsed["format_reward"]
+    if aru_anchors is not None:
+        aru_val = aru([rank], n, aru_anchors)
+        source = aru_val
+    else:
+        aru_val = 0.0
+        source = float(ndcg_weight) * ndcg + float(auc_weight) * auc
+    score = source + float(format_weight) * parsed["format_reward"]
     out.update({
         "score": float(score), "retrieval_reward": float(ndcg), "auc_reward": float(auc),
+        "aru": float(aru_val),
         "format_reward": float(parsed["format_reward"]), "parse_success": 1.0,
         "target_rank": float(rank), "avg_query_length": float(parsed["length"]),
         "too_long_rate": float(parsed["too_long"]),
