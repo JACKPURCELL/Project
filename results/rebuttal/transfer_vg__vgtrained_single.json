@@ -1,0 +1,20 @@
+{
+  "label": "vgtrained_single",
+  "prefix": "vg",
+  "arm": "single",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/vg_multi_intent_merged_step400",
+  "parse": 1.0,
+  "macro_ndcg10": 0.012408714520913364,
+  "per_intent": {
+    "brand_loyalty": 0.022013106538321597,
+    "complementary": 0.005299273539317945,
+    "personalized": 0.01305125332553505,
+    "trending": 0.009271224680478864
+  },
+  "n": {
+    "brand_loyalty": 794,
+    "complementary": 597,
+    "personalized": 1021,
+    "trending": 1729
+  }
+}

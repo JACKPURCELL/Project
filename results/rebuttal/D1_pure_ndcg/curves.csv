@@ -1,0 +1,329 @@
+run,metric,step,value
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,0,0.05367190643627967
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,10,0.0566318284324088
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,20,0.04760932327705174
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,30,0.050978068159179796
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,40,0.046872487717144626
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,50,0.05221311971368626
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,60,0.048319465239668485
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,70,0.05399905710164276
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,80,0.05287219452195188
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,90,0.05585757546284369
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,100,0.04897204934071542
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,110,0.05198745326647289
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,120,0.04927163383589856
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,130,0.05777658105104591
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,140,0.049573976523224435
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,150,0.054080510554840394
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,160,0.05621326769707584
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,170,0.05102953195951837
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,180,0.05351988710820507
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,190,0.058460008462074844
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,200,0.05522186288182535
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,210,0.06373679145044617
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,220,0.057095941680260706
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,230,0.05602107135049982
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,240,0.05910292268563365
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,250,0.05659787567703391
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,260,0.06323293638085951
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,270,0.06325276066569821
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,280,0.05617879632511041
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,290,0.05239108425136027
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,300,0.05712986987151043
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,310,0.05914322314897469
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,320,0.059261009737369724
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,330,0.06567481924375501
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,340,0.07118238877584922
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,350,0.06603479670365736
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,360,0.06904865540049407
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,370,0.06485143591680848
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,380,0.06563338618498168
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,390,0.0639823818834723
+combined 0.6·NDCG@500 + 0.4·grank (published),retrieval_reward,400,0.06763572812959529
+pure 1.0·NDCG@500 (D1),retrieval_reward,0,0.06037796381965614
+pure 1.0·NDCG@500 (D1),retrieval_reward,10,0.04909322280018619
+pure 1.0·NDCG@500 (D1),retrieval_reward,20,0.04877095281690909
+pure 1.0·NDCG@500 (D1),retrieval_reward,30,0.05380831847032737
+pure 1.0·NDCG@500 (D1),retrieval_reward,40,0.04810766052163436
+pure 1.0·NDCG@500 (D1),retrieval_reward,50,0.051456286512862916
+pure 1.0·NDCG@500 (D1),retrieval_reward,60,0.05565091359376867
+pure 1.0·NDCG@500 (D1),retrieval_reward,70,0.053460853696204826
+pure 1.0·NDCG@500 (D1),retrieval_reward,80,0.050344273531246056
+pure 1.0·NDCG@500 (D1),retrieval_reward,90,0.05373493314371885
+pure 1.0·NDCG@500 (D1),retrieval_reward,100,0.05479625516701452
+pure 1.0·NDCG@500 (D1),retrieval_reward,110,0.060193926450113615
+pure 1.0·NDCG@500 (D1),retrieval_reward,120,0.05553901461134831
+pure 1.0·NDCG@500 (D1),retrieval_reward,130,0.04824468424260189
+pure 1.0·NDCG@500 (D1),retrieval_reward,140,0.049532439197465944
+pure 1.0·NDCG@500 (D1),retrieval_reward,150,0.048952333856331826
+pure 1.0·NDCG@500 (D1),retrieval_reward,160,0.05106851997125013
+pure 1.0·NDCG@500 (D1),retrieval_reward,170,0.059380612601164943
+pure 1.0·NDCG@500 (D1),retrieval_reward,180,0.05650762280845835
+pure 1.0·NDCG@500 (D1),retrieval_reward,190,0.05735197212156035
+pure 1.0·NDCG@500 (D1),retrieval_reward,200,0.052349393012750746
+pure 1.0·NDCG@500 (D1),retrieval_reward,210,0.05325375056491416
+pure 1.0·NDCG@500 (D1),retrieval_reward,220,0.045601708560070266
+pure 1.0·NDCG@500 (D1),retrieval_reward,230,0.053658909573881475
+pure 1.0·NDCG@500 (D1),retrieval_reward,240,0.053692243286815655
+pure 1.0·NDCG@500 (D1),retrieval_reward,250,0.06212252321902159
+pure 1.0·NDCG@500 (D1),retrieval_reward,260,0.06088245441187741
+pure 1.0·NDCG@500 (D1),retrieval_reward,270,0.052118894258561116
+pure 1.0·NDCG@500 (D1),retrieval_reward,280,0.05963359933934147
+pure 1.0·NDCG@500 (D1),retrieval_reward,290,0.05690814650246465
+pure 1.0·NDCG@500 (D1),retrieval_reward,300,0.05838632407118642
+pure 1.0·NDCG@500 (D1),retrieval_reward,310,0.056791829569639074
+pure 1.0·NDCG@500 (D1),retrieval_reward,320,0.05446961070649956
+pure 1.0·NDCG@500 (D1),retrieval_reward,330,0.05894648328573179
+pure 1.0·NDCG@500 (D1),retrieval_reward,340,0.06503116175415168
+pure 1.0·NDCG@500 (D1),retrieval_reward,350,0.06518311601089243
+pure 1.0·NDCG@500 (D1),retrieval_reward,360,0.06051717344231815
+pure 1.0·NDCG@500 (D1),retrieval_reward,370,0.06258573450729493
+pure 1.0·NDCG@500 (D1),retrieval_reward,380,0.05681031737881436
+pure 1.0·NDCG@500 (D1),retrieval_reward,390,0.05710530862946914
+pure 1.0·NDCG@500 (D1),retrieval_reward,400,0.061099849497764966
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,0,11301.3125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,10,11174.6171875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,20,10950.1640625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,30,10404.8828125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,40,10844.1328125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,50,10728.9453125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,60,10055.3828125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,70,10036.5546875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,80,10313.4921875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,90,9837.203125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,100,9933.4140625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,110,9446.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,120,8930.953125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,130,9105.6015625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,140,9094.125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,150,9151.9296875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,160,8716.5703125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,170,8784.6796875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,180,8428.046875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,190,8654.8359375
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,200,8232.8203125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,210,8453.5703125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,220,8027.3359375
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,230,8140.03125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,240,7726.234375
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,250,7489.015625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,260,7760.2890625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,270,8143.546875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,280,8206.25
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,290,8713.4140625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,300,8225.328125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,310,8055.1328125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,320,8449.09375
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,330,8100.1875
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,340,7866.7265625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,350,7994.34375
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,360,7584.078125
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,370,8246.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,380,8200.3984375
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,390,8172.7890625
+combined 0.6·NDCG@500 + 0.4·grank (published),target_rank,400,7576.046875
+pure 1.0·NDCG@500 (D1),target_rank,0,11152.6640625
+pure 1.0·NDCG@500 (D1),target_rank,10,10963.1015625
+pure 1.0·NDCG@500 (D1),target_rank,20,10719.6875
+pure 1.0·NDCG@500 (D1),target_rank,30,10562.765625
+pure 1.0·NDCG@500 (D1),target_rank,40,11383.890625
+pure 1.0·NDCG@500 (D1),target_rank,50,11081.546875
+pure 1.0·NDCG@500 (D1),target_rank,60,10299.703125
+pure 1.0·NDCG@500 (D1),target_rank,70,10798.3046875
+pure 1.0·NDCG@500 (D1),target_rank,80,10920.8359375
+pure 1.0·NDCG@500 (D1),target_rank,90,10738.53125
+pure 1.0·NDCG@500 (D1),target_rank,100,10486.1015625
+pure 1.0·NDCG@500 (D1),target_rank,110,10776.8203125
+pure 1.0·NDCG@500 (D1),target_rank,120,10101.03125
+pure 1.0·NDCG@500 (D1),target_rank,130,10441.171875
+pure 1.0·NDCG@500 (D1),target_rank,140,10255.8359375
+pure 1.0·NDCG@500 (D1),target_rank,150,10378.2421875
+pure 1.0·NDCG@500 (D1),target_rank,160,9756.5234375
+pure 1.0·NDCG@500 (D1),target_rank,170,10334.5
+pure 1.0·NDCG@500 (D1),target_rank,180,10372.1640625
+pure 1.0·NDCG@500 (D1),target_rank,190,9467.234375
+pure 1.0·NDCG@500 (D1),target_rank,200,8940.6484375
+pure 1.0·NDCG@500 (D1),target_rank,210,8899.6796875
+pure 1.0·NDCG@500 (D1),target_rank,220,9690.484375
+pure 1.0·NDCG@500 (D1),target_rank,230,8989.1796875
+pure 1.0·NDCG@500 (D1),target_rank,240,8774.8984375
+pure 1.0·NDCG@500 (D1),target_rank,250,8643.8515625
+pure 1.0·NDCG@500 (D1),target_rank,260,8035.5859375
+pure 1.0·NDCG@500 (D1),target_rank,270,8584.28125
+pure 1.0·NDCG@500 (D1),target_rank,280,8712.4296875
+pure 1.0·NDCG@500 (D1),target_rank,290,8900.234375
+pure 1.0·NDCG@500 (D1),target_rank,300,8572.9765625
+pure 1.0·NDCG@500 (D1),target_rank,310,8714.890625
+pure 1.0·NDCG@500 (D1),target_rank,320,8470.8359375
+pure 1.0·NDCG@500 (D1),target_rank,330,8750.53125
+pure 1.0·NDCG@500 (D1),target_rank,340,8181.375
+pure 1.0·NDCG@500 (D1),target_rank,350,8206.875
+pure 1.0·NDCG@500 (D1),target_rank,360,8157.1875
+pure 1.0·NDCG@500 (D1),target_rank,370,8411.703125
+pure 1.0·NDCG@500 (D1),target_rank,380,8069.7734375
+pure 1.0·NDCG@500 (D1),target_rank,390,8038.59375
+pure 1.0·NDCG@500 (D1),target_rank,400,8440.46875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,0,0.2578125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,10,0.234375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,20,0.234375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,30,0.2421875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,40,0.2265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,50,0.25
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,60,0.21875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,70,0.25
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,80,0.2421875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,90,0.2734375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,100,0.234375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,110,0.25
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,120,0.234375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,130,0.2578125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,140,0.2421875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,150,0.25
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,160,0.2578125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,170,0.25
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,180,0.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,190,0.28125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,200,0.2578125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,210,0.296875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,220,0.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,230,0.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,240,0.2734375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,250,0.296875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,260,0.3046875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,270,0.2890625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,280,0.28125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,290,0.234375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,300,0.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,310,0.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,320,0.265625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,330,0.3125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,340,0.3515625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,350,0.3125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,360,0.3359375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,370,0.3046875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,380,0.3125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,390,0.2890625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@500,400,0.328125
+pure 1.0·NDCG@500 (D1),recall@500,0,0.25
+pure 1.0·NDCG@500 (D1),recall@500,10,0.2265625
+pure 1.0·NDCG@500 (D1),recall@500,20,0.234375
+pure 1.0·NDCG@500 (D1),recall@500,30,0.2734375
+pure 1.0·NDCG@500 (D1),recall@500,40,0.2265625
+pure 1.0·NDCG@500 (D1),recall@500,50,0.25
+pure 1.0·NDCG@500 (D1),recall@500,60,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,70,0.25
+pure 1.0·NDCG@500 (D1),recall@500,80,0.2421875
+pure 1.0·NDCG@500 (D1),recall@500,90,0.2578125
+pure 1.0·NDCG@500 (D1),recall@500,100,0.2734375
+pure 1.0·NDCG@500 (D1),recall@500,110,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,120,0.2734375
+pure 1.0·NDCG@500 (D1),recall@500,130,0.25
+pure 1.0·NDCG@500 (D1),recall@500,140,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,150,0.2578125
+pure 1.0·NDCG@500 (D1),recall@500,160,0.2578125
+pure 1.0·NDCG@500 (D1),recall@500,170,0.28125
+pure 1.0·NDCG@500 (D1),recall@500,180,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,190,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,200,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,210,0.2734375
+pure 1.0·NDCG@500 (D1),recall@500,220,0.25
+pure 1.0·NDCG@500 (D1),recall@500,230,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,240,0.2734375
+pure 1.0·NDCG@500 (D1),recall@500,250,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,260,0.28125
+pure 1.0·NDCG@500 (D1),recall@500,270,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,280,0.28125
+pure 1.0·NDCG@500 (D1),recall@500,290,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,300,0.2890625
+pure 1.0·NDCG@500 (D1),recall@500,310,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,320,0.265625
+pure 1.0·NDCG@500 (D1),recall@500,330,0.2890625
+pure 1.0·NDCG@500 (D1),recall@500,340,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,350,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,360,0.3046875
+pure 1.0·NDCG@500 (D1),recall@500,370,0.3046875
+pure 1.0·NDCG@500 (D1),recall@500,380,0.2734375
+pure 1.0·NDCG@500 (D1),recall@500,390,0.296875
+pure 1.0·NDCG@500 (D1),recall@500,400,0.3046875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,0,0.140625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,10,0.1328125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,20,0.1171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,30,0.140625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,40,0.1171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,50,0.1328125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,60,0.125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,70,0.1328125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,80,0.1484375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,90,0.140625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,100,0.125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,110,0.140625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,120,0.1171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,130,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,140,0.1171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,150,0.1328125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,160,0.1171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,170,0.125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,180,0.125
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,190,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,200,0.1484375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,210,0.171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,220,0.1484375
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,230,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,240,0.1640625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,250,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,260,0.171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,270,0.1640625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,280,0.171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,290,0.1640625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,300,0.1640625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,310,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,320,0.1875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,330,0.171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,340,0.1875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,350,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,360,0.171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,370,0.171875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,380,0.15625
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,390,0.1796875
+combined 0.6·NDCG@500 + 0.4·grank (published),recall@100,400,0.1875
+pure 1.0·NDCG@500 (D1),recall@100,0,0.140625
+pure 1.0·NDCG@500 (D1),recall@100,10,0.1171875
+pure 1.0·NDCG@500 (D1),recall@100,20,0.1171875
+pure 1.0·NDCG@500 (D1),recall@100,30,0.140625
+pure 1.0·NDCG@500 (D1),recall@100,40,0.1171875
+pure 1.0·NDCG@500 (D1),recall@100,50,0.1328125
+pure 1.0·NDCG@500 (D1),recall@100,60,0.1328125
+pure 1.0·NDCG@500 (D1),recall@100,70,0.1171875
+pure 1.0·NDCG@500 (D1),recall@100,80,0.1484375
+pure 1.0·NDCG@500 (D1),recall@100,90,0.1328125
+pure 1.0·NDCG@500 (D1),recall@100,100,0.125
+pure 1.0·NDCG@500 (D1),recall@100,110,0.140625
+pure 1.0·NDCG@500 (D1),recall@100,120,0.1484375
+pure 1.0·NDCG@500 (D1),recall@100,130,0.140625
+pure 1.0·NDCG@500 (D1),recall@100,140,0.1328125
+pure 1.0·NDCG@500 (D1),recall@100,150,0.1328125
+pure 1.0·NDCG@500 (D1),recall@100,160,0.1484375
+pure 1.0·NDCG@500 (D1),recall@100,170,0.1640625
+pure 1.0·NDCG@500 (D1),recall@100,180,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,190,0.1484375
+pure 1.0·NDCG@500 (D1),recall@100,200,0.140625
+pure 1.0·NDCG@500 (D1),recall@100,210,0.1484375
+pure 1.0·NDCG@500 (D1),recall@100,220,0.1015625
+pure 1.0·NDCG@500 (D1),recall@100,230,0.1171875
+pure 1.0·NDCG@500 (D1),recall@100,240,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,250,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,260,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,270,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,280,0.1640625
+pure 1.0·NDCG@500 (D1),recall@100,290,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,300,0.171875
+pure 1.0·NDCG@500 (D1),recall@100,310,0.1484375
+pure 1.0·NDCG@500 (D1),recall@100,320,0.140625
+pure 1.0·NDCG@500 (D1),recall@100,330,0.15625
+pure 1.0·NDCG@500 (D1),recall@100,340,0.1953125
+pure 1.0·NDCG@500 (D1),recall@100,350,0.1875
+pure 1.0·NDCG@500 (D1),recall@100,360,0.1640625
+pure 1.0·NDCG@500 (D1),recall@100,370,0.1796875
+pure 1.0·NDCG@500 (D1),recall@100,380,0.171875
+pure 1.0·NDCG@500 (D1),recall@100,390,0.1640625
+pure 1.0·NDCG@500 (D1),recall@100,400,0.1640625

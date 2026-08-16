@@ -1,0 +1,20 @@
+{
+  "label": "cltrained_perintent",
+  "prefix": "cl",
+  "arm": "perintent",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/cl_multi_intent_merged_step400",
+  "parse": 1.0,
+  "macro_ndcg10": 0.042851646406922156,
+  "per_intent": {
+    "brand_loyalty": 0.07335037782747052,
+    "complementary": 0.046780012537915715,
+    "personalized": 0.03154354378890422,
+    "trending": 0.019732651473398154
+  },
+  "n": {
+    "brand_loyalty": 710,
+    "complementary": 678,
+    "personalized": 689,
+    "trending": 1026
+  }
+}

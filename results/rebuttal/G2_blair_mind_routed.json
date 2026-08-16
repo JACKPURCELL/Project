@@ -1,0 +1,46 @@
+{
+  "base_perintent": {
+    "macro_ndcg10": 0.40156025857785654,
+    "per_intent": {
+      "personalized": 0.41144560335480984,
+      "exploratory": 0.33197954192018664,
+      "trending": 0.4490996431100905,
+      "zeitgeist": 0.41371624592633927
+    },
+    "n_scored": 2046,
+    "qwen_macro_ndcg10": 0.40678504440804925
+  },
+  "base_single": {
+    "macro_ndcg10": 0.3801015422941694,
+    "per_intent": {
+      "personalized": 0.3750851552314089,
+      "exploratory": 0.30308268130837623,
+      "trending": 0.4213640587506104,
+      "zeitgeist": 0.4208742738862821
+    },
+    "n_scored": 1977,
+    "qwen_macro_ndcg10": 0.38554828091304405
+  },
+  "intentq": {
+    "macro_ndcg10": 0.4313509746262716,
+    "per_intent": {
+      "personalized": 0.40167418808512323,
+      "exploratory": 0.3951684792406737,
+      "trending": 0.46903656119402454,
+      "zeitgeist": 0.45952466998526487
+    },
+    "n_scored": 2048,
+    "qwen_macro_ndcg10": 0.4379347593628582
+  },
+  "single_trained": {
+    "macro_ndcg10": 0.39937905826663245,
+    "per_intent": {
+      "personalized": 0.42228894134550826,
+      "exploratory": 0.30505144755574687,
+      "trending": 0.44631252994682513,
+      "zeitgeist": 0.4238633142184495
+    },
+    "n_scored": 1982,
+    "qwen_macro_ndcg10": 0.40946634343959537
+  }
+}

@@ -7,6 +7,7 @@
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{xspace}
 
 \newcommand{\sys}{{\sc Intent-Q}\xspace}
@@ -36,15 +37,7 @@ Yet all of these methods share one structural commitment: the request is resolve
 
 \begin{figure}[t]
 \centering
-\fbox{\begin{minipage}[c][4.6cm][c]{0.95\textwidth}
-\centering
-\textsc{[figure placeholder: replace with figs/overview.pdf]}\\[6pt]
-\footnotesize
-(a) Single-query retrieval. Context $c$ produces one query $q$, one embedding, and one ranked list.\\
-The dominant intent controls the neighborhood; weaker intents retrieve its near-neighbors.\\[4pt]
-(b) \sys. Context $c$ paired with each intent $i_j$ produces $q_j$, one ranking, and one reward per intent.\\
-Shared policy weights, separate forward passes, separate rankings, separate rewards.
-\end{minipage}}
+\includegraphics[width=0.95\textwidth]{figs/overview.pdf}
 \caption{(a) Structural dilution under single-query retrieval: several coexisting intents are folded into one embedding, so the ranking reflects only the dominant direction. (b) \sys generates one query per intent and retrieves each independently, so each intent reaches its own region of the catalog. Only the query policy is trained; the retriever is frozen.}
 \label{fig:overview}
 \end{figure}

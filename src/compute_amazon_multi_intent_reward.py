@@ -65,8 +65,28 @@ def parse_answer(text: str, max_tokens: int = 220) -> dict[str, Any]:
             "too_long": too_long, "format_reward": 1.0 if (ok and q.strip()) else 0.0}
 
 
+def response_penalty(solution_str: str, weight: float, start: int, full: int) -> float:
+    """Penalty on the length of the RAW generation, charged whether or not it parses.
+
+    This is the one that matters. `too_long_rate` and the parsed-query penalty both measure the
+    *extracted query*, so they are structurally blind to the failure that actually killed the
+    Beauty single-query baseline: a generation that rambles past the 384-token response cap, never
+    emits `</answer>`, and therefore has no parsed query to measure. In the original run
+    `too_long_rate` reads 0.000 at every step while format validity falls 0.977 -> 0.109.
+
+    Charged before the validity check, so a rollout that runs long and fails to parse is penalised
+    for running long *in addition* to scoring zero — which is the gradient that was missing.
+    """
+    if not weight:
+        return 0.0
+    n = len((solution_str or "").split())
+    return float(min(1.0, max(0, n - int(start)) / max(1, int(full) - int(start))))
+
+
 def _zero(parsed):
-    out = {"score": 0.0, "retrieval_reward": 0.0, "auc_reward": 0.0, "format_reward": float(parsed["format_reward"]),
+    out = {"score": 0.0, "retrieval_reward": 0.0, "auc_reward": 0.0, "len_penalty": 0.0,
+           "resp_penalty": 0.0, "resp_words": 0.0,
+           "format_reward": float(parsed["format_reward"]),
            "parse_success": float(parsed["valid"]), "target_rank": 0.0, "avg_query_length": float(parsed["length"]),
            "too_long_rate": float(parsed["too_long"])}
     for k in (10, 50, 100, 500, 2000):
@@ -88,6 +108,11 @@ def score_one(
     ndcg_weight: float = 0.6,
     auc_weight: float = 0.4,
     format_weight: float = 0.02,
+    len_penalty_weight: float = 0.0,
+    len_penalty_start: int = 120,
+    resp_penalty_weight: float = 0.0,
+    resp_penalty_start: int = 120,
+    resp_penalty_full: int = 300,
     utility: str = "",
     anchors: Any = None,
     **kwargs: Any,
@@ -97,7 +122,14 @@ def score_one(
                    if str(utility).lower() == "anchored" else None)
     parsed = parse_answer(solution_str, max_query_tokens)
     out = _zero(parsed)
+    resp_pen = response_penalty(solution_str, resp_penalty_weight, resp_penalty_start,
+                                resp_penalty_full)
+    out["resp_penalty"] = resp_pen
+    out["resp_words"] = float(len((solution_str or "").split()))
     if not parsed["valid"]:
+        # The failing rollouts land here. They must still pay for length, or nothing pushes back
+        # on the drift that got them here.
+        out["score"] = -float(resp_penalty_weight) * resp_pen
         return out
     gt = json.loads(ground_truth) if isinstance(ground_truth, str) else ground_truth
     intent = str(gt.get("intent", ""))
@@ -120,7 +152,18 @@ def score_one(
     else:
         aru_val = 0.0
         source = float(ndcg_weight) * ndcg + float(auc_weight) * auc
-    score = source + float(format_weight) * parsed["format_reward"]
+    # E1: opt-in linear length penalty. Off by default (weight 0), so every published arm is
+    # byte-identical. Without it there is no gradient against drifting longer — an over-long query
+    # is silently clipped to `max_query_tokens` and scored normally — until the response hits the
+    # 384-token cap, `</answer>` is never emitted, and the score falls off a cliff to 0. That is
+    # what collapsed the Beauty single-query baseline between step 240 and step 400 (val format
+    # validity 0.977 -> 0.109, mean response length 61 -> 328 tokens).
+    len_pen = (max(0, parsed["length"] - int(len_penalty_start)) / max(1, int(max_query_tokens) - int(len_penalty_start))
+               if len_penalty_weight else 0.0)
+    score = (source + float(format_weight) * parsed["format_reward"]
+             - float(len_penalty_weight) * min(1.0, len_pen)
+             - float(resp_penalty_weight) * resp_pen)
+    out["len_penalty"] = float(min(1.0, len_pen))
     out.update({
         "score": float(score), "retrieval_reward": float(ndcg), "auc_reward": float(auc),
         "aru": float(aru_val),

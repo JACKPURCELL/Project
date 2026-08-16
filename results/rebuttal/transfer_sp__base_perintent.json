@@ -1,0 +1,20 @@
+{
+  "label": "base_perintent",
+  "prefix": "sp",
+  "arm": "perintent",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "parse": 0.9947333772218565,
+  "macro_ndcg10": 0.026120121565848687,
+  "per_intent": {
+    "brand_loyalty": 0.04786512151896972,
+    "complementary": 0.008080559814328685,
+    "personalized": 0.03249021400442102,
+    "trending": 0.01604459092567532
+  },
+  "n": {
+    "brand_loyalty": 682,
+    "complementary": 861,
+    "personalized": 684,
+    "trending": 795
+  }
+}

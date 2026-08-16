@@ -1,0 +1,13 @@
+{
+  "label": "base",
+  "prefix": "yl",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.0036007614528202675,
+  "fused_hr10": 0.0068359375,
+  "fused_ndcg100": 0.007357892718886405,
+  "single_ndcg10": 0.0031370091571596586,
+  "single_hr10": 0.005859375,
+  "single_ndcg100": 0.004877693206103014
+}

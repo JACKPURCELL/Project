@@ -1,0 +1,20 @@
+{
+  "label": "cattrained_single",
+  "prefix": "yl",
+  "arm": "single",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/yl_multi_intent_merged_step400",
+  "parse": 1.0,
+  "macro_ndcg10": 0.02995489297335026,
+  "per_intent": {
+    "complementary": 0.052593320960354,
+    "locality": 0.025567776247334483,
+    "personalized": 0.02963442350717089,
+    "trending": 0.012024051178541665
+  },
+  "n": {
+    "complementary": 546,
+    "locality": 1191,
+    "personalized": 755,
+    "trending": 1197
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "label": "sttrained_single",
+  "prefix": "st",
+  "arm": "single",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/st_multi_intent_merged_step400",
+  "parse": 1.0,
+  "macro_ndcg10": 0.5047832415118971,
+  "per_intent": {
+    "brand_loyalty": 0.6772580731354885,
+    "complementary": 0.5682035441602443,
+    "personalized": 0.41838752231765747,
+    "trending": 0.35528382643419826
+  },
+  "n": {
+    "brand_loyalty": 1156,
+    "complementary": 660,
+    "personalized": 1003,
+    "trending": 1591
+  }
+}

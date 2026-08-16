@@ -1,0 +1,20 @@
+{
+  "label": "base_single",
+  "prefix": "yl",
+  "arm": "single",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "parse": 0.9995110024449878,
+  "macro_ndcg10": 0.00987019732927975,
+  "per_intent": {
+    "complementary": 0.009358122894378573,
+    "locality": 0.009032770124220501,
+    "personalized": 0.013515100372616044,
+    "trending": 0.007574795925903879
+  },
+  "n": {
+    "complementary": 546,
+    "locality": 1190,
+    "personalized": 754,
+    "trending": 1196
+  }
+}

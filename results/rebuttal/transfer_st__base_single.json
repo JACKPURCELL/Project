@@ -1,0 +1,20 @@
+{
+  "label": "base_single",
+  "prefix": "st",
+  "arm": "single",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "parse": 1.0,
+  "macro_ndcg10": 0.1333278405085089,
+  "per_intent": {
+    "brand_loyalty": 0.17569771984897684,
+    "complementary": 0.1385106001893018,
+    "personalized": 0.11291991521455484,
+    "trending": 0.1061831267812021
+  },
+  "n": {
+    "brand_loyalty": 1156,
+    "complementary": 660,
+    "personalized": 1003,
+    "trending": 1591
+  }
+}

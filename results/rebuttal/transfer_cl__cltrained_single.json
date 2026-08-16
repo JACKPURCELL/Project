@@ -1,0 +1,20 @@
+{
+  "label": "cltrained_single",
+  "prefix": "cl",
+  "arm": "single",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/cl_multi_intent_merged_step400",
+  "parse": 1.0,
+  "macro_ndcg10": 0.036379035216455635,
+  "per_intent": {
+    "brand_loyalty": 0.06337709635264557,
+    "complementary": 0.038841184174930696,
+    "personalized": 0.023519102124594363,
+    "trending": 0.019778758213651906
+  },
+  "n": {
+    "brand_loyalty": 710,
+    "complementary": 678,
+    "personalized": 689,
+    "trending": 1026
+  }
+}

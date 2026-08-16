@@ -1,0 +1,20 @@
+{
+  "label": "cattrained_perintent",
+  "prefix": "yl",
+  "arm": "perintent",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/yl_multi_intent_merged_step400",
+  "parse": 1.0,
+  "macro_ndcg10": 0.044832213963794706,
+  "per_intent": {
+    "complementary": 0.11498700262484456,
+    "locality": 0.014355572212131537,
+    "personalized": 0.040012891838455675,
+    "trending": 0.00997338917974706
+  },
+  "n": {
+    "complementary": 546,
+    "locality": 1191,
+    "personalized": 755,
+    "trending": 1197
+  }
+}

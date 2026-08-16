@@ -1,0 +1,20 @@
+{
+  "label": "jointtrained_single",
+  "prefix": "sp",
+  "arm": "single",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/joint_multi_intent_merged_step350",
+  "parse": 1.0,
+  "macro_ndcg10": 0.03346669846425856,
+  "per_intent": {
+    "brand_loyalty": 0.05630324368318329,
+    "complementary": 0.028062684489193464,
+    "personalized": 0.025638555524417937,
+    "trending": 0.02386231016023955
+  },
+  "n": {
+    "brand_loyalty": 684,
+    "complementary": 868,
+    "personalized": 688,
+    "trending": 798
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "label": "yelptrained",
+  "prefix": "yl",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/yl_multi_intent_merged_step400",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.016148657699564098,
+  "fused_hr10": 0.02294921875,
+  "fused_ndcg100": 0.020003115915123843,
+  "single_ndcg10": 0.009828204502757735,
+  "single_hr10": 0.0126953125,
+  "single_ndcg100": 0.012673913883859111
+}

@@ -1,0 +1,40 @@
+{
+  "intentq": {
+    "macro_ndcg10": 0.3905143068631577,
+    "per_intent": {
+      "personalized": 0.39546366541197675,
+      "exploratory": 0.38407220620290733,
+      "trending": 0.4082589097464668,
+      "zeitgeist": 0.3742624460912799
+    },
+    "n_scored": 8191,
+    "qwen_macro_ndcg10": 0.3953141026115693
+  },
+  "single_trained": {
+    "macro_ndcg10": 0.39856373995542155,
+    "per_intent": {
+      "single": 0.39856373995542155
+    },
+    "n_scored": 1982,
+    "qwen_macro_ndcg10": 0.4086829249116228
+  },
+  "base_perintent": {
+    "macro_ndcg10": 0.3787568337662338,
+    "per_intent": {
+      "personalized": 0.3912497038386694,
+      "exploratory": 0.37394816791261865,
+      "trending": 0.39167472841661527,
+      "zeitgeist": 0.358154734897032
+    },
+    "n_scored": 8178,
+    "qwen_macro_ndcg10": 0.38127293683464236
+  },
+  "base_single": {
+    "macro_ndcg10": 0.37863727120512536,
+    "per_intent": {
+      "single": 0.37863727120512536
+    },
+    "n_scored": 1977,
+    "qwen_macro_ndcg10": 0.3845468656598089
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "label": "base",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "n_impressions": 1500,
+  "fusion": "rrf60",
+  "protocol_note": "MACRO = oracle-routed; A1 = label-free fusion",
+  "perintent_macro_with": 0.3898156877101516,
+  "perintent_per_intent_with": {
+    "exploratory": 0.32544685249482924,
+    "personalized": 0.37492745705386654,
+    "trending": 0.46798720652091264,
+    "zeitgeist": 0.3909012347709982
+  },
+  "single_macro_with": 0.3763466190010263,
+  "fused_with": 0.4031568713815337,
+  "single_flat_with": 0.3667545038178699,
+  "perintent_macro_without": 0.3867101912580635,
+  "perintent_per_intent_without": {
+    "exploratory": 0.34344519797372997,
+    "personalized": 0.3642485675141176,
+    "trending": 0.4631944952976185,
+    "zeitgeist": 0.375952504246788
+  },
+  "single_macro_without": 0.35474434076839456,
+  "fused_without": 0.39356783814722635,
+  "single_flat_without": 0.358613880703076
+}

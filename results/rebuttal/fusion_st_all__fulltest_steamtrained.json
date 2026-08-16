@@ -1,0 +1,13 @@
+{
+  "label": "fulltest_steamtrained",
+  "prefix": "st_all",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/st_multi_intent_merged_step400",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.14577729421769187,
+  "fused_hr10": 0.1708984375,
+  "fused_ndcg100": 0.16198598391669283,
+  "single_ndcg10": 0.14076325309198312,
+  "single_hr10": 0.1650390625,
+  "single_ndcg100": 0.15678758589109457
+}

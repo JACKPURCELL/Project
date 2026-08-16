@@ -1,0 +1,20 @@
+{
+  "label": "beautytrained_single",
+  "prefix": "yl",
+  "arm": "single",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/amazon_multi_intent_400step/global_step_400/actor/merged_hf",
+  "parse": 1.0,
+  "macro_ndcg10": 0.02111766896357461,
+  "per_intent": {
+    "complementary": 0.033876011010666,
+    "locality": 0.020758499475899087,
+    "personalized": 0.021100609761316124,
+    "trending": 0.008735555606417235
+  },
+  "n": {
+    "complementary": 546,
+    "locality": 1191,
+    "personalized": 755,
+    "trending": 1197
+  }
+}

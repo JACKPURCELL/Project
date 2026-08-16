@@ -1,0 +1,13 @@
+{
+  "label": "fulltest_base",
+  "prefix": "st_all",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.055426112708169356,
+  "fused_hr10": 0.0849609375,
+  "fused_ndcg100": 0.07269532922323385,
+  "single_ndcg10": 0.04263546539865613,
+  "single_hr10": 0.06103515625,
+  "single_ndcg100": 0.05518531108787593
+}

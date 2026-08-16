@@ -1,0 +1,20 @@
+{
+  "label": "base_perintent",
+  "prefix": "yl",
+  "arm": "perintent",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "parse": 1.0,
+  "macro_ndcg10": 0.010539872270010239,
+  "per_intent": {
+    "complementary": 0.006029358377692636,
+    "locality": 0.0037910172331015856,
+    "personalized": 0.021515106165369148,
+    "trending": 0.010824007303877588
+  },
+  "n": {
+    "complementary": 546,
+    "locality": 1191,
+    "personalized": 755,
+    "trending": 1197
+  }
+}

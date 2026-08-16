@@ -1,0 +1,20 @@
+{
+  "label": "sptrained_perintent",
+  "prefix": "sp",
+  "arm": "perintent",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/sp_multi_intent_merged_step400",
+  "parse": 0.9993416721527321,
+  "macro_ndcg10": 0.044981119476865616,
+  "per_intent": {
+    "brand_loyalty": 0.07329185424747423,
+    "complementary": 0.040884657176154804,
+    "personalized": 0.03580091868572838,
+    "trending": 0.02994704779810506
+  },
+  "n": {
+    "brand_loyalty": 684,
+    "complementary": 867,
+    "personalized": 688,
+    "trending": 797
+  }
+}

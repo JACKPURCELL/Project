@@ -1,0 +1,20 @@
+{
+  "label": "beautytrained_perintent",
+  "prefix": "cl",
+  "arm": "perintent",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/amazon_multi_intent_400step/global_step_400/actor/merged_hf",
+  "parse": 1.0,
+  "macro_ndcg10": 0.048047191780103984,
+  "per_intent": {
+    "brand_loyalty": 0.07252469138545953,
+    "complementary": 0.06761565612694465,
+    "personalized": 0.03582411495605581,
+    "trending": 0.01622430465195597
+  },
+  "n": {
+    "brand_loyalty": 710,
+    "complementary": 678,
+    "personalized": 689,
+    "trending": 1026
+  }
+}
