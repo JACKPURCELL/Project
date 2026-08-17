@@ -1,4 +1,4 @@
-\begin{thebibliography}{18}
+\begin{thebibliography}{23}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -26,12 +26,23 @@ Zhaolin Gao, Joyce Zhou, Yijia Dai, and Thorsten Joachims.
   profiles.
 \newblock \emph{arXiv preprint arXiv:2410.18870}, 2024.
 
+\bibitem[Hou et~al.(2024)Hou, Li, He, Yan, Chen, and McAuley]{hou2024blair}
+Yupeng Hou, Jiacheng Li, Zhankui He, An~Yan, Xiusi Chen, and Julian McAuley.
+\newblock Bridging language and items for retrieval and recommendation.
+\newblock \emph{arXiv preprint arXiv:2403.03952}, 2024.
+
 \bibitem[J{\"a}rvelin \& Kek{\"a}l{\"a}inen(2002)J{\"a}rvelin and
   Kek{\"a}l{\"a}inen]{jarvelin2002cumulated}
 Kalervo J{\"a}rvelin and Jaana Kek{\"a}l{\"a}inen.
 \newblock Cumulated gain-based evaluation of {IR} techniques.
 \newblock \emph{ACM Transactions on Information Systems}, 20\penalty0
   (4):\penalty0 422--446, 2002.
+
+\bibitem[Kang \& McAuley(2018)Kang and McAuley]{kang2018sasrec}
+Wang-Cheng Kang and Julian McAuley.
+\newblock Self-attentive sequential recommendation.
+\newblock In \emph{IEEE International Conference on Data Mining (ICDM)}, pp.\
+  197--206, 2018.
 
 \bibitem[Kieu et~al.(2025)Kieu, Zhang, Nguyen, Xu, Wu, and Le]{kieu2025pnrllm}
 Hai-Dang Kieu, Delvin~Ce Zhang, Minh~Duc Nguyen, Min Xu, Qiang Wu, and Dung~D.
@@ -76,14 +87,12 @@ Jianmo Ni, Jiacheng Li, and Julian McAuley.
   Natural Language Processing and the 9th International Joint Conference on
   Natural Language Processing (EMNLP-IJCNLP)}, pp.\  188--197, 2019.
 
-\bibitem[Reddy et~al.(2022)Reddy, M{\`a}rquez, Valero, Rao, Zaragoza,
-  Bandyopadhyay, Biswas, Xing, and Subbian]{reddy2022esci}
-Chandan~K. Reddy, Llu{\'i}s M{\`a}rquez, Fran Valero, Nikhil Rao, Hugo
-  Zaragoza, Sambaran Bandyopadhyay, Arnab Biswas, Anlu Xing, and Karthik
-  Subbian.
-\newblock Shopping queries dataset: A large-scale {ESCI} benchmark for
-  improving product search.
-\newblock \emph{arXiv preprint arXiv:2206.06588}, 2022.
+\bibitem[Petrov \& Macdonald(2023)Petrov and Macdonald]{petrov2023dross}
+Aleksandr~V. Petrov and Craig Macdonald.
+\newblock Turning dross into gold loss: Is {BERT4Rec} really better than
+  {SASRec}?
+\newblock In \emph{Proceedings of the 17th ACM Conference on Recommender
+  Systems (RecSys)}, pp.\  1120--1125, 2023.
 
 \bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu,
   and Guo]{shao2024deepseekmath}
@@ -92,6 +101,21 @@ Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei
 \newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open
   language models.
 \newblock \emph{arXiv preprint arXiv:2402.03300}, 2024.
+
+\bibitem[Sun et~al.(2019)Sun, Liu, Wu, Pei, Lin, Ou, and
+  Jiang]{sun2019bert4rec}
+Fei Sun, Jun Liu, Jian Wu, Changhua Pei, Xiao Lin, Wenwu Ou, and Peng Jiang.
+\newblock {BERT4Rec}: Sequential recommendation with bidirectional encoder
+  representations from transformer.
+\newblock In \emph{Proceedings of the 28th ACM International Conference on
+  Information and Knowledge Management (CIKM)}, pp.\  1441--1450, 2019.
+
+\bibitem[Wang et~al.(2022)Wang, Yang, Huang, Jiao, Yang, Majumder, and
+  Wei]{wang2022e5}
+Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Rangan
+  Majumder, and Furu Wei.
+\newblock Text embeddings by weakly-supervised contrastive pre-training.
+\newblock \emph{arXiv preprint arXiv:2212.03533}, 2022.
 
 \bibitem[Wang et~al.(2025)Wang, Zhang, Yang, Zhao, Liu, Zhan, Sun, Lin, Deng,
   Zhang, Sun, and Zhang]{wang2025lettingo}
@@ -125,6 +149,14 @@ Haolun Wu, Ofer Meshi, Masrour Zoghi, Fernando Diaz, Xue Liu, Craig Boutilier,
   for multi-interest personalized retrieval.
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, 2024.
+
+\bibitem[Xiao et~al.(2024)Xiao, Liu, Zhang, Muennighoff, Lian, and
+  Nie]{xiao2024bge}
+Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muennighoff, Defu Lian, and
+  Jian-Yun Nie.
+\newblock C-pack: Packed resources for general chinese embeddings.
+\newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference
+  on Research and Development in Information Retrieval}, pp.\  641--649, 2024.
 
 \bibitem[Yang et~al.(2025)Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao,
   et~al.]{yang2025qwen3}

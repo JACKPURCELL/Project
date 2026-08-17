@@ -1,0 +1,22 @@
+{
+  "label": "cltrained",
+  "prefix": "cl",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/cl_multi_intent_merged_step400",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.009174014541936646,
+  "fused_ndcg100": 0.020406860599413504,
+  "fused_recall10": 0.01806640625,
+  "fused_recall100": 0.0771484375,
+  "fused_hr10": 0.01806640625,
+  "single_ndcg10": 0.008073099977102975,
+  "single_ndcg100": 0.017049362694566843,
+  "single_recall10": 0.01611328125,
+  "single_recall100": 0.0634765625,
+  "single_hr10": 0.01611328125,
+  "concat_ndcg10": 0.0023653113621807855,
+  "concat_ndcg100": 0.007261574709433618,
+  "concat_recall10": 0.00537109375,
+  "concat_recall100": 0.03125,
+  "concat_hr10": 0.00537109375
+}

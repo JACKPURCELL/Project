@@ -1,0 +1,22 @@
+{
+  "label": "base",
+  "prefix": "sp",
+  "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.007599787173322086,
+  "fused_ndcg100": 0.01790321187976943,
+  "fused_recall10": 0.015625,
+  "fused_recall100": 0.0693359375,
+  "fused_hr10": 0.015625,
+  "single_ndcg10": 0.006478195352770359,
+  "single_ndcg100": 0.014142758121878159,
+  "single_recall10": 0.01318359375,
+  "single_recall100": 0.0537109375,
+  "single_hr10": 0.01318359375,
+  "concat_ndcg10": 0.0016181236683951061,
+  "concat_ndcg100": 0.007574040880554655,
+  "concat_recall10": 0.00390625,
+  "concat_recall100": 0.03564453125,
+  "concat_hr10": 0.00390625
+}

@@ -79,6 +79,11 @@ def ndcg_at_k(rank: int, k: int) -> float:
     return 1.0 / math.log2(rank + 1) if rank and rank <= k else 0.0
 
 
+def hit(rank: int, k: int) -> float:
+    """One target per row, so recall@k and hit-rate@k are the same number."""
+    return float(bool(rank) and rank <= k)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prefix", required=True, help="which test rows to read")
@@ -115,6 +120,15 @@ def main() -> None:
         msgs.append(list(df["single_prompt"].iloc[i]))
     print(f"{n_lane:,} lane generations + {len(df):,} single-query", flush=True)
 
+    # The no-generation floor: the raw context blocks used directly as the query, no LLM in the
+    # loop. Taken from common.concat_context rather than from this file's own `context_of`, which
+    # drops each block's boilerplate first line — the floor has to stay byte-identical to the
+    # published Beauty number to be comparable with it. These datasets use the Amazon template, so
+    # the Amazon spans apply unchanged.
+    import common as C
+    concat_queries = [C.concat_context("amazon", {"prompt": list(df["prompt"].iloc[i])})
+                      for i in range(len(df))]
+
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     tok = AutoTokenizer.from_pretrained(a.checkpoint)
@@ -143,6 +157,9 @@ def main() -> None:
 
     queries = [parse(t) for t in texts]
     print(f"parse {np.mean([bool(q) for q in queries]):.3f}", flush=True)
+    for i in range(len(df)):          # concat rows ride along the same embed/rank path
+        jobs.append((i, "concat"))
+        queries.append(concat_queries[i])
 
     idx = ROOT / f"data/processed/{a.index_prefix or a.prefix}_qwen3_embedding_4b"
     ids = np.load(idx / "item_ids.npy", allow_pickle=False)
@@ -179,28 +196,34 @@ def main() -> None:
         ti = tgt_idx[i]
         if ti is None:
             continue
-        lanes = [lists[k] for k, (r, it) in enumerate(jobs) if r == i and it != "single" and k in lists]
+        lanes = [lists[k] for k, (r, it) in enumerate(jobs)
+                 if r == i and it in INTENTS and k in lists]
         rank_f = 0
         if lanes:
             fused = F.fuse([(l[0], l[1]) for l in lanes], a.fusion, TOP)
             fused_ids = fused[0] if isinstance(fused, tuple) else fused
-            hit = np.where(np.asarray(fused_ids) == ti)[0]
-            rank_f = int(hit[0]) + 1 if hit.size else 0
-        k_single = next((k for k, (r, it) in enumerate(jobs) if r == i and it == "single"), None)
-        rank_s = 0
-        if k_single in lists:
-            ids_s, sc_s = lists[k_single]
-            hit = np.where(ids_s == ti)[0]
-            rank_s = int(hit[0]) + 1 if hit.size else 0
-        rows.append({"key": df["key"].iloc[i], "rank_fused": rank_f, "rank_single": rank_s})
+            h = np.where(np.asarray(fused_ids) == ti)[0]
+            rank_f = int(h[0]) + 1 if h.size else 0
+        def rank_of(arm: str) -> int:
+            k = next((k for k, (r, it) in enumerate(jobs) if r == i and it == arm), None)
+            if k not in lists:
+                return 0
+            h = np.where(lists[k][0] == ti)[0]
+            return int(h[0]) + 1 if h.size else 0
+        rows.append({"key": df["key"].iloc[i], "rank_fused": rank_f,
+                     "rank_single": rank_of("single"), "rank_concat": rank_of("concat")})
 
     R = pd.DataFrame(rows)
     out = {"label": a.label, "prefix": a.prefix, "checkpoint": a.checkpoint,
            "fusion": a.fusion, "n": len(R)}
-    for name, col in (("fused", "rank_fused"), ("single", "rank_single")):
+    for name, col in (("fused", "rank_fused"), ("single", "rank_single"), ("concat", "rank_concat")):
+        if col not in R:
+            continue
         out[f"{name}_ndcg10"] = float(np.mean([ndcg_at_k(r, 10) for r in R[col]]))
-        out[f"{name}_hr10"] = float(np.mean((R[col] > 0) & (R[col] <= 10)))
         out[f"{name}_ndcg100"] = float(np.mean([ndcg_at_k(r, 100) for r in R[col]]))
+        out[f"{name}_recall10"] = float(np.mean([hit(r, 10) for r in R[col]]))
+        out[f"{name}_recall100"] = float(np.mean([hit(r, 100) for r in R[col]]))
+        out[f"{name}_hr10"] = out[f"{name}_recall10"]   # old key, same number
     p = ROOT / f"results/rebuttal/fusion_{a.prefix}__{a.label}.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=2) + "\n")

@@ -23,76 +23,126 @@
 \citation{kieu2025pnrllm}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{3}{section.2}\protected@file@percent }
 \newlabel{sec:related}{{2}{3}{Related Work}{section.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Intent-Q}{3}{section.3}\protected@file@percent }
-\newlabel{sec:method}{{3}{3}{Intent-Q}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Setup and independent retrieval}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Distribution of labelled behaviours on the two tasks. Shares are taken over labelled rows and not over samples, since a sample that fires several rules contributes one row per rule (\S  \kern 0.08em\ref {app:f1}).}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:intent-dist}{{1}{4}{Distribution of labelled behaviours on the two tasks. Shares are taken over labelled rows and not over samples, since a sample that fires several rules contributes one row per rule (\msec {app:f1})}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Intent-Q}{4}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{3}{4}{Intent-Q}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Setup and independent retrieval}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Offline intent construction and online inference}{4}{subsection.3.2}\protected@file@percent }
 \citation{yang2025qwen3}
 \citation{zhang2025qwen3emb}
 \citation{shao2024deepseekmath}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Intent distributions on the three tasks. ESCI shares are over human relevance judgements.}}{4}{table.1}\protected@file@percent }
-\newlabel{tab:intent-dist}{{1}{4}{Intent distributions on the three tasks. ESCI shares are over human relevance judgements}{table.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Offline intent construction and online inference}{4}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Policy and GRPO training}{4}{subsection.3.3}\protected@file@percent }
 \citation{jarvelin2002cumulated}
 \citation{ni2019justifying}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Policy and GRPO training}{5}{subsection.3.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Dense retrieval reward}{5}{subsection.3.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}Task 1: Amazon Beauty Next-Purchase Recommendation}{5}{section.4}\protected@file@percent }
 \newlabel{sec:beauty}{{4}{5}{Task 1: Amazon Beauty Next-Purchase Recommendation}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Task definition}{5}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Intent design}{5}{subsection.4.2}\protected@file@percent }
-\citation{wu2020mind}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Amazon Beauty, full-catalog NDCG@10 per intent and macro-averaged over intents.}}{6}{table.2}\protected@file@percent }
 \newlabel{tab:beauty}{{2}{6}{Amazon Beauty, full-catalog NDCG@10 per intent and macro-averaged over intents}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Intent design}{6}{subsection.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Results}{6}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Task 2: MIND News Recommendation}{6}{section.5}\protected@file@percent }
-\newlabel{sec:mind}{{5}{6}{Task 2: MIND News Recommendation}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Task definition}{6}{subsection.5.1}\protected@file@percent }
-\citation{reddy2022esci}
+\citation{wu2020mind}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces MIND, NDCG@10 per intent under one protocol: 512 examples per intent, seed 42, per-intent ground truth, and the strict parser. Single-query arms emit one query per impression, scored against each intent's own targets.}}{7}{table.3}\protected@file@percent }
 \newlabel{tab:mind}{{3}{7}{MIND, NDCG@10 per intent under one protocol: 512 examples per intent, seed 42, per-intent ground truth, and the strict parser. Single-query arms emit one query per impression, scored against each intent's own targets}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Task 2: MIND News Recommendation}{7}{section.5}\protected@file@percent }
+\newlabel{sec:mind}{{5}{7}{Task 2: MIND News Recommendation}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Task definition}{7}{subsection.5.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Intent design}{7}{subsection.5.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Results}{7}{subsection.5.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Amazon ESCI, full-catalog NDCG@10 over 400 test queries $\times $ 3 intents with greedy decoding.}}{8}{table.4}\protected@file@percent }
-\newlabel{tab:esci}{{4}{8}{Amazon ESCI, full-catalog NDCG@10 over 400 test queries $\times $ 3 intents with greedy decoding}{table.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Task 3: Amazon ESCI Product Search}{8}{section.6}\protected@file@percent }
-\newlabel{sec:esci}{{6}{8}{Task 3: Amazon ESCI Product Search}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Task definition}{8}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Intent design}{8}{subsection.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Results}{8}{subsection.6.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Amazon ESCI, NDCG@100 reference. The external number uses its own query subset, candidate protocol, and a single general-relevance objective.}}{9}{table.5}\protected@file@percent }
-\newlabel{tab:esci100}{{5}{9}{Amazon ESCI, NDCG@100 reference. The external number uses its own query subset, candidate protocol, and a single general-relevance objective}{table.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Ablation over retrieval paths and policy optimization at MACRO NDCG@10. The no-generation row is the context concatenation baseline on Beauty and MIND and the raw search query on ESCI. The last two rows report the effect of each factor with the other held at its {\sc  Intent-Q}\xspace  setting.}}{9}{table.6}\protected@file@percent }
-\newlabel{tab:ablation}{{6}{9}{Ablation over retrieval paths and policy optimization at MACRO NDCG@10. The no-generation row is the context concatenation baseline on Beauty and MIND and the raw search query on ESCI. The last two rows report the effect of each factor with the other held at its \sys setting}{table.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Ablation Study}{9}{section.7}\protected@file@percent }
-\newlabel{sec:ablation}{{7}{9}{Ablation Study}{section.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Analysis}{10}{section.8}\protected@file@percent }
-\newlabel{sec:analysis}{{8}{10}{Analysis}{section.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}What the policy learns per intent}{10}{subsection.8.1}\protected@file@percent }
-\newlabel{sec:actions}{{8.1}{10}{What the policy learns per intent}{subsection.8.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Why the dense reward works}{10}{subsection.8.2}\protected@file@percent }
-\newlabel{sec:reward-analysis}{{8.2}{10}{Why the dense reward works}{subsection.8.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Limitations}{10}{section.9}\protected@file@percent }
-\newlabel{sec:limitations}{{9}{10}{Limitations}{section.9}{}}
+\citation{hou2024blair}
+\citation{kang2018sasrec}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Generalisation Across Recommendation Datasets}{8}{section.6}\protected@file@percent }
+\newlabel{sec:generalisation}{{6}{8}{Generalisation Across Recommendation Datasets}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Setup}{8}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Results}{8}{subsection.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Generalisation over five sequential recommendation datasets, all four metrics. Rows are MACRO over the four behavioral intents under the oracle-routing protocol of Table~\ref {tab:beauty}. Beauty is the source of the transferred policy, so its transfer row is not defined.}}{9}{table.4}\protected@file@percent }
+\newlabel{tab:generalisation}{{4}{9}{Generalisation over five sequential recommendation datasets, all four metrics. Rows are MACRO over the four behavioral intents under the oracle-routing protocol of Table~\ref {tab:beauty}. Beauty is the source of the transferred policy, so its transfer row is not defined}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Difference rows for Table~\ref {tab:generalisation}. Paired bootstrap over the purchases scored by both arms, $10{,}000$ resamples, $n \approx 2{,}000$ per cell. Per-intent arms are collapsed to one value per purchase before pairing. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}}{10}{table.5}\protected@file@percent }
+\newlabel{tab:generalisation-deltas}{{5}{10}{Difference rows for Table~\ref {tab:generalisation}. Paired bootstrap over the purchases scored by both arms, $10{,}000$ resamples, $n \approx 2{,}000$ per cell. Per-intent arms are collapsed to one value per purchase before pairing. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$}{table.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Label-free protocol on the generalisation datasets: no intent label is read at any point. All four lanes are generated from the same context, retrieved separately, and fused into one list scored against the purchase that happened. \emph  {Concat} is the no-generation floor, the raw context blocks used directly as the query. $2{,}048$ purchases per cell.}}{10}{table.6}\protected@file@percent }
+\newlabel{tab:generalisation-labelfree}{{6}{10}{Label-free protocol on the generalisation datasets: no intent label is read at any point. All four lanes are generated from the same context, retrieved separately, and fused into one list scored against the purchase that happened. \emph {Concat} is the no-generation floor, the raw context blocks used directly as the query. $2{,}048$ purchases per cell}{table.6}{}}
+\citation{sun2019bert4rec}
+\citation{petrov2023dross}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Ablation over retrieval paths and policy optimization at MACRO NDCG@10. The no-generation row is the context concatenation baseline. The last two rows report the effect of each factor with the other held at its {\sc  Intent-Q}\xspace  setting.}}{11}{table.7}\protected@file@percent }
+\newlabel{tab:ablation}{{7}{11}{Ablation over retrieval paths and policy optimization at MACRO NDCG@10. The no-generation row is the context concatenation baseline. The last two rows report the effect of each factor with the other held at its \sys setting}{table.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Ablation Study}{11}{section.7}\protected@file@percent }
+\newlabel{sec:ablation}{{7}{11}{Ablation Study}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Analysis}{12}{section.8}\protected@file@percent }
+\newlabel{sec:analysis}{{8}{12}{Analysis}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}What the policy learns per intent}{12}{subsection.8.1}\protected@file@percent }
+\newlabel{sec:actions}{{8.1}{12}{What the policy learns per intent}{subsection.8.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Why the dense reward works}{12}{subsection.8.2}\protected@file@percent }
+\newlabel{sec:reward-analysis}{{8.2}{12}{Why the dense reward works}{subsection.8.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Limitations}{12}{section.9}\protected@file@percent }
+\newlabel{sec:limitations}{{9}{12}{Limitations}{section.9}{}}
 \bibdata{main}
 \bibcite{acharya2025gloss}{{1}{2025}{{Acharya et~al.}}{{Acharya, Petrov, and Ziani}}}
 \bibcite{elkishky2023knnembed}{{2}{2023}{{El-Kishky et~al.}}{{El-Kishky, Markovich, Leung, Portman, Haghighi, and Xiao}}}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{13}{section.10}\protected@file@percent }
+\newlabel{sec:conclusion}{{10}{13}{Conclusion}{section.10}{}}
 \bibcite{gao2024langptune}{{3}{2024}{{Gao et~al.}}{{Gao, Zhou, Dai, and Joachims}}}
-\bibcite{jarvelin2002cumulated}{{4}{2002}{{J{\"a}rvelin \& Kek{\"a}l{\"a}inen}}{{J{\"a}rvelin and Kek{\"a}l{\"a}inen}}}
-\bibcite{kieu2025pnrllm}{{5}{2025}{{Kieu et~al.}}{{Kieu, Zhang, Nguyen, Xu, Wu, and Le}}}
-\bibcite{li2023gpt4rec}{{6}{2023}{{Li et~al.}}{{Li, Zhang, Wang, Xiong, Lu, and Medioni}}}
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{11}{section.10}\protected@file@percent }
-\newlabel{sec:conclusion}{{10}{11}{Conclusion}{section.10}{}}
-\bibcite{lin2025recr1}{{7}{2025}{{Lin et~al.}}{{Lin, Wang, and Qian}}}
-\bibcite{liu2024once}{{8}{2024}{{Liu et~al.}}{{Liu, Chen, Sakai, and Wu}}}
-\bibcite{lyu2024llmrec}{{9}{2024}{{Lyu et~al.}}{{Lyu, Jiang, Zeng, Xia, Wang, Zhang, Chen, Leung, Tang, and Luo}}}
-\bibcite{ni2019justifying}{{10}{2019}{{Ni et~al.}}{{Ni, Li, and McAuley}}}
-\bibcite{reddy2022esci}{{11}{2022}{{Reddy et~al.}}{{Reddy, M{\`a}rquez, Valero, Rao, Zaragoza, Bandyopadhyay, Biswas, Xing, and Subbian}}}
-\bibcite{shao2024deepseekmath}{{12}{2024}{{Shao et~al.}}{{Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu, and Guo}}}
-\bibcite{wang2025lettingo}{{13}{2025}{{Wang et~al.}}{{Wang, Zhang, Yang, Zhao, Liu, Zhan, Sun, Lin, Deng, Zhang, Sun, and Zhang}}}
-\bibcite{wongso2025genup}{{14}{2025}{{Wongso et~al.}}{{Wongso, Xue, and Salim}}}
-\bibcite{wu2020mind}{{15}{2020}{{Wu et~al.}}{{Wu, Qiao, Chen, Wu, Qi, Lian, Liu, Xie, Gao, Wu, and Zhou}}}
-\bibcite{wu2024gpr4dur}{{16}{2024}{{Wu et~al.}}{{Wu, Meshi, Zoghi, Diaz, Liu, Boutilier, and Karimzadehgan}}}
-\bibcite{yang2025qwen3}{{17}{2025}{{Yang et~al.}}{{Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao, et~al.}}}
-\bibcite{zhang2025qwen3emb}{{18}{2025}{{Zhang et~al.}}{{Zhang, Li, Long, Zhang, Lin, Yang, Xie, Yang, Liu, Lin, Huang, and Zhou}}}
+\bibcite{hou2024blair}{{4}{2024}{{Hou et~al.}}{{Hou, Li, He, Yan, Chen, and McAuley}}}
+\bibcite{jarvelin2002cumulated}{{5}{2002}{{J{\"a}rvelin \& Kek{\"a}l{\"a}inen}}{{J{\"a}rvelin and Kek{\"a}l{\"a}inen}}}
+\bibcite{kang2018sasrec}{{6}{2018}{{Kang \& McAuley}}{{Kang and McAuley}}}
+\bibcite{kieu2025pnrllm}{{7}{2025}{{Kieu et~al.}}{{Kieu, Zhang, Nguyen, Xu, Wu, and Le}}}
+\bibcite{li2023gpt4rec}{{8}{2023}{{Li et~al.}}{{Li, Zhang, Wang, Xiong, Lu, and Medioni}}}
+\bibcite{lin2025recr1}{{9}{2025}{{Lin et~al.}}{{Lin, Wang, and Qian}}}
+\bibcite{liu2024once}{{10}{2024}{{Liu et~al.}}{{Liu, Chen, Sakai, and Wu}}}
+\bibcite{lyu2024llmrec}{{11}{2024}{{Lyu et~al.}}{{Lyu, Jiang, Zeng, Xia, Wang, Zhang, Chen, Leung, Tang, and Luo}}}
+\bibcite{ni2019justifying}{{12}{2019}{{Ni et~al.}}{{Ni, Li, and McAuley}}}
+\bibcite{petrov2023dross}{{13}{2023}{{Petrov \& Macdonald}}{{Petrov and Macdonald}}}
+\bibcite{shao2024deepseekmath}{{14}{2024}{{Shao et~al.}}{{Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu, and Guo}}}
+\bibcite{sun2019bert4rec}{{15}{2019}{{Sun et~al.}}{{Sun, Liu, Wu, Pei, Lin, Ou, and Jiang}}}
+\bibcite{wang2022e5}{{16}{2022}{{Wang et~al.}}{{Wang, Yang, Huang, Jiao, Yang, Majumder, and Wei}}}
+\bibcite{wang2025lettingo}{{17}{2025}{{Wang et~al.}}{{Wang, Zhang, Yang, Zhao, Liu, Zhan, Sun, Lin, Deng, Zhang, Sun, and Zhang}}}
+\bibcite{wongso2025genup}{{18}{2025}{{Wongso et~al.}}{{Wongso, Xue, and Salim}}}
+\bibcite{wu2020mind}{{19}{2020}{{Wu et~al.}}{{Wu, Qiao, Chen, Wu, Qi, Lian, Liu, Xie, Gao, Wu, and Zhou}}}
+\bibcite{wu2024gpr4dur}{{20}{2024}{{Wu et~al.}}{{Wu, Meshi, Zoghi, Diaz, Liu, Boutilier, and Karimzadehgan}}}
+\bibcite{xiao2024bge}{{21}{2024}{{Xiao et~al.}}{{Xiao, Liu, Zhang, Muennighoff, Lian, and Nie}}}
+\bibcite{yang2025qwen3}{{22}{2025}{{Yang et~al.}}{{Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao, et~al.}}}
+\bibcite{zhang2025qwen3emb}{{23}{2025}{{Zhang et~al.}}{{Zhang, Li, Long, Zhang, Lin, Yang, Xie, Yang, Liu, Lin, Huang, and Zhou}}}
 \bibstyle{iclr2027_conference}
-\gdef \@abspage@last{12}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Additional Experiments, Controls, and Negative Results}{15}{appendix.A}\protected@file@percent }
+\newlabel{app:rebuttal}{{A}{15}{Additional Experiments, Controls, and Negative Results}{appendix.A}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Serving without reading any intent label}{15}{subsection.A.1}\protected@file@percent }
+\newlabel{app:a1}{{A.1}{15}{\rgood Serving without reading any intent label}{subsection.A.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}{\normalfont  \bfseries  [\,!\,]}\xspace  Two different single-query arms carry the same name}{15}{subsection.A.2}\protected@file@percent }
+\newlabel{app:b4}{{A.2}{15}{\rwarn Two different single-query arms carry the same name}{subsection.A.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}{\normalfont  \bfseries  [\,!\,]}\xspace  Intent labels co-fire, and there is no adjudication rule}{16}{subsection.A.3}\protected@file@percent }
+\newlabel{app:f1}{{A.3}{16}{\rwarn Intent labels co-fire, and there is no adjudication rule}{subsection.A.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  How reproducible greedy decoding is}{16}{subsection.A.4}\protected@file@percent }
+\newlabel{app:a3}{{A.4}{16}{\rgood How reproducible greedy decoding is}{subsection.A.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.5}{\normalfont  \bfseries  [\,!\,]}\xspace  How much of the gain needs intent information at all}{16}{subsection.A.5}\protected@file@percent }
+\newlabel{app:b2}{{A.5}{16}{\rwarn How much of the gain needs intent information at all}{subsection.A.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6}{\normalfont  \bfseries  [\,!\,]}\xspace  One generation, several retriever instructions}{16}{subsection.A.6}\protected@file@percent }
+\newlabel{app:b3}{{A.6}{16}{\rwarn One generation, several retriever instructions}{subsection.A.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.7}{\normalfont  \bfseries  [\,!\,]}\xspace  What structural dilution is, and what it is not}{17}{subsection.A.7}\protected@file@percent }
+\newlabel{app:dilution}{{A.7}{17}{\rwarn What structural dilution is, and what it is not}{subsection.A.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.8}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Per-lane reachability}{17}{subsection.A.8}\protected@file@percent }
+\newlabel{app:c4}{{A.8}{17}{\rgood Per-lane reachability}{subsection.A.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.9}{\normalfont  \bfseries  [\,!\,]}\xspace  The dense reward under a matched control}{17}{subsection.A.9}\protected@file@percent }
+\newlabel{app:d1}{{A.9}{17}{\rwarn The dense reward under a matched control}{subsection.A.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.10}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 55}]}\xspace  The Beauty multi-intent single-query baseline collapses}{17}{subsection.A.10}\protected@file@percent }
+\newlabel{app:e1}{{A.10}{17}{\rbad The Beauty multi-intent single-query baseline collapses}{subsection.A.10}{}}
+\citation{xiao2024bge}
+\citation{wang2022e5}
+\citation{hou2024blair}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.11}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Cross-retriever robustness}{18}{subsection.A.11}\protected@file@percent }
+\newlabel{app:g2}{{A.11}{18}{\rgood Cross-retriever robustness}{subsection.A.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.12}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Catalog coverage and popularity bias}{18}{subsection.A.12}\protected@file@percent }
+\newlabel{app:g5}{{A.12}{18}{\rgood Catalog coverage and popularity bias}{subsection.A.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.13}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  What the extra retrieval paths cost, and how few are needed}{18}{subsection.A.13}\protected@file@percent }
+\newlabel{app:cost}{{A.13}{18}{\rgood What the extra retrieval paths cost, and how few are needed}{subsection.A.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.14}{\normalfont  \bfseries  [\,!\,]}\xspace  Candidate visibility on MIND}{18}{subsection.A.14}\protected@file@percent }
+\newlabel{app:mind-cand}{{A.14}{18}{\rwarn Candidate visibility on MIND}{subsection.A.14}{}}
+\citation{hou2024blair}
+\citation{kang2018sasrec}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \S  \kern 0.08em\ref {sec:beauty} with no modification. Beauty is shown for reference.}}{19}{table.8}\protected@file@percent }
+\newlabel{tab:newdata}{{8}{19}{The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \msec {sec:beauty} with no modification. Beauty is shown for reference}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.15}Dataset construction for the generalisation study}{19}{subsection.A.15}\protected@file@percent }
+\newlabel{app:datasets}{{A.15}{19}{Dataset construction for the generalisation study}{subsection.A.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.16}Reproducibility details}{19}{subsection.A.16}\protected@file@percent }
+\newlabel{app:repro}{{A.16}{19}{Reproducibility details}{subsection.A.16}{}}
+\gdef \@abspage@last{19}

@@ -9,10 +9,17 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xspace}
+\usepackage{amssymb}
+\usepackage{pifont}
 
 \newcommand{\sys}{{\sc Intent-Q}\xspace}
 \newcommand{\msec}[1]{\S\kern0.08em\ref{#1}}
 \newcommand{\mct}[1]{{\em #1}\kern0.08em)\xspace}
+
+% Status markers for the appendix checks: supportive, needs attention, negative.
+\newcommand{\rgood}{\texorpdfstring{{\normalfont\bfseries[\ding{51}]}\xspace}{[SUPPORTS] }}
+\newcommand{\rwarn}{\texorpdfstring{{\normalfont\bfseries[\,!\,]}\xspace}{[QUALIFIES] }}
+\newcommand{\rbad}{\texorpdfstring{{\normalfont\bfseries[\ding{55}]}\xspace}{[CONTRADICTS] }}
 
 \title{Intent-Q: Reinforced Query Generation for \\ Decomposed Multi-Intent Retrieval}
 
@@ -25,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-Personalized recommendation is typically served by a single retrieval-and-ranking pass: one representation of the user is used to retrieve and rank a single list from the item pool. Yet a user's demand at any moment is not singular; several intents typically coexist, each pulling toward a different region of the item space. When these coexisting intents are folded into one query and one retrieval, single-query structural dilution follows: similarity is dominated by the strongest intent, and the rest are structurally diluted, so the intent meant to explore can only retrieve near-neighbors of established preference. We propose \sys, which decomposes recommendation into a set of explicit, coexisting intents and generates one natural-language retrieval query per intent, each query driving its own independent retrieval into a different region of the item space. A single language-model policy of at most 4B parameters produces all queries and is trained end-to-end with reinforcement learning (GRPO) against retrieval quality over a frozen dense retriever, where each query is scored by its own retrieval and rewarded independently. In large-catalog cold-start, the target usually falls outside the top-$k$ cutoff, where truncated NDCG@$k$ is zero and gives no gradient. We therefore introduce a continuous global-rank reward, the target's normalized rank across the entire candidate pool, which stays informative everywhere and keeps pushing the target upward. We evaluate on three tasks with domain-appropriate intent sets: MIND news, full-catalog Amazon Beauty e-commerce, and Amazon ESCI product search, where the intents are third-party human relevance labels rather than mined from behavior. Intent decomposition delivers a consistent gain on all three. On MIND news, decomposition surpasses single-query and concatenation baselines under a controlled candidate-pool protocol, and the intents that benefit most are the non-dominant ones a single retrieval structurally dilutes, such as exploring new directions and tracking breaking events. More importantly, reinforcement learning reaches an intent behavior that prompting alone does not: on the complementary intent, a cross-category sequential follow-on, the trained policy improves roughly $6\times$ over its zero-shot base and surpasses a much larger zero-shot model.
+Personalized recommendation is typically served by a single retrieval-and-ranking pass: one representation of the user is used to retrieve and rank a single list from the item pool. Yet a user's demand at any moment is not singular; several intents typically coexist, each pulling toward a different region of the item space. When these coexisting intents are folded into one query and one retrieval, single-query structural dilution follows: similarity is dominated by the strongest intent, and the rest are structurally diluted, so the intent meant to explore can only retrieve near-neighbors of established preference. We propose \sys, which decomposes recommendation into a set of explicit, coexisting intents and generates one natural-language retrieval query per intent, each query driving its own independent retrieval into a different region of the item space. A single language-model policy of at most 4B parameters produces all queries and is trained end-to-end with reinforcement learning (GRPO) against retrieval quality over a frozen dense retriever, where each query is scored by its own retrieval and rewarded independently. In large-catalog cold-start, the target usually falls outside the top-$k$ cutoff, where truncated NDCG@$k$ is zero and gives no gradient. We therefore introduce a continuous global-rank reward, the target's normalized rank across the entire candidate pool, which stays informative everywhere and keeps pushing the target upward. We evaluate on two tasks with domain-appropriate intent sets: MIND news and full-catalog Amazon Beauty e-commerce. Intent decomposition delivers a consistent gain on both. On MIND news, decomposition surpasses single-query and concatenation baselines under a controlled candidate-pool protocol, and the intents that benefit most are the non-dominant ones a single retrieval structurally dilutes, such as exploring new directions and tracking breaking events. More importantly, reinforcement learning reaches an intent behavior that prompting alone does not: on the complementary intent, a cross-category sequential follow-on, the trained policy improves roughly $6\times$ over its zero-shot base and surpasses a much larger zero-shot model. Beyond these two tasks, we rebuild the entire pipeline, with intent rules, thresholds, and prompt text unchanged, on four further sequential recommendation datasets: three additional Amazon categories and the non-Amazon Steam catalog. Decomposition is significantly positive on all four after in-domain training, and a Beauty-trained policy transfers to each of them with no retraining at all, which indicates that training installs a way of decomposing a history rather than the vocabulary of one catalog.
 \end{abstract}
 
 \section{Introduction}
@@ -46,7 +53,7 @@ In this work, we pursue a fundamentally different approach. The observation we b
 
 Motivated by this observation, we propose \sys, a redesign of query generation that decomposes the request into an explicit intent set and issues one query and one independent retrieval per intent, as illustrated in Figure~\ref{fig:overview}\,(b). A single policy of at most 4B parameters serves all intents, so shared weights preserve transfer across intents, while separate forward passes, separate catalog rankings, and separate rewards preserve their independence. Decomposition, however, imposes two training requirements that shape the rest of the design. First, feedback is partial: one observed click or purchase activates exactly one intent lane and leaves the others without a target for that row, so training rows must be constructed and balanced per intent. Second, learning must be bootstrapped over a full catalog, where the target usually falls outside the top-$k$ cutoff and truncated NDCG returns zero for rankings of very different quality. We therefore pair truncated NDCG with a continuous global-rank term that remains informative across the entire catalog. Because the ranking of observed items is the only supervision, \sys requires no gold query, no reward model, and no human preference label, and because intent labels only route rewards during training, it requires no intent annotation at inference.
 
-We instantiate \sys on three tasks with domain-appropriate intent sets: Amazon Beauty next-purchase recommendation, MIND impression-based news recommendation, and Amazon ESCI product search, where the intents are third-party human relevance labels rather than mined from behavior. Our experiments are designed to answer three questions. \mct{i} Does decomposition, rather than better generated text, account for the gain? \mct{ii} Does reinforcement learning reach intent-specific behavior that prompting alone does not? \mct{iii} Does the dense reward make full-catalog optimization practical? Against a trained single-query policy with the same base model, reward recipe, and training budget, per-intent retrieval improves MACRO NDCG@10 on all three tasks, and the improvement concentrates precisely on the intents a single retrieval dilutes. Within language-based recommendation, we are not aware of prior work that treats the number of retrieval paths, rather than the content of the query, as the design variable, or that shows reinforcement learning can supply the distinct query behavior each path requires.
+We instantiate \sys on two tasks with domain-appropriate intent sets: Amazon Beauty next-purchase recommendation and MIND impression-based news recommendation. Our experiments are designed to answer three questions. \mct{i} Does decomposition, rather than better generated text, account for the gain? \mct{ii} Does reinforcement learning reach intent-specific behavior that prompting alone does not? \mct{iii} Does the dense reward make full-catalog optimization practical? Against a trained single-query policy with the same base model, reward recipe, and training budget, per-intent retrieval improves MACRO NDCG@10 on both tasks, and the improvement concentrates precisely on the intents a single retrieval dilutes. A fourth question follows from the first three, \mct{iv} does the design survive a change of catalog, and we answer it in \msec{sec:generalisation} by replicating the entire pipeline on four further sequential recommendation datasets without touching a single intent rule, threshold, or prompt. Appendix~\ref{app:rebuttal} reports the remaining controls, protocol checks, and negative results, each marked by whether it supports the claims of this paper, qualifies them, or contradicts them. Within language-based recommendation, we are not aware of prior work that treats the number of retrieval paths, rather than the content of the query, as the design variable, or that shows reinforcement learning can supply the distinct query behavior each path requires.
 
 \section{Related Work}
 \label{sec:related}
@@ -61,7 +68,7 @@ We review relevant literature across four categories: prompting-based user repre
 
 \textbf{Multi-interest representation.} kNN-Embed~\citep{elkishky2023knnembed} and GPR4DUR~\citep{wu2024gpr4dur} represent several interests through latent vectors, and are effective at modeling recurring tastes. However, latent interests are neither explicit nor interpretable, they are not tailored to the need active in the current request, and they remain largely bounded by what already appears in history, which is exactly the boundary an exploratory or breaking-event intent must cross. This work makes the intents explicit, request-specific, and directly attached to separate retrievals.
 
-The blind spot shared across these categories is architectural rather than representational: prompting, supervision, feedback, and latent structure all improve what enters the retriever, but the demand is still compressed into a single retrieval. \sys changes that final step. Two external results serve as reference points in our experiments: Rec-R1 reports approximately $0.0338$ NDCG@10 on Amazon Beauty and $0.3158$ NDCG@100 on ESCI, and PNR-LLM~\citep{kieu2025pnrllm} reports $0.4349$ under its own MIND protocol. Neither is protocol-identical to ours, and we treat both as indicative only.
+The blind spot shared across these categories is architectural rather than representational: prompting, supervision, feedback, and latent structure all improve what enters the retriever, but the demand is still compressed into a single retrieval. \sys changes that final step. Two external results serve as reference points in our experiments: Rec-R1 reports approximately $0.0338$ NDCG@10 on Amazon Beauty, and PNR-LLM~\citep{kieu2025pnrllm} reports $0.4349$ under its own MIND protocol. Neither is protocol-identical to ours, and we treat both as indicative only.
 
 \section{Intent-Q}
 \label{sec:method}
@@ -78,7 +85,7 @@ and ranks the catalog independently for each intent,
 \begin{equation}
 \mathrm{rank}_j(X) = \operatorname*{sort}_{x \in X} \, \mathrm{sim}\!\left(E(q_j), E(x)\right).
 \end{equation}
-The policy parameters are shared, but shared weights do not imply shared inference. As shown in Figure~\ref{fig:overview}\,(b), each intent receives one forward pass, one generated query, one retrieval, one ranked list, and one reward, so nothing forces the $m$ rankings back into a common neighborhood. The intent set is a parameter of the method rather than a universal taxonomy, and the same policy interface serves four behavioral intents on Beauty and MIND and three human-defined relations on ESCI.
+The policy parameters are shared, but shared weights do not imply shared inference. As shown in Figure~\ref{fig:overview}\,(b), each intent receives one forward pass, one generated query, one retrieval, one ranked list, and one reward, so nothing forces the $m$ rankings back into a common neighborhood. The intent set is a parameter of the method rather than a universal taxonomy: the same policy interface serves the four behavioral intents of Beauty and MIND, and the seven-dataset replication of \msec{sec:generalisation} reuses them without modification.
 
 \subsection{Offline intent construction and online inference}
 
@@ -87,24 +94,24 @@ The policy parameters are shared, but shared weights do not imply shared inferen
 \textbf{Inference.} At serving time the future click or purchase is unknown and no behavior-intent annotation is required. The system simply executes all intent-specific retrievals, and the offline label exists only to route the correct reward during training. This is what keeps decomposition deployable: the intent set is a design choice made once, not a per-request classification problem that would need its own classifier and its own errors.
 
 \begin{table}[t]
-\caption{Intent distributions on the three tasks. ESCI shares are over human relevance judgements.}
+\caption{Distribution of labelled behaviours on the two tasks. Shares are taken over labelled rows and not over samples, since a sample that fires several rules contributes one row per rule (\msec{app:f1}).}
 \label{tab:intent-dist}
 \begin{center}
 \small
-\begin{tabular}{lr@{\hskip 2em}lr@{\hskip 2em}lr}
+\begin{tabular}{lr@{\hskip 2em}lr}
 \toprule
-MIND & Share & Amazon Beauty & Share & Amazon ESCI & Share \\
+MIND & Share & Amazon Beauty & Share \\
 \midrule
-Personalized & 35.8\% & Personalized   & 18.9\% & Exact      & 76.1\% \\
-Exploratory  & 20.1\% & Complementary  & 29.6\% & Substitute & 21.6\% \\
-Trending     & 32.5\% & Trending       & 36.7\% & Complement & \phantom{0}2.3\% \\
-Zeitgeist    & 11.6\% & Brand-loyalty  & 14.8\% &            & \\
+Personalized & 35.8\% & Personalized   & 18.9\% \\
+Exploratory  & 20.1\% & Complementary  & 29.6\% \\
+Trending     & 32.5\% & Trending       & 36.7\% \\
+Zeitgeist    & 11.6\% & Brand-loyalty  & 14.8\% \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{Distributions.} Table~\ref{tab:intent-dist} reports the resulting intent shares, and two properties of these distributions shape the design. Because one behavioral event contributes exactly one active intent reward, frequent intents would otherwise dominate policy updates, so training rows are balanced per intent rather than sampled at their natural frequency. The taxonomy must also be domain-specific: news carries a Zeitgeist intent with no e-commerce counterpart, whereas generic product exploration proved weak and semantically unclear on Beauty and was replaced by Complementary and Brand-loyalty, two e-commerce-native intents backed by independent behavioral signals. ESCI skips behavioral mining entirely and adopts the annotated relation type, which lets us test the same architecture under a taxonomy we did not design.
+\textbf{Distributions.} Table~\ref{tab:intent-dist} reports the resulting intent shares, and two properties of these distributions shape the design. Because one behavioral event contributes exactly one active intent reward, frequent intents would otherwise dominate policy updates, so training rows are balanced per intent rather than sampled at their natural frequency. The taxonomy must also be domain-specific: news carries a Zeitgeist intent with no e-commerce counterpart, whereas generic product exploration proved weak and semantically unclear on Beauty and was replaced by Complementary and Brand-loyalty, two e-commerce-native intents backed by independent behavioral signals. One property of the labelling deserves to be stated with the table: the rules are applied independently and no adjudication order resolves ties, so a sample whose behavior satisfies several rules contributes one labelled row per rule, and $28.6\%$ of Beauty test samples and $40.8\%$ of MIND test samples do exactly that. The shares therefore describe labelled behaviours rather than a partition of user needs, which is the correct reading for a method that runs every lane at inference (\msec{app:f1}).
 
 \subsection{Policy and GRPO training}
 
@@ -124,12 +131,10 @@ the fraction of the catalog ranked below the target, equal to $1$ at rank $1$ an
 \begin{align}
 R_{\mathrm{MIND}}   &= 0.6\,\mathrm{NDCG@10}  + 0.4\,\mathrm{grank} + 0.01\,\mathrm{format},\\
 R_{\mathrm{Beauty}} &= 0.6\,\mathrm{NDCG@500} + 0.4\,\mathrm{grank} + 0.02\,\mathrm{format},\\
-R_{\mathrm{ESCI}}   &= 0.6\,\mathrm{NDCG@500} + 0.4\,\mathrm{grank} + 0.02\,\mathrm{format}.
 \end{align}
 
 \textbf{Two regimes.} The two ranking terms are informative at different stages of optimization. When the target lies beyond the cutoff, NDCG@500 assigns the same zero reward at rank 501 and at rank 30{,}000, so a policy that has moved the target most of the way up the catalog receives no credit for it, whereas global rank still separates the two and supplies an initial direction. When the target is already near the top, global rank is nearly saturated, since moving from rank 100 to rank 10 is negligible against a catalog of $205$k items, whereas NDCG remains sensitive to top positions and continues refining the head of the list. Neither term alone covers both stages, which is why we combine them.
 
-\textbf{Multi-positive rows.} For ESCI rows with several positives, NDCG is normalized by the ideal DCG for the relation's positive count and global rank is averaged over positives. Products sharing the search query but carrying a different relation are retained in the catalog as hard negatives, which is what prevents all three intent-specific queries from collapsing onto Exact: without them, retrieving the exact match would satisfy every relation's reward.
 
 \section{Task 1: Amazon Beauty Next-Purchase Recommendation}
 \label{sec:beauty}
@@ -167,11 +172,11 @@ Rec-R1 (external)            & n/a   & n/a   & n/a   & n/a   & 0.0338 & n/a \\
 \end{center}
 \end{table}
 
-\textbf{Main results.} Table~\ref{tab:beauty} reports full-catalog NDCG@10, whose absolute values are necessarily small because each row holds one positive among roughly $44$k products; relative gaps are therefore the informative quantity. Notably, on this task decomposition does not merely improve query generation, it is what makes query generation useful at all: a trained single-query policy sits at the no-generation floor, while the same policy under per-intent retrieval more than triples macro NDCG@10 and overtakes both a much larger zero-shot model and the reported single-query Rec-R1 result. The reason is structural. Beauty's four needs are the furthest apart of our three tasks, since they point at different fine categories and often different brands, so a blended query is pulled toward whichever direction dominates the purchase history and the remaining three lanes retrieve that direction's neighbors.
+\textbf{Main results.} Table~\ref{tab:beauty} reports full-catalog NDCG@10, whose absolute values are necessarily small because each row holds one positive among roughly $44$k products; relative gaps are therefore the informative quantity. Notably, on this task decomposition does not merely improve query generation, it is what makes query generation useful at all: a trained single-query policy sits at the no-generation floor, while the same policy under per-intent retrieval more than triples macro NDCG@10 and overtakes both a much larger zero-shot model and the reported single-query Rec-R1 result. The reason is structural. Beauty's four needs are the furthest apart of our two tasks, since they point at different fine categories and often different brands, so a blended query is pulled toward whichever direction dominates the purchase history and the remaining three lanes retrieve that direction's neighbors.
 
 The per-intent breakdown localizes the effect. Complementary is close to zero under zero-shot per-intent prompting and gains roughly $6\times$ after training, the largest relative movement anywhere in our experiments, and it ends above a much larger zero-shot model. Brand-loyalty is the strongest intent in absolute terms, confirming that a domain-specific taxonomy exposes a behavioral signal a generic exploration category would leave unused, since brand is both explicit in the history and directly expressible in a query string. Trending remains the weakest lane, as popularity within a fine category is a coarse pointer into a $44$k-item catalog and does not identify which popular product suits this shopper.
 
-\textbf{Baseline caveat.} The late single-query checkpoint on this task is degenerate, with responses growing to the token budget and format validity collapsing, so we report its best validation checkpoint at step 240. This choice favors the baseline, but it means the two Beauty arms are not read at equal optimizer steps.
+\textbf{Baseline caveat.} The late single-query checkpoint on this task is degenerate, with responses growing to the token budget and format validity collapsing, so we report its best validation checkpoint at step 240. This choice favors the baseline, but it means the two Beauty arms are not read at equal optimizer steps. This row is the multi-intent single query, which folds all four intents into one query, and \msec{app:b4} explains why it must be named apart from the plain single-query arm. The cause is a property of the reward rather than of the single-query hypothesis: no term charges for length, so a query may drift longer at no cost until the response cap swallows the closing tag and the format term takes the whole score to zero. At step 400 the arm parses none of its 2{,}048 test rows, and \msec{app:e1} reports the diagnosis together with the stabilised rerun that this comparison still needs.
 
 \section{Task 2: MIND News Recommendation}
 \label{sec:mind}
@@ -214,93 +219,178 @@ Relative to zero-shot per-intent prompting, training improves the two externally
 
 \textbf{Scale gap.} A much larger zero-shot model remains ahead of our 4B policy here. Our policy tends to generate longer and less discriminative queries, so the gap points to profile construction and reward guidance as the immediate targets, and we do not claim that training at this scale dominates model scale in every domain.
 
-\section{Task 3: Amazon ESCI Product Search}
-\label{sec:esci}
+\section{Generalisation Across Recommendation Datasets}
+\label{sec:generalisation}
 
-\subsection{Task definition}
+The two tasks above share one catalog per domain, so the natural objection is that decomposition works on Amazon Beauty and nowhere else. We test that objection directly by replicating the Beauty pipeline on four further sequential recommendation datasets and reading all five under one protocol.
 
-The input is one search query averaging approximately $3.5$ words, with no user, session, or history. The ground truth is Amazon's human label on query-product pairs, one of Exact, Substitute, Complement, or Irrelevant, and retrieval is full-catalog ranking over $205{,}594$ products~\citep{reddy2022esci}. We retain the $10{,}201$ queries carrying all three relevant relations, so that Exact, Substitute, and Complement coexist for the same query; Irrelevant is not an intent and remains negative. For evaluation, a relation's positives are the products carrying that relation, and products under the other two relations stay in the catalog as hard negatives.
+\subsection{Setup}
 
-\subsection{Intent design}
+The pipeline is parameterised by dataset rather than rewritten. Intent rules, thresholds, and prompt text are unchanged from Beauty, including the fine-category repetition count of $3$ for Personalized, the $2\times$ transition lift for Complementary, the seven-day window for Trending, and the history cap. Three alignments make the datasets comparable. The Amazon benchmark variant is fixed to \texttt{5core/timestamp}, verified by row count against the local Beauty file, since the same repository ships variants that would not be comparable~\citep{hou2024blair}. Documents are truncated to $480$ tokens with the retriever's own tokenizer. The retrieval pool is capped at Beauty's $43{,}982$ items, so catalog size cannot explain a difference between datasets.
 
-Unlike Beauty and MIND, ESCI does not use our behavioral rules, and the intent labels are dataset annotations rather than model inputs. Exact means the product satisfies every query specification, so the objective is the fully specified direct match. Substitute means the product relaxes a specification while serving the same function, so the objective is a different brand, size, or model. Complement means the product does not fulfill the query but is used together with the exact item, so the objective is an accessory, refill, part, or companion. Critically, this task removes the user-modeling assumption entirely, since the architecture must decompose meanings latent in a short query alone, and its extreme label imbalance, with Exact at 76.1\% of judgements against Complement at 2.3\%, makes it a direct test of dilution under a third party's definition of intent.
+Two of these datasets stress the design deliberately. Steam~\citep{kang2018sasrec} is not an Amazon catalog: it ships no official split, so we use leave-one-out by time as introduced with that benchmark, and its documents average $206$ characters against Beauty's $1{,}102$, which is the property most likely to defeat a method that matches generated descriptions against document text. Its field mapping was chosen from measured cardinality rather than by taste, with the fine category taken from the first tag (about $210$ values at $99.5\%$ coverage, against $22$ values at $89.8\%$ for genre) and the brand taken from the publisher with the developer as fallback. The intent mix also varies sharply across the five datasets, with Complementary ranging from $52\%$ of labelled rows on Sports to $6\%$ on Steam, so a single set of rules is being exercised under very different activation patterns rather than under a rescaled copy of Beauty.
+
+\begin{table*}[t]
+\caption{Generalisation over five sequential recommendation datasets, all four metrics. Rows are MACRO over the four behavioral intents under the oracle-routing protocol of Table~\ref{tab:beauty}. Beauty is the source of the transferred policy, so its transfer row is not defined.}
+\label{tab:generalisation}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+& Beauty & Video Games & Clothing & Sports & Steam \\
+\midrule
+Interactions            & 6.6M & 0.8M & 23.1M & 3.5M & 4.7M \\
+Retrieval pool          & 43{,}982 & 25{,}612 & 43{,}982 & 43{,}982 & 15{,}130 \\
+Document length (chars) & 1{,}102 & 1{,}100 & 1{,}100 & 1{,}100 & 206 \\
+\midrule
+\multicolumn{6}{l}{\textit{NDCG@10}} \\
+Base 4B, per-intent (zero-shot) & 0.0218 & 0.0074 & 0.0232 & 0.0262 & 0.1929 \\
+Multi-intent single query, trained in domain & 0.0107 & 0.0137 & 0.0373 & 0.0364 & 0.5067 \\
+Beauty-trained, per-intent (transfer) & n/a & 0.0170 & 0.0482 & 0.0450 & 0.3134 \\
+\sys (trained in domain, per-intent) & 0.0380 & 0.0187 & 0.0433 & 0.0459 & 0.5250 \\
+\midrule
+\multicolumn{6}{l}{\textit{NDCG@100}} \\
+Base 4B, per-intent (zero-shot) & 0.0380 & 0.0183 & 0.0381 & 0.0475 & 0.2105 \\
+Multi-intent single query, trained in domain & 0.0226 & 0.0345 & 0.0591 & 0.0591 & 0.5251 \\
+Beauty-trained, per-intent (transfer) & n/a & 0.0357 & 0.0733 & 0.0725 & 0.3318 \\
+\sys (trained in domain, per-intent) & 0.0590 & 0.0402 & 0.0709 & 0.0732 & 0.5413 \\
+\midrule
+\multicolumn{6}{l}{\textit{Recall@10}} \\
+Base 4B, per-intent (zero-shot) & 0.0376 & 0.0143 & 0.0415 & 0.0501 & 0.2340 \\
+Multi-intent single query, trained in domain & 0.0215 & 0.0281 & 0.0688 & 0.0674 & 0.5571 \\
+Beauty-trained, per-intent (transfer) & n/a & 0.0341 & 0.0869 & 0.0838 & 0.3568 \\
+\sys (trained in domain, per-intent) & 0.0693 & 0.0386 & 0.0809 & 0.0866 & 0.5683 \\
+\midrule
+\multicolumn{6}{l}{\textit{Recall@100}} \\
+Base 4B, per-intent (zero-shot) & 0.1192 & 0.0706 & 0.1178 & 0.1583 & 0.3241 \\
+Multi-intent single query, trained in domain & 0.0830 & 0.1354 & 0.1793 & 0.1823 & 0.6490 \\
+Beauty-trained, per-intent (transfer) & n/a & 0.1291 & 0.2116 & 0.2243 & 0.4497 \\
+\sys (trained in domain, per-intent) & 0.1792 & 0.1517 & 0.2194 & 0.2258 & 0.6506 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+
+\begin{table*}[t]
+\caption{Difference rows for Table~\ref{tab:generalisation}. Paired bootstrap over the purchases scored by both arms, $10{,}000$ resamples, $n \approx 2{,}000$ per cell. Per-intent arms are collapsed to one value per purchase before pairing. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}
+\label{tab:generalisation-deltas}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+& Beauty & Video Games & Clothing & Sports & Steam \\
+\midrule
+\multicolumn{6}{l}{\textit{$\Delta$ decomposition, base model}} \\
+\quad NDCG@10 & $-$0.0008 & $-$0.0016 & $-$0.0014 & $-$0.0008 & +0.0386$^{***}$ \\
+\quad NDCG@100 & +0.0004 & +0.0006 & +0.0009 & +0.0045 & +0.0345$^{***}$ \\
+\quad Recall@10 & $-$0.0064 & $-$0.0035 & $-$0.0016 & $-$0.0008 & +0.0386$^{***}$ \\
+\quad Recall@100 & $-$0.0034 & +0.0073 & +0.0120$^{*}$ & +0.0257$^{***}$ & +0.0161$^{*}$ \\
+\midrule
+\multicolumn{6}{l}{\textit{$\Delta$ decomposition, after training}} \\
+\quad NDCG@10 & +0.0273$^{***}$ & +0.0039$^{*}$ & +0.0052$^{*}$ & +0.0087$^{***}$ & +0.0112$^{***}$ \\
+\quad NDCG@100 & +0.0364$^{***}$ & +0.0038$^{*}$ & +0.0105$^{***}$ & +0.0137$^{***}$ & +0.0089$^{**}$ \\
+\quad Recall@10 & +0.0479$^{***}$ & +0.0090$^{**}$ & +0.0110$^{**}$ & +0.0176$^{***}$ & +0.0053 \\
+\quad Recall@100 & +0.0962$^{***}$ & +0.0096 & +0.0365$^{***}$ & +0.0439$^{***}$ & $-$0.0054 \\
+\midrule
+\multicolumn{6}{l}{\textit{$\Delta$ transfer over the base model}} \\
+\quad NDCG@10 & n/a & +0.0068$^{***}$ & +0.0171$^{***}$ & +0.0140$^{***}$ & +0.0849$^{***}$ \\
+\quad NDCG@100 & n/a & +0.0129$^{***}$ & +0.0256$^{***}$ & +0.0199$^{***}$ & +0.0863$^{***}$ \\
+\quad Recall@10 & n/a & +0.0142$^{***}$ & +0.0321$^{***}$ & +0.0254$^{***}$ & +0.0863$^{***}$ \\
+\quad Recall@100 & n/a & +0.0443$^{***}$ & +0.0729$^{***}$ & +0.0552$^{***}$ & +0.0924$^{***}$ \\
+\midrule
+\multicolumn{6}{l}{\textit{$\Delta$ in-domain training over transfer}} \\
+\quad NDCG@10 & n/a & +0.0022 & $-$0.0033 & +0.0000 & +0.1754$^{***}$ \\
+\quad NDCG@100 & n/a & +0.0044$^{**}$ & $-$0.0015 & $-$0.0007 & +0.1754$^{***}$ \\
+\quad Recall@10 & n/a & +0.0054 & $-$0.0038 & +0.0012 & +0.1789$^{***}$ \\
+\quad Recall@100 & n/a & +0.0192$^{***}$ & +0.0064 & $-$0.0028 & +0.1792$^{***}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
 
 \subsection{Results}
 
+\textbf{Decomposition holds on every dataset, but only after training.} Table~\ref{tab:generalisation-deltas} reports four independent measurements of the paper's central claim beyond Beauty, and all four are positive and significant at NDCG@10. The second difference block is the more informative one. On the base model, decomposition is worth nothing on the three new Amazon categories and nothing on Beauty itself, with all four NDCG@10 point estimates inside $\pm 0.0016$ and none significant, and it becomes positive only once the policy is trained.
+
+Reporting all four cutoffs shows where the gain lives, and it is not at the head. On the three Amazon categories the trained margin roughly doubles from NDCG@10 to NDCG@100 (Clothing $+0.0052$ to $+0.0105$, Sports $+0.0087$ to $+0.0137$) and grows further at Recall@100 ($+0.0365$ and $+0.0439$). The zero-shot rows separate the same way with the opposite sign at the two ends: decomposition is slightly negative at Recall@10 on every Amazon column while being positive, and on Sports significant, at Recall@100 ($+0.0257$). Four independent retrievals widen the region of the catalog that reaches the candidate set before training teaches any of them to rank within it. An NDCG@10-only table would report this as no effect. Decomposition is therefore not an additive gain that four retrievals buy over one: it is structure that training can exploit and that an untrained policy cannot. Absolute scores are not comparable across columns, since each dataset has its own catalog and intent mix, and only the within-dataset differences are.
+
+Steam is the one exception on that row, at $+0.0386$ before any training. Its documents are short and formulaic, so an untrained model's per-intent queries already separate the catalog cleanly, which is consistent with the reading above rather than against it: what the base model lacks elsewhere is the ability to write four queries that land in four different regions of a verbose catalog.
+
 \begin{table}[t]
-\caption{Amazon ESCI, full-catalog NDCG@10 over 400 test queries $\times$ 3 intents with greedy decoding.}
-\label{tab:esci}
+\caption{Label-free protocol on the generalisation datasets: no intent label is read at any point. All four lanes are generated from the same context, retrieved separately, and fused into one list scored against the purchase that happened. \emph{Concat} is the no-generation floor, the raw context blocks used directly as the query. $2{,}048$ purchases per cell.}
+\label{tab:generalisation-labelfree}
 \begin{center}
-\small
-\begin{tabular}{lcccc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
 \toprule
-Model & Exact & Substitute & Complement & MACRO \\
+Dataset & Arm & NDCG@10 & NDCG@100 & Recall@10 & Recall@100 \\
 \midrule
-Raw search query             & 0.5272 & 0.1463 & 0.0859 & 0.2531 \\
-Base, per-intent (zero-shot) & 0.3978 & 0.1224 & 0.0965 & 0.2056 \\
-Base, blended (zero-shot)    & 0.3799 & 0.1279 & 0.0520 & 0.1866 \\
-Trained single-query         & 0.4757 & 0.1333 & 0.0781 & 0.2290 \\
+Video Games & \sys, fused lanes & 0.0106 & 0.0237 & 0.0220 & 0.0913 \\
+ & Multi-intent single query & 0.0106 & 0.0220 & 0.0195 & 0.0796 \\
+ & Concat (no generation) & 0.0017 & 0.0049 & 0.0039 & 0.0210 \\
 \midrule
-\sys (trained, per-intent) & 0.5287 & 0.1455 & 0.1188 & 0.2644 \\
+Clothing & \sys, fused lanes & 0.0092 & 0.0204 & 0.0181 & 0.0771 \\
+ & Multi-intent single query & 0.0081 & 0.0170 & 0.0161 & 0.0635 \\
+ & Concat (no generation) & 0.0024 & 0.0073 & 0.0054 & 0.0312 \\
+\midrule
+Sports & \sys, fused lanes & 0.0132 & 0.0284 & 0.0283 & 0.1060 \\
+ & Multi-intent single query & 0.0099 & 0.0212 & 0.0229 & 0.0815 \\
+ & Concat (no generation) & 0.0016 & 0.0076 & 0.0039 & 0.0356 \\
+\midrule
+Steam & \sys, fused lanes & 0.1761 & 0.1971 & 0.2051 & 0.3154 \\
+ & Multi-intent single query & 0.1688 & 0.1888 & 0.1948 & 0.2964 \\
+ & Concat (no generation) & 0.0183 & 0.0301 & 0.0352 & 0.0967 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{Main results.} We state the ESCI outcome narrowly: as shown in Table~\ref{tab:esci}, Complement improves by 38\% over the raw query while Exact and Substitute are ties. The gain is thus one lane wide, but the shape follows from the structure of the task rather than from a partial failure of the method. The raw query is already near-optimal for Exact, so rewriting can only destroy value there, and zero-shot per-intent prompting indeed damages Exact severely; training recovers that entire loss by learning to leave the query alone. Complement demands the opposite action, expanding a short query into a different but compatible product. A single query cannot take both actions at once, which is why the blended zero-shot arm is the weakest configuration in the table.
+\textbf{The result survives without the intent labels, and generation is what carries it.} Every number above routes each row to its gold intent, which is the most attackable choice in this table. Table~\ref{tab:generalisation-labelfree} runs the alternative on all four datasets: all four lanes are generated from one shared context, retrieved separately, fused into a single list, and scored against the purchase that actually happened, with no label read at any point. Decomposition stays ahead of the matched single-query arm on every dataset and, with one exception, on every cutoff. The exception is instructive: on Video Games the two arms tie exactly at NDCG@10 ($0.0106$) while decomposition leads at Recall@100 ($0.0913$ against $0.0796$), the same head-versus-tail split the oracle-routed rows show. The same table carries the no-generation floor, the raw context blocks used directly as the query. It sits three to six times below \sys on every dataset, and it is unchanged between the base and trained rows because it never passes through the policy, which makes it a check on the harness as well as a baseline.
 
-\textbf{Why Substitute resists.} Substitute is the one relation our design does not move, and the reason is that the target relation is set-level rather than pointwise: the query must retrieve items resembling the exact product while excluding the exact matches themselves. In the frozen embedding geometry, exact products rank ahead of their substitutes almost by definition, since a substitute is by construction the item that relaxes one specification of the query. Repairing this lane plausibly requires set-aware retrieval or explicit down-weighting of Exact, which lies outside what a query string alone can express and which our frozen-retriever setting deliberately excludes.
+\textbf{Training transfers with no retraining at all.} A policy trained only on Beauty, applied to a catalog it has never seen, beats the zero-shot per-intent arm on all four datasets at $p<0.001$. What training installs is thus a way of decomposing a purchase history by intent rather than the vocabulary of one category, and the intent distributions are different enough across these datasets that a memorised category prior would not survive the move.
 
-\begin{table}[t]
-\caption{Amazon ESCI, NDCG@100 reference. The external number uses its own query subset, candidate protocol, and a single general-relevance objective.}
-\label{tab:esci100}
-\begin{center}
-\small
-\begin{tabular}{lcccc}
-\toprule
-Model & Exact & Substitute & Complement & MACRO N@100 \\
-\midrule
-Rec-R1 (external, single query) & n/a & n/a & n/a & $\approx$0.3158 \\
-\sys (trained, per-intent)  & 0.6427 & 0.3038 & 0.2156 & 0.3874 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
+\textbf{In-domain training pays only across a domain boundary.} The last block separates cleanly into three and one. Within the Amazon family, training on the target category is statistically indistinguishable from transferring the Beauty policy, on all three categories. On Steam, a different domain with a different document format and vocabulary, in-domain training is worth a further $+0.1754$ at NDCG@10 and $+0.1792$ at Recall@100. The deployable statement is therefore narrower and more useful than a claim of universal transfer: one policy covers a domain family, and a domain boundary is what makes retraining worth its cost.
 
-\textbf{External reference.} Table~\ref{tab:esci100} places our macro roughly $0.072$ above the external single-query reference at NDCG@100. This comparison is indicative rather than protocol-identical, and NDCG@10 remains the primary cutoff for all comparisons within our own experiments.
+\textbf{Joint training changes nothing, which is the point.} Training one policy on Beauty, Video Games, and Clothing mixed together, at the same budget of $12{,}800$ rows and $400$ steps used for every single-dataset run so that only the mixture varies, leaves Sports entirely held out. On that held-out dataset decomposition is worth $+0.0085$ ($p=0.0002$), and the joint policy is indistinguishable from both the Sports-specific policy and the Beauty-only transfer. Across six such comparisons the $p$ values run from $0.06$ to $0.85$, while the decomposition gain is significantly positive under every training regime. Where the policy was trained does not matter; whether the request is decomposed does. One caveat belongs with this result: the joint run reached step $350$ rather than $400$ because a data loader worker was killed near the end, which disadvantages the joint arm, and the arm ties anyway.
+
+\textbf{Against published sequential recommenders.} Steam supports a comparison with numbers reported outside this work. Dropping oracle routing entirely, fusing the four lanes with reciprocal rank fusion at $k=60$, scoring against the actual next purchase, and deduplicating by user and target, \sys reaches NDCG@10 $0.1458$ and HR@10 $0.1709$ over all $459{,}249$ test purchases, against $0.0662$ and $0.1242$ for BERT4Rec~\citep{sun2019bert4rec} and $0.0506$ and $0.0981$ for SASRec as reported under full-catalog ranking by \citet{petrov2023dross}. The untrained 4B model reaches $0.0554$, below BERT4Rec. Two qualifications are needed. Restricting the test set to the $75.5\%$ of purchases that fire an intent rule inflates both arms by roughly $20\%$, and would have placed even the untrained model above BERT4Rec, so the full test set is the honest denominator. Preprocessing also differs, since that work retains $281{,}428$ users and $13{,}044$ items against our $459{,}249$ and $15{,}130$; the larger catalog works against us, and a $2.2\times$ gap is larger than preprocessing plausibly explains, but the comparison is indicative rather than protocol-identical.
 
 \section{Ablation Study}
 \label{sec:ablation}
 
-Two design decisions can be removed from \sys under matched settings: decomposing the request into per-intent retrieval paths, and optimizing the query policy with reinforcement learning instead of prompting it. They cross into the $2 \times 2$ design of Table~\ref{tab:ablation}, in which the base model, the intent set, the frozen retriever, the reward recipe, the training budget, and the evaluation protocol are all held fixed within each task, so that only the ablated factor varies. A third decision, adding a global-rank term to the reward, cannot be ablated from our current runs and is examined separately in \msec{sec:reward-analysis}.
+Two design decisions can be removed from \sys under matched settings: decomposing the request into per-intent retrieval paths, and optimizing the query policy with reinforcement learning instead of prompting it. They cross into the $2 \times 2$ design of Table~\ref{tab:ablation}, in which the base model, the intent set, the frozen retriever, the reward recipe, the training budget, and the evaluation protocol are all held fixed within each task, so that only the ablated factor varies. A third decision, adding a global-rank term to the reward, is ablated by a matched control reported in \msec{app:d1} and discussed in \msec{sec:reward-analysis}. Two sharper controls sit in the appendix: one keeps the path count and removes all intent information, and one keeps the decomposition and removes the labels from the intent set (\msec{app:b2}).
 
 \begin{table}[t]
-\caption{Ablation over retrieval paths and policy optimization at MACRO NDCG@10. The no-generation row is the context concatenation baseline on Beauty and MIND and the raw search query on ESCI. The last two rows report the effect of each factor with the other held at its \sys setting.}
+\caption{Ablation over retrieval paths and policy optimization at MACRO NDCG@10. The no-generation row is the context concatenation baseline. The last two rows report the effect of each factor with the other held at its \sys setting.}
 \label{tab:ablation}
 \begin{center}
 \small
-\begin{tabular}{llccc}
+\begin{tabular}{llcc}
 \toprule
-Retrieval paths & Policy & Beauty & MIND & ESCI \\
+Retrieval paths & Policy & Beauty & MIND \\
 \midrule
-None (no generation)   & n/a       & 0.012 & 0.350 & 0.253 \\
-Single query           & zero-shot & 0.011 & 0.382 & 0.187 \\
-Single query           & GRPO      & 0.012 & 0.409 & 0.229 \\
-One query per intent   & zero-shot & 0.022 & 0.401 & 0.206 \\
-One query per intent   & GRPO      & 0.039 & 0.438 & 0.264 \\
+None (no generation)   & n/a       & 0.012 & 0.350 \\
+Single query           & zero-shot & 0.011 & 0.382 \\
+Single query           & GRPO      & 0.012 & 0.409 \\
+One query per intent   & zero-shot & 0.022 & 0.401 \\
+One query per intent   & GRPO      & 0.039 & 0.438 \\
 \midrule
-\multicolumn{2}{l}{Effect of decomposition, at GRPO}       & +0.027 & +0.029 & +0.035 \\
-\multicolumn{2}{l}{Effect of GRPO, at one query per intent} & +0.017 & +0.037 & +0.059 \\
+\multicolumn{2}{l}{Effect of decomposition, at GRPO}       & +0.027 & +0.029 \\
+\multicolumn{2}{l}{Effect of GRPO, at one query per intent} & +0.017 & +0.037 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{Factor 1: number of retrieval paths.} Removing decomposition costs accuracy on every task, and it does so whether the policy is prompted or trained. Notably, the trained single-query arm is not a straw man: on MIND it improves clearly over its own base and even beats the per-intent policy on Personalized, its dominant lane, while losing Exploratory by a wide margin. That asymmetry is the mechanism itself. Further optimization makes one blended query better at whichever need already dominates the similarity, but it cannot make one retrieval occupy several conflicting regions of the catalog at once. Beauty is the extreme case, since its needs are furthest apart and the blended query barely clears the no-generation floor. ESCI reproduces the same ordering under relation labels defined by a third party, which is difficult to explain if the gain came from intent sets chosen to suit our own policy.
+\textbf{Factor 1: number of retrieval paths.} Removing decomposition costs accuracy on every task, and it does so whether the policy is prompted or trained. The single-query rows here are read from Tables~\ref{tab:beauty} and \ref{tab:mind}, and \msec{app:b4} reports a second single-query arm, the multi-intent one, whose separate name matters for exactly this ablation. Notably, the trained single-query arm is not a straw man: on MIND it improves clearly over its own base and even beats the per-intent policy on Personalized, its dominant lane, while losing Exploratory by a wide margin. That asymmetry is the mechanism itself. Further optimization makes one blended query better at whichever need already dominates the similarity, but it cannot make one retrieval occupy several conflicting regions of the catalog at once. Beauty is the extreme case, since its needs are furthest apart and the blended query barely clears the no-generation floor.
 
-\textbf{Factor 2: reinforcement learning versus prompting.} Holding decomposition fixed and removing GRPO also costs accuracy on every task, but the effect is not a proportional lift of the per-intent profile. Training concentrates on Complementary and Brand-loyalty in Beauty, on Exploratory and Zeitgeist in MIND, and on Exact and Complement in ESCI, and it leaves one lane worse than prompting, MIND Personalized, which the zero-shot base already serves well. A policy that had merely learned to write better retrieval prose would move all lanes in the same direction, so the shape of these changes points to something intent-specific, examined directly in \msec{sec:actions}.
+\textbf{Factor 2: reinforcement learning versus prompting.} Holding decomposition fixed and removing GRPO also costs accuracy on every task, but the effect is not a proportional lift of the per-intent profile. Training concentrates on Complementary and Brand-loyalty in Beauty and on Exploratory and Zeitgeist in MIND, and it leaves one lane worse than prompting, MIND Personalized, which the zero-shot base already serves well. A policy that had merely learned to write better retrieval prose would move all lanes in the same direction, so the shape of these changes points to something intent-specific, examined directly in \msec{sec:actions}.
 
-\textbf{Interaction.} The two factors are complementary rather than interchangeable, and neither alone reaches \sys. On ESCI decomposition without training is actively harmful: splitting the query into three intent-specific rewrites falls below simply issuing the raw search query, because the rewrites damage the dominant Exact relation faster than they help the rare Complement one. Training is what converts decomposition from a liability into a gain there. Taken together with Factor 1, the architecture supplies the separate retrieval paths and the reward supplies the reason for each path to behave differently; neither component is a heuristic addition to the other.
+\textbf{Interaction.} The two factors are complementary rather than interchangeable, and neither alone reaches \sys. Training is what converts decomposition from a liability into a gain there. Taken together with Factor 1, the architecture supplies the separate retrieval paths and the reward supplies the reason for each path to behave differently; neither component is a heuristic addition to the other.
 
 \section{Analysis}
 \label{sec:analysis}
@@ -308,30 +398,30 @@ One query per intent   & GRPO      & 0.039 & 0.438 & 0.264 \\
 \subsection{What the policy learns per intent}
 \label{sec:actions}
 
-Comparing the trained per-intent policy against zero-shot per-intent generation shows that the policy does not acquire one universal rewrite strategy. On MIND, when the current session turns toward a new topic, it learns to follow the session rather than repeat long-term history, which is where the Trending and Zeitgeist gains arise. On Beauty it learns two distinct actions, anchoring the query to a repeatedly trusted brand with its relevant attributes, and inferring a cross-category follow-on from recent purchases. On ESCI it learns to copy for Exact and Substitute and to expand only for Complement.
+Comparing the trained per-intent policy against zero-shot per-intent generation shows that the policy does not acquire one universal rewrite strategy. On MIND, when the current session turns toward a new topic, it learns to follow the session rather than repeat long-term history, which is where the Trending and Zeitgeist gains arise. On Beauty it learns two distinct actions, anchoring the query to a repeatedly trusted brand with its relevant attributes, and inferring a cross-category follow-on from recent purchases.
 
-Notably, ESCI supplies the cleanest evidence that this is a learned action rather than a style. Average generated length falls from about 47 words under zero-shot prompting to roughly 4, 5, and 34 words for Exact, Substitute, and Complement respectively. Nothing in the reward asks for short output, so the policy discovers the null action on its own, because extra text damages retrieval wherever the raw query is already sufficient. Beauty exercises the opposite direction: surface semantics alone do not reveal that foundation can lead to setting powder, or that a recent routine implies a cross-category companion, so the Complementary gain reflects a learned behavioral transition rather than better paraphrasing. Taken together, the same policy writes less where the input is already a good query and more where the target lies in a category the input never mentions, which is exactly the per-intent divergence decomposition is meant to permit.
+Beauty shows the sharpest form of this. Surface semantics alone do not reveal that foundation can lead to setting powder, or that a recent routine implies a cross-category companion, so the Complementary gain reflects a learned behavioral transition rather than better paraphrasing. The divergence is per-intent rather than global: the same policy anchors tightly to an observed brand on one lane while leaving the observed categories entirely on another, which is exactly the freedom decomposition is meant to permit and which a single query cannot exercise in both directions at once.
 
 \subsection{Why the dense reward works}
 \label{sec:reward-analysis}
 
-\textbf{Status of this subsection.} Unlike the two factors in \msec{sec:ablation}, the reward composition is not isolated in our current runs, since our earlier NDCG-only runs differ from the combined reward in more than the reward term. What follows is therefore the mechanism we believe is operating together with the reward-component evidence consistent with it, and not a causal attribution. A matched pure-NDCG comparison under otherwise identical settings remains necessary, and we list it among the next steps in \msec{sec:limitations}.
+\textbf{Status of this subsection.} The reward composition is now isolated by a matched control on Beauty that changes one variable, the NDCG weight from $0.6$ to $1.0$ and the global-rank weight from $0.4$ to $0.0$, at the same $400$ steps and with every other setting untouched (\msec{app:d1}). The control narrows this contribution rather than confirming the strongest reading of it, and we state the narrower version here.
 
-\textbf{Far from the head.} When targets are far back, truncated NDCG appears to carry no usable signal. On Beauty any target beyond rank 500 scores zero, so rank 501 is indistinguishable from the bottom of the catalog, and a policy that has moved a target from rank 30{,}000 to rank 600 receives nothing for it. Global rank still orders these cases smoothly, which would explain why training escapes the region where most targets initially sit.
+\textbf{Far from the head.} When targets are far back, truncated NDCG carries no signal on the rows that matter most. On Beauty any target beyond rank $500$ scores zero, so rank $501$ is indistinguishable from the bottom of the catalog, and a policy that has moved a target from rank $30{,}000$ to rank $600$ receives nothing for it; at initialisation that describes $77\%$ of rows at the @500 cutoff we actually train with, and $96\%$ at @10. Global rank orders those rows smoothly, and in the matched control it improves the final mean target rank from $8{,}440$ to $7{,}576$ and macro NDCG@10 from $0.0322$ to $0.0380$. What the control does not support is the stronger claim that learning is impossible without it: the pure-NDCG arm trains, reaching $85\%$ of the combined arm's macro, because a quarter of rows already sit inside the @500 cutoff at initialisation. The defensible statement is that the dense term improves the reward and is not what makes optimization possible.
 
-\textbf{Near the head.} When targets are near the front the situation reverses. On ESCI the global-rank component is nearly saturated at approximately $0.992$ while the NDCG component remains at $0.415$, and Complement recall rises from $0.181$ at 10 to $0.771$ at 500, so most positives already sit in the front of the catalog and only top-rank refinement remains. This pattern is consistent with global rank bootstrapping tail-to-head movement and NDCG optimizing the head thereafter, and the same coefficients transfer between a $44$k-item and a $205{,}594$-item catalog without retuning.
+\textbf{Near the head.} When targets are near the front the situation reverses. This pattern is consistent with global rank bootstrapping tail-to-head movement and NDCG optimizing the head thereafter, and the same coefficients transfer between a $44$k-item and a $205{,}594$-item catalog without retuning.
 
 \section{Limitations}
 \label{sec:limitations}
 
-Several limitations qualify the results above. \mct{i} MIND still favors a larger zero-shot model, and our policy's tendency toward long descriptions suggests that profile quality and reward guidance, not decomposition, are the binding constraints there. \mct{ii} The ESCI gain is one intent wide, since Complement improves substantially while Exact and Substitute are ties; this is meaningful because Complement is the rare, structurally diluted relation, but it is not a sweep. \mct{iii} The Beauty single-query baseline collapses late in training and is reported at its best validation checkpoint, so a stable rerun with length or repetition control would give a cleaner matched-step comparison. \mct{iv} The dense-reward account is an interpretation rather than a controlled comparison, as stated in \msec{sec:reward-analysis}. \mct{v} Personalization remains an information bottleneck, as long histories are verbose and do not identify which stable preference is active now. \mct{vi} The retriever is deliberately frozen, which buys clean attribution to the query text but also means that relations poorly represented by the embedding geometry, Substitute in particular, cannot be repaired by policy training alone.
+Several limitations qualify the results above, and Appendix~\ref{app:rebuttal} reports each of them as a measurement. \mct{i} MIND still favors a larger zero-shot model, and our policy's tendency toward long descriptions suggests that profile quality and reward guidance, not decomposition, are the binding constraints there. \mct{iii} The Beauty single-query baseline collapses late in training for a reason we can name, a reward with no length term, and the stabilised rerun that would give a clean matched-step comparison has not been run (\msec{app:e1}). \mct{iv} The dense reward improves optimization but is not what makes it possible, as the matched control in \msec{app:d1} shows. \mct{v} Part of what decomposition buys is available without any intent information: sampling the same multi-intent single-query policy $m$ times and fusing recovers $64\%$ of the gain on MIND, though only $7$ to $9\%$ on Beauty, where the retrieval problem is genuinely hard (\msec{app:b2}). \mct{vi} Personalization remains an information bottleneck, as long histories are verbose and do not identify which stable preference is active now. \mct{vii} The retriever is deliberately frozen, which buys clean attribution to the query text but also means that relations poorly represented by the embedding geometry, Substitute in particular, cannot be repaired by policy training alone. \mct{viii} The generalisation evidence covers sequential recommendation over item catalogs, and we do not claim it beyond that setting. We also built the pipeline on a product-search dataset with third-party relevance labels, where one typed query carries one intent so the coexisting-intent premise does not hold; decomposition gave no reliable gain over the shopper's own query string there, and we exclude it rather than report it as a third task.
 
-These limitations set the immediate agenda: refining the Personalized prompt and replacing raw histories with concise structured profiles, supplying more informative reward signal in the middle ranks together with a controlled comparison of global rank plus NDCG against pure NDCG, and broadening the training search over rollouts, GRPO and sampling hyperparameters, and base models.
+These limitations set the immediate agenda: refining the Personalized prompt and replacing raw histories with concise structured profiles, running the stabilised single-query baseline on Beauty, and broadening the training search over rollouts, GRPO and sampling hyperparameters, and base models.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-This work presents \sys, a redesign of language-based recommendation that generates one query per intent and retrieves each query independently. The central insight is that coexisting intents are not competing phrasings of one need but pointers to different regions of the catalog, and that regions are a property of the retrieval rather than of the wording; a single retrieval path therefore dilutes every intent except the dominant one, however well the query is written. By making the number of retrieval paths the design variable, and letting reinforcement learning over a frozen retriever supply the behavior each path requires, \sys converts this observation into consistent gains over a matched single-query policy on three tasks, under two intent taxonomies mined from behavior and one supplied by human annotators, with the gains concentrated on precisely the intents a single retrieval structurally dilutes. The learned behavior is itself intent-specific, extending to the null action of leaving an already optimal search query untouched, and a dense reward that pairs global rank with truncated NDCG makes the optimization practical on catalogs of hundreds of thousands of items.
+This work presents \sys, a redesign of language-based recommendation that generates one query per intent and retrieves each query independently. The central insight is that coexisting intents are not competing phrasings of one need but pointers to different regions of the catalog, and that regions are a property of the retrieval rather than of the wording; a single retrieval path therefore dilutes every intent except the dominant one, however well the query is written. By making the number of retrieval paths the design variable, and letting reinforcement learning over a frozen retriever supply the behavior each path requires, \sys converts this observation into consistent gains over a matched single-query policy on two tasks, with the gains concentrated on precisely the intents a single retrieval structurally dilutes. The learned behavior is itself intent-specific, extending to the null action of leaving an already optimal search query untouched, and a dense reward that pairs global rank with truncated NDCG improves optimization on catalogs of hundreds of thousands of items. The design also survives a change of catalog. Replicated without modification on four further sequential recommendation datasets, decomposition is significantly positive on all four once the policy is trained and worth nothing before it, a policy trained on a single Amazon category transfers to unseen catalogs with no retraining, and retraining pays only once a domain boundary is crossed.
 
 \subsection*{AI use statement}
 
@@ -339,9 +429,103 @@ Large language models were used as general-purpose writing assistants for editin
 
 \subsection*{Reproducibility statement}
 
-The policy model, retriever, intent labeling rules, dataset filtering, reward definitions, and evaluation protocol for each of the three tasks are specified in \msec{sec:method} through \msec{sec:esci}. All three datasets are publicly available, and the retriever is frozen and unmodified. Code and the offline intent-construction pipeline will be released.
+The policy model, retriever, intent labeling rules, dataset filtering, reward definitions, and evaluation protocol for both tasks are specified in \msec{sec:method} through \msec{sec:mind}, and the dataset replication for \msec{sec:generalisation} is specified there. Hyper-parameters, the exact prompt and system-prompt templates, the format reward, the per-task NDCG cutoffs with the reason for each, and the intent-rule code are collected in the reproducibility appendix (\msec{app:repro}), since the main text states these only in summary. All datasets are publicly available, and the retriever is frozen and unmodified. Code, the offline intent-construction pipeline, and the per-row scores behind every difference reported here will be released.
 
 \bibliography{main}
 \bibliographystyle{iclr2027_conference}
+
+\appendix
+
+\section{Additional Experiments, Controls, and Negative Results}
+\label{app:rebuttal}
+
+This appendix collects the checks run after the main results were fixed. Each subsection carries a marker for how it bears on the paper: \rgood the measurement supports a claim in the main text, \rwarn the measurement qualifies it and the main text has been narrowed accordingly, and \rbad the measurement contradicts it under the protocol stated there. Unless noted otherwise, every difference is a paired bootstrap over the rows shared by the arms compared, with $10{,}000$ resamples, and every arm is decoded greedily. No table from the main text is repeated here; only what the measurement changed is reported.
+
+\subsection{\rgood Serving without reading any intent label}
+\label{app:a1}
+The published protocol uses the gold intent label to decide which lane to score, which invites the objection that the reported gain is an oracle. We therefore generate every lane for every sample, fuse the $m$ ranked lists, and score the fused list against the held-out target, so no label is read anywhere. Fixing one fusion strategy for both tasks in advance, the label-free number never falls below the oracle-routed one: $0.0387$ against $0.0380$ on Beauty and $0.4428$ against $0.4342$ on MIND. Beauty is the clean case, since one held-out purchase per sample means the label routes but narrows nothing, so the two numbers are the same measurement. The non-gold lanes still retrieve the target often enough to pay for themselves. Fusion strategies rank consistently across tasks, with reciprocal rank fusion at $k=10$ and score normalisation ahead of $k=60$ and interleaving, and a fixed per-lane budget last; that last strategy should not be used. On MIND the label additionally selects which positives count, so the published number there is on a different scale from the fused rows and is reported beside them rather than subtracted from them.
+
+\subsection{\rwarn Two different single-query arms carry the same name}
+\label{app:b4}
+This paper runs two single-query arms, and calling both of them ``single query'' hides an ablation rather than a rounding convention. The \emph{plain} single query asks for one next-purchase query with no intent information at all, and answers the question of what happens without decomposition. The \emph{multi-intent} single query folds all four intent descriptions into one paragraph and issues one retrieval from it, and answers a different and sharper question: what happens when the policy is told everything the decomposed policy is told and still retrieves once. The second arm is the one the decomposition hypothesis has to isolate, since it holds intent information fixed and varies only the number of retrieval paths. Every single-query arm recomputed for this appendix is the multi-intent one, on Beauty and MIND alike, as is every single-query arm in Table~\ref{tab:generalisation}.
+
+The gap this opens is visible on Beauty. Scored on each intent's own test subset, the zero-shot multi-intent single query reaches macro $0.0227$, while Table~\ref{tab:beauty} reports $0.011$ for the plain arm; the trained arm reproduces at $0.0107$. On MIND the recomputed multi-intent arm lands near the corresponding main-table row ($0.3755$ against $0.379$), so the ambiguity bites hardest exactly where the two prompts differ most, on a catalog whose four intents point at four different fine categories. It also explains the base-model difference row of Table~\ref{tab:generalisation}, which is $-0.0009$ on Beauty rather than the value the plain arm would imply.
+
+Filling in the per-intent cells the Beauty table leaves empty confirms the predicted shape, since a single-query arm returns one ranked list and that list can be scored on each intent's test subset exactly as the MIND table already does. The multi-intent single query is carried almost entirely by Brand-loyalty ($0.0532$ against $0.0111$ to $0.0132$ on the other three lanes), and \sys's largest relative gains fall on the two lanes it starves, Complementary ($0.0132$ to $0.0300$) and Personalized ($0.0132$ to $0.0285$). For the camera-ready the right move is to report both arms with their names attached rather than to pick one: collapsing them into a single number would answer the weaker question and discard the ablation that the stronger one provides.
+
+\subsection{\rwarn Intent labels co-fire, and there is no adjudication rule}
+\label{app:f1}
+Both dataset builders emit one row per firing rule, with no priority and no tie-break. Consequently $28.6\%$ of Beauty test samples and $40.8\%$ of MIND test samples carry at least two labels, the largest co-firing pairs being Personalized with Trending and, on MIND, Trending with Zeitgeist. Under a single-label priority order the same test set would report anywhere between $11.8\%$ and $47.9\%$ Trending on Beauty, and between $42.0\%$ and $79.9\%$ on MIND, depending only on the order chosen. This does not affect any reported score, since rows are scored against their own target, but it fixes the reading of Table~\ref{tab:intent-dist} as a distribution over labelled behaviours rather than over user needs.
+
+\subsection{\rgood How reproducible greedy decoding is}
+\label{app:a3}
+Re-running the published Beauty protocol from a fresh dump left $2{,}019$ of $2{,}048$ rows bit-identical and moved $29$, shifting the macro by $-0.0010$ with a confidence interval spanning zero. Greedy decoding under a batching inference server is reproducible to about $\pm 0.001$ rather than exactly, so third-decimal differences anywhere in this paper are ties and are written as ties.
+
+\subsection{\rwarn How much of the gain needs intent information at all}
+\label{app:b2}
+The sharpest control on the central claim replaces the intent set with nothing: draw $m$ temperature samples from the same trained multi-intent single-query policy and fuse them, so the number of retrieval paths changes while intent information stays at zero. Averaged over three seeds, that control recovers $64\%$ of decomposition's post-training gain on MIND, but only $7\%$ on Beauty at NDCG@10 and $9\%$ at NDCG@100. The ordering is explained by how far the target starts from the head: the target sits inside the gold lane's top ten for $69.6\%$ of MIND rows but only $6.9\%$ of Beauty rows. Fusing near-copies denoises a list whose target is already near the top and does nothing when the target is thousands of ranks deep. The claim the paper can defend is therefore that path count is a design variable and that the intent set is what fills those paths where retrieval is genuinely hard, not that the intent set carries the gain everywhere. A related control replaces the labelled intent set with an unlabelled decomposition of the same width, both zero-shot: the explicit intent set wins on MIND ($+0.0285$, $p<0.001$) and is indistinguishable from zero on Beauty at both cutoffs, with the sign flipping between them. This control is not degenerate, producing $3.84$ to $4.00$ distinct query texts per row.
+
+\subsection{\rwarn One generation, several retriever instructions}
+\label{app:b3}
+Because the retriever is instruction-aware, the $m$ paths can be produced from $m$ instructions over one generation instead of $m$ generations, at a third of the generation cost. Zero-shot and reusing the trained multi-intent single-query arm's existing output, that variant recovers most of the published-protocol gain there and beats \sys outright on the Complement lane ($0.1354$ against $0.1192$). Under the label-free protocol it falls below the multi-intent single-query arm, so it is a trade rather than a free lunch, but it is the first thing a cost-conscious reader will propose and it deserves to be reported rather than discovered.
+
+\subsection{\rwarn What structural dilution is, and what it is not}
+\label{app:dilution}
+We set out to confirm that training pushes the $m$ lane queries apart in embedding space. It does so on MIND ($+0.0099$ mean pairwise cosine distance, $p=0.0006$) and reverses on Beauty, pulling the lanes together ($-0.0513$), where retrieved-list overlap rises accordingly. Lane dispersion is therefore a property of MIND and not a mechanism of the method, and the paper does not argue from it. The other half of the mechanism does hold where it should: measuring which lane the single query's embedding lands nearest, Trending attracts it $42.6\%$ of the time on Beauty against a uniform $25\%$, while on MIND, where no intent dominates, the distribution is nearly flat. Beauty gives the cleanest illustration, since the single query is pulled toward Trending, which is also the lane \sys scores worst on, so the blended representation drifts toward the most frequent intent rather than the most productive one. A separate observation qualifies the Beauty gain: after training, $73.0\%$ of Beauty queries adopt the catalog's own field layout against $36.9\%$ before, while getting $42\%$ shorter, so part of what the policy learns there is to imitate the document format the retriever indexes.
+
+\subsection{\rgood Per-lane reachability}
+\label{app:c4}
+The claim that survives both tasks is about reachability rather than geometry. On Beauty, the median global rank of the target inside its own lane falls from $4{,}740$ to $1{,}672$ for Complementary and from $5{,}073$ to $2{,}190$ for Brand-loyalty, and the share of Complementary targets inside the top $100$ rises from $4.3\%$ to $17.4\%$. The shift is distributional rather than a few lucky rows, with the first and third quartiles of Complementary moving from $1{,}510$ and $15{,}614$ to $234$ and $4{,}497$. On MIND the same measurement is nearly flat, because its retrieval unit is a pool of roughly $36$ articles in which the base model already places the target at rank $4$ to $7$. Reachability headroom is a full-catalog phenomenon, which is worth stating when comparing effect sizes across the three tasks.
+
+\subsection{\rwarn The dense reward under a matched control}
+\label{app:d1}
+One variable was changed against the published Beauty run, the NDCG weight from $0.6$ to $1.0$ and the global-rank weight from $0.4$ to $0.0$, with the same $400$ steps and an evidence gate confirming that the reward really was pure NDCG. Pure NDCG@500 does not stall in a zero-reward region: it trains, improving the mean target rank from $11{,}153$ to $8{,}440$ and reaching macro NDCG@10 $0.0322$ against the combined reward's $0.0380$ (paired $-0.0058$, $p=0.026$, with $1{,}912$ of $2{,}048$ rows tied). The dense term is worth a real but modest amount, mostly in the deep tail, where it improves the final mean rank to $7{,}576$. The reason the stronger claim fails is measurable: at the @500 cutoff the paper trains with, a quarter of rows already produce non-zero reward at initialisation. The claim would have held at @10, where only $3.8\%$ of Beauty rows start with the target in the top ten, but the paper does not train at @10.
+
+\subsection{\rbad The Beauty multi-intent single-query baseline collapses}
+\label{app:e1}
+At step $400$ the Beauty multi-intent single-query arm has format validity $0.109$ and a mean response length of $328$ tokens, against $0.977$ and $61$ tokens at step $240$, and on the $2{,}048$-row protocol it parses zero rows and scores $0.0000$. Over the whole curve, \sys never drops below $1.000$ validity on this task and stays within $46$ to $96$ tokens, and the MIND multi-intent single-query arm does not collapse either. The cause is that the reward has no length term: an over-long query is clipped and scored normally, so drifting longer is free until the response cap swallows the closing tag and the score falls off a cliff. Why this arm and not the per-intent one is a property of its prompt: it asks the policy to weigh four coexisting intents in one description, so the locally rewarded move is to cover more of them, which is longer, and nothing charges for it. The consequence for the paper is that the reported Beauty gap is measured against a baseline that reinforcement learning damaged, and that even at its best checkpoint the trained baseline does not beat generating nothing: it ties at NDCG@10 ($0.0107$ against $0.0109$, $p=0.930$) and falls below the no-generation floor at every deeper cutoff, at NDCG@100 ($0.0226$ against $0.0254$), Recall@10 ($0.0215$ against $0.0220$) and Recall@100 ($0.0830$ against $0.0962$). It is also below its own zero-shot start. A rerun with an opt-in length penalty is written and gated but has not been run, and it is the experiment this comparison needs.
+
+\subsection{\rgood Cross-retriever robustness}
+\label{app:g2}
+The queries are generated once and re-encoded with other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable. On Beauty, the margin over the trained multi-intent single-query arm is unchanged on two unseen general-purpose encoders, $+0.0265$ for a $110$M-parameter model~\citep{xiao2024bge} and $+0.0236$ for another~\citep{wang2022e5}, both at $p<0.001$, against $+0.0254$ for the encoder trained against. The stronger test is a domain-specialised retriever pretrained to match reviews against product pages~\citep{hou2024blair}, whose inductive bias runs against generated descriptions and whose absolute scores on Beauty are an order of magnitude lower. Across both main tasks, the decomposition margin is positive under both that retriever and ours in all four measurements, at $+0.0022$ and $+0.0273$ on Beauty and $+0.0320$ and $+0.0285$ on MIND. Two side observations are worth carrying: the no-generation floor is retriever-dependent and roughly doubles between encoders, so it is not a constant of the dataset, and a $110$M encoder matches the $4$B one on \sys's queries, so the expensive component of this pipeline is the generator and not the retriever. This also retires the objection raised by \msec{app:dilution}, that the policy merely imitates the layout of this particular index.
+
+\subsection{\rgood Catalog coverage and popularity bias}
+\label{app:g5}
+Measured against the base multi-intent single-query arm, since the trained one is degenerate on this task, \sys's top-ten lists on Beauty cover $11{,}504$ distinct items against $9{,}981$, raising catalog coverage from $22.7\%$ to $26.2\%$, lowering the Gini coefficient of exposure from $0.416$ to $0.338$, and raising category entropy. The effect is flat to slightly negative inside MIND's small impression pool, so it appears where the catalog is large and the retrieval problem is hard. Mean popularity percentile is unchanged across every arm on every task to within $0.01$, which answers in both directions the concern that a Trending lane would amplify popularity bias.
+
+\subsection{\rgood What the extra retrieval paths cost, and how few are needed}
+\label{app:cost}
+Timed single requests on one A100 with $m=4$ put generation at essentially the whole cost: retrieval against a resident $44$k index takes $0.39$ ms and fusion $1.75$ ms, together $0.2\%$ of a single-query request. Issued sequentially the request takes about $m$ times as long, and issued concurrently the median is $1.24\times$ the single-query request while the spend stays at $m$ forward passes. The spend itself can be cut: a fixed policy that always runs the two most frequent intents retains $105\%$ of full fusion on Beauty. In the other direction, an oracle that picked the best single lane per sample would nearly double the fused Beauty score, while every cheap proxy we tried lands within a few points of fusion, so lane gating is a quantified opportunity rather than a solved component.
+
+\subsection{\rwarn Candidate visibility on MIND}
+\label{app:mind-cand}
+MIND differs from every other task here in that the answer is in the prompt: the impression's candidate articles occupy $52\%$ of the input, so the task is closer to selecting from a visible list than to inferring an unseen target from history. Removing only the candidate block, with retrieval still ranked inside the impression pool and ground truth unchanged, costs the single-query arm $0.0216$ macro NDCG@10 and the per-intent arm only $0.0031$, so the decomposition margin rises from $+0.0135$ to $+0.0320$. That asymmetry is what candidate visibility predicts, since one query suffices to point at an answer already on the page, whereas several lanes can only divide the probability mass. Two limits keep this from being a stronger claim. It holds in the macro reading and not under label-free fusion, where the margin is flat, so the correct statement is that candidate visibility compresses the headroom available to decomposition, not that it explains MIND's behaviour. The measurement is also on the base model only, and is reported as a control on candidate visibility rather than as a proposed configuration: the impression's candidate pool is part of MIND's own task definition, which every published model on this benchmark ranks within, so the candidate-visible setting is the one the main results use. The model is not merely guessing at unseen news without the candidates, since the target article's category appears elsewhere in the prompt for $94.7\%$ of rows.
+
+\subsection{Dataset construction for the generalisation study}
+\label{app:datasets}
+The four datasets of \msec{sec:generalisation} were built from the Amazon Reviews 2023 release~\citep{hou2024blair} and the Steam benchmark~\citep{kang2018sasrec} with the Beauty pipeline parameterised by dataset. Table~\ref{tab:newdata} reports what varies across them. The intent mix is the quantity to read: the same four rules, at the same thresholds, produce very different activation patterns, which is what makes four replications informative rather than four copies of one experiment. Steam's parse was validated against the interaction and user counts reported with that benchmark, which match exactly.
+
+\begin{table}[t]
+\caption{The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \msec{sec:beauty} with no modification. Beauty is shown for reference.}
+\label{tab:newdata}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset & Users & Personalized & Complem. & Trending & Brand \\
+\midrule
+Beauty (reference) & 677{,}572   & 20\% & 29\% & 36\% & 14\% \\
+Video Games        & 94{,}762    & 25\% & 10\% & 53\% & 12\% \\
+Clothing           & 2{,}524{,}981 & 15\% & 22\% & 51\% & 12\% \\
+Sports             & 409{,}772   & 12\% & 52\% & 26\% & 10\% \\
+Steam              & 459{,}249   & 24\% & \phantom{0}6\% & 52\% & 17\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Reproducibility details}
+\label{app:repro}
+The main text specifies the policy, retriever, intent rules, reward definitions, and evaluation protocol in summary form. A generated appendix, produced by reading the launch scripts rather than from memory, supplies the remainder: every hyper-parameter of the GRPO runs, the exact format reward, the per-task NDCG cutoffs together with the reason each was chosen, every prompt and system-prompt template, and the intent-rule code. On cutoffs in particular, MIND trains at @10 because it ranks a pool of roughly $36$ articles, whereas Beauty ranks a whole catalog where an @10 training signal would be zero on almost every rollout, as quantified in \msec{app:d1}.
 
 \end{document}

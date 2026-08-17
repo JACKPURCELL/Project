@@ -29,6 +29,9 @@ INTENTS = ["personalized", "complementary", "trending", "brand_loyalty"]
 BASE = "Qwen/Qwen3-4B-Instruct-2507"
 
 
+METRICS = ("ndcg10", "ndcg100", "recall10", "recall100")
+
+
 def ndcg_at_k(ranks: np.ndarray, n_pos: int, k: int) -> float:
     hits = ranks[ranks <= k]
     if hits.size == 0:
@@ -36,6 +39,17 @@ def ndcg_at_k(ranks: np.ndarray, n_pos: int, k: int) -> float:
     dcg = float(np.sum(1.0 / np.log2(hits + 1.0)))
     ideal = sum(1.0 / math.log2(i + 2.0) for i in range(min(n_pos, k)))
     return dcg / ideal if ideal > 0 else 0.0
+
+
+def all_metrics(ranks: np.ndarray) -> dict[str, float]:
+    """Every row here has exactly one target, so the rank determines all four numbers.
+
+    The rank itself is what gets stored per row — an earlier version kept only NDCG@10, and a
+    zero there is any rank past 10, so @100 could not be recovered without regenerating.
+    """
+    n = len(ranks)
+    return {"ndcg10": ndcg_at_k(ranks, n, 10), "ndcg100": ndcg_at_k(ranks, n, 100),
+            "recall10": float(np.mean(ranks <= 10)), "recall100": float(np.mean(ranks <= 100))}
 
 
 def _load(prefix: str, kind: str) -> pd.DataFrame:
@@ -72,6 +86,8 @@ def sample_rows(prefix: str, arm: str, n: int, seed: int):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prefix", required=True)
+    ap.add_argument("--index-prefix", default=None,
+                    help="catalogue index to rank against; defaults to --prefix")
     ap.add_argument("--arm", choices=["perintent", "single"], required=True)
     ap.add_argument("--checkpoint", default=BASE)
     ap.add_argument("--label", required=True)
@@ -116,7 +132,9 @@ def main() -> None:
     parsed = [bool(q) for q in queries]
     print(f"parse {np.mean(parsed):.3f}", flush=True)
 
-    idx = ROOT / f"data/processed/{a.prefix}_qwen3_embedding_4b"
+    # Truncated-history variants carry their own row prefix but share the original catalogue,
+    # so which rows to read and which index to rank against have to be separable.
+    idx = ROOT / f"data/processed/{a.index_prefix or a.prefix}_qwen3_embedding_4b"
     ids = np.load(idx / "item_ids.npy", allow_pickle=False)
     pos = {str(x): i for i, x in enumerate(ids.tolist())}
     emb = np.load(idx / "item_embeddings.npy", mmap_mode="r")
@@ -146,7 +164,7 @@ def main() -> None:
                 continue
             s = S[j]
             tr = np.array(sorted(1 + int((s > s[pos[t]]).sum().item()) for t in tgt), np.int64)
-            v10 = ndcg_at_k(tr, len(tr), 10)
+            mv = all_metrics(tr)
             # A single-query row stands in for every intent that fired on that purchase, so it is
             # credited to each of them — the same attribution the paper's per-intent column for
             # the single-query arm uses. A per-intent row belongs to exactly one.
@@ -154,15 +172,24 @@ def main() -> None:
                 if str(df["intent"].iloc[i]) == "single" else [str(df["intent"].iloc[i])]
             key = f'{g.get("user_id")}|{g.get("target_item")}'
             for lab in labels:
-                per.setdefault(str(lab), []).append(v10)
+                per.setdefault(str(lab), []).append(mv)
             rowvals.append({"key": key, "intent": str(df["intent"].iloc[i]),
-                            "labels": ",".join(str(x) for x in labels), "ndcg10": v10})
+                            "labels": ",".join(str(x) for x in labels),
+                            "rank": int(tr[0]), "query": queries[i], **mv})
         del S
 
-    macro = float(np.mean([np.mean(v) for v in per.values()])) if per else 0.0
+    def macro_of(m: str) -> float:
+        return float(np.mean([np.mean([x[m] for x in v]) for v in per.values()])) if per else 0.0
+
     out = {"label": a.label, "prefix": a.prefix, "arm": a.arm, "checkpoint": a.checkpoint,
-           "parse": float(np.mean(parsed)), "macro_ndcg10": macro,
-           "per_intent": {k: float(np.mean(v)) for k, v in sorted(per.items())},
+           "parse": float(np.mean(parsed)),
+           # `macro_ndcg10` is kept under its old name so every existing reader still works.
+           "macro_ndcg10": macro_of("ndcg10"),
+           **{f"macro_{m}": macro_of(m) for m in METRICS},
+           "per_intent": {k: float(np.mean([x["ndcg10"] for x in v]))
+                          for k, v in sorted(per.items())},
+           "per_intent_all": {k: {m: float(np.mean([x[m] for x in v])) for m in METRICS}
+                              for k, v in sorted(per.items())},
            "n": {k: len(v) for k, v in sorted(per.items())}}
     p = ROOT / f"results/rebuttal/transfer_{a.prefix}__{a.label}.json"
     p.parent.mkdir(parents=True, exist_ok=True)

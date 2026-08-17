@@ -3,17 +3,46 @@
   "prefix": "st",
   "arm": "perintent",
   "checkpoint": "Qwen/Qwen3-4B-Instruct-2507",
-  "parse": 1.0,
-  "macro_ndcg10": 0.19088129936314047,
+  "parse": 0.9997732426303855,
+  "macro_ndcg10": 0.1928986146965808,
+  "macro_ndcg100": 0.21045339976989402,
+  "macro_recall10": 0.23397759188056153,
+  "macro_recall100": 0.32408282417807516,
   "per_intent": {
-    "brand_loyalty": 0.2086985980354346,
-    "complementary": 0.2636855505801923,
-    "personalized": 0.15140980602036697,
-    "trending": 0.139731242816568
+    "brand_loyalty": 0.2089827511057197,
+    "complementary": 0.26769273237050084,
+    "personalized": 0.1562894547477069,
+    "trending": 0.13862952056239564
+  },
+  "per_intent_all": {
+    "brand_loyalty": {
+      "ndcg10": 0.2089827511057197,
+      "ndcg100": 0.22635927158664076,
+      "recall10": 0.2577854671280277,
+      "recall100": 0.35034602076124566
+    },
+    "complementary": {
+      "ndcg10": 0.26769273237050084,
+      "ndcg100": 0.2835243574133192,
+      "recall10": 0.3125948406676783,
+      "recall100": 0.3915022761760243
+    },
+    "personalized": {
+      "ndcg10": 0.1562894547477069,
+      "ndcg100": 0.17535392994231058,
+      "recall10": 0.1914257228315055,
+      "recall100": 0.29112662013958124
+    },
+    "trending": {
+      "ndcg10": 0.13862952056239564,
+      "ndcg100": 0.15657604013730547,
+      "recall10": 0.17410433689503457,
+      "recall100": 0.2633563796354494
+    }
   },
   "n": {
     "brand_loyalty": 1156,
-    "complementary": 660,
+    "complementary": 659,
     "personalized": 1003,
     "trending": 1591
   }

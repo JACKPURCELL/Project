@@ -1,0 +1,22 @@
+{
+  "label": "sptrained",
+  "prefix": "sp",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/sp_multi_intent_merged_step400",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.013238633864234725,
+  "fused_ndcg100": 0.02844117900451911,
+  "fused_recall10": 0.0283203125,
+  "fused_recall100": 0.10595703125,
+  "fused_hr10": 0.0283203125,
+  "single_ndcg10": 0.009917581796034016,
+  "single_ndcg100": 0.02117349300102685,
+  "single_recall10": 0.02294921875,
+  "single_recall100": 0.08154296875,
+  "single_hr10": 0.02294921875,
+  "concat_ndcg10": 0.0016239660362398782,
+  "concat_ndcg100": 0.007585052952415115,
+  "concat_recall10": 0.00390625,
+  "concat_recall100": 0.03564453125,
+  "concat_hr10": 0.00390625
+}

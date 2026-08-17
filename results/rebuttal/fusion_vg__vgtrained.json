@@ -1,0 +1,22 @@
+{
+  "label": "vgtrained",
+  "prefix": "vg",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/vg_multi_intent_merged_step400",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.010568331194951503,
+  "fused_ndcg100": 0.023677521312786914,
+  "fused_recall10": 0.02197265625,
+  "fused_recall100": 0.09130859375,
+  "fused_hr10": 0.02197265625,
+  "single_ndcg10": 0.010578987095851066,
+  "single_ndcg100": 0.022024388009058316,
+  "single_recall10": 0.01953125,
+  "single_recall100": 0.07958984375,
+  "single_hr10": 0.01953125,
+  "concat_ndcg10": 0.001673371321112615,
+  "concat_ndcg100": 0.00489163674654772,
+  "concat_recall10": 0.00390625,
+  "concat_recall100": 0.02099609375,
+  "concat_hr10": 0.00390625
+}
