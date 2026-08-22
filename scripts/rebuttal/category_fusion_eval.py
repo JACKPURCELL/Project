@@ -96,9 +96,21 @@ def main() -> None:
     ap.add_argument("--label", required=True)
     ap.add_argument("--n-rows", type=int, default=2048)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--fusion", default="rrf60")
+    ap.add_argument("--fusion", default="rrf60",
+                    help="comma-separated list of fusion strategies. Generation and retrieval are "
+                         "the expensive steps and are shared across them, so asking for all five "
+                         "costs no more than asking for one. The first one keeps the flat "
+                         "`fused_*` output keys, so existing consumers are unaffected.")
     ap.add_argument("--gpu-mem", type=float, default=0.35)
     ap.add_argument("--max-tokens", type=int, default=400)
+    ap.add_argument("--temperature", type=float, default=0.0,
+                    help="0.0 is the published protocol and every table's number. A positive value "
+                         "draws a second, different pass over the same rows, which is what best-of-k "
+                         "over passes is built from.")
+    ap.add_argument("--gen-seed", type=int, default=None,
+                    help="vLLM's seed. Defaults to --seed. Kept separate because --seed also picks "
+                         "which test rows are sampled, and a second pass has to keep the same rows "
+                         "while changing the sampling.")
     a = ap.parse_args()
 
     import fusion as F
@@ -133,9 +145,13 @@ def main() -> None:
     from vllm import LLM, SamplingParams
     tok = AutoTokenizer.from_pretrained(a.checkpoint)
     prompts = [tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True) for m in msgs]
+    gen_seed = a.seed if a.gen_seed is None else a.gen_seed
     llm = LLM(model=a.checkpoint, dtype="bfloat16", gpu_memory_utilization=a.gpu_mem,
-              max_model_len=4096, enforce_eager=True, seed=a.seed)
-    gen = llm.generate(prompts, SamplingParams(temperature=0.0, max_tokens=a.max_tokens))
+              max_model_len=4096, enforce_eager=True, seed=gen_seed)
+    gen = llm.generate(prompts, SamplingParams(
+        temperature=a.temperature, max_tokens=a.max_tokens,
+        top_p=1.0 if a.temperature == 0 else 0.95,
+        seed=gen_seed if a.temperature > 0 else None))
     texts = [g.outputs[0].text for g in gen]
     del llm
 
@@ -191,6 +207,8 @@ def main() -> None:
     gts = [json.loads(x["ground_truth"]) for x in df["reward_model"]]
     tgt_idx = [pos.get(str(g.get("target_item"))) for g in gts]
 
+    hows = [h.strip() for h in a.fusion.split(",") if h.strip()]
+
     rows = []
     for i in range(len(df)):
         ti = tgt_idx[i]
@@ -198,25 +216,33 @@ def main() -> None:
             continue
         lanes = [lists[k] for k, (r, it) in enumerate(jobs)
                  if r == i and it in INTENTS and k in lists]
-        rank_f = 0
-        if lanes:
-            fused = F.fuse([(l[0], l[1]) for l in lanes], a.fusion, TOP)
-            fused_ids = fused[0] if isinstance(fused, tuple) else fused
-            h = np.where(np.asarray(fused_ids) == ti)[0]
-            rank_f = int(h[0]) + 1 if h.size else 0
+        row = {"key": df["key"].iloc[i]}
+        for how in hows:                  # same lane lists, one fused ranking per strategy
+            rank_f = 0
+            if lanes:
+                fused = F.fuse([(l[0], l[1]) for l in lanes], how, TOP)
+                fused_ids = fused[0] if isinstance(fused, tuple) else fused
+                h = np.where(np.asarray(fused_ids) == ti)[0]
+                rank_f = int(h[0]) + 1 if h.size else 0
+            row[f"rank_fused_{how}"] = rank_f
+        row["rank_fused"] = row[f"rank_fused_{hows[0]}"]
         def rank_of(arm: str) -> int:
             k = next((k for k, (r, it) in enumerate(jobs) if r == i and it == arm), None)
             if k not in lists:
                 return 0
             h = np.where(lists[k][0] == ti)[0]
             return int(h[0]) + 1 if h.size else 0
-        rows.append({"key": df["key"].iloc[i], "rank_fused": rank_f,
-                     "rank_single": rank_of("single"), "rank_concat": rank_of("concat")})
+        row["rank_single"] = rank_of("single")
+        row["rank_concat"] = rank_of("concat")
+        rows.append(row)
 
     R = pd.DataFrame(rows)
     out = {"label": a.label, "prefix": a.prefix, "checkpoint": a.checkpoint,
-           "fusion": a.fusion, "n": len(R)}
-    for name, col in (("fused", "rank_fused"), ("single", "rank_single"), ("concat", "rank_concat")):
+           "fusion": hows[0], "fusion_all": hows, "n": len(R),
+           "temperature": a.temperature, "gen_seed": gen_seed}
+    arms = [("fused", "rank_fused"), ("single", "rank_single"), ("concat", "rank_concat")]
+    arms += [(f"fused_{how}", f"rank_fused_{how}") for how in hows]
+    for name, col in arms:
         if col not in R:
             continue
         out[f"{name}_ndcg10"] = float(np.mean([ndcg_at_k(r, 10) for r in R[col]]))

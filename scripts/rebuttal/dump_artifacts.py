@@ -48,15 +48,26 @@ def build_lane_prompts(task: str, sample, mode: str, intents: list[str]):
 
 
 def generate(checkpoint: str, messages_list, max_model_len: int, gpu_mem: float,
-             max_tokens: int, temperature: float, seed: int, n: int = 1, tp: int = 1):
-    """Returns `n` (text, truncated) pairs per prompt, flattened prompt-major."""
+             max_tokens: int, temperature: float, seed: int, n: int = 1, tp: int = 1,
+             max_num_seqs: int = 0):
+    """Returns `n` (text, truncated) pairs per prompt, flattened prompt-major.
+
+    `max_num_seqs` caps vLLM's concurrency. It exists for Qwen3-30B-A3B, a 128-expert MoE that runs
+    away into the token cap on most rows once a few hundred sequences are in flight: on identical
+    prompts and identical settings, 0/128 hit the cap and 448/512 did, with queue depth the only
+    difference. Greedy decoding is supposed to be batch-invariant, so this is a kernel defect —
+    vLLM reports no tuned fused-MoE config for E=128,N=384 on A100 — and it is silent, since the
+    runaway generations still parse often enough to look healthy. 0 keeps vLLM's default, which is
+    what every dense-model run here uses.
+    """
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     tok = AutoTokenizer.from_pretrained(checkpoint)
     prompts = [tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True)
                for m in messages_list]
     llm = LLM(model=checkpoint, dtype="bfloat16", gpu_memory_utilization=gpu_mem,
-              max_model_len=max_model_len, enforce_eager=True, tensor_parallel_size=tp, seed=seed)
+              max_model_len=max_model_len, enforce_eager=True, tensor_parallel_size=tp, seed=seed,
+              **({"max_num_seqs": max_num_seqs} if max_num_seqs else {}))
     sp = SamplingParams(temperature=temperature, top_p=1.0 if temperature == 0 else 0.95,
                         max_tokens=max_tokens, n=n,
                         seed=seed if temperature > 0 else None)
@@ -123,6 +134,8 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=384)
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=0, help="sampling seed (B2 runs 3 of these)")
+    ap.add_argument("--max-num-seqs", type=int, default=0,
+                    help="cap vLLM concurrency; see generate(). 0 = vLLM default")
     ap.add_argument("--tp", type=int, default=1, help="vLLM tensor-parallel size")
     ap.add_argument("--limit", type=int, default=0, help="pilot: cap the sampled rows")
     ap.add_argument("--expect-macro", type=float, default=0.0,
@@ -156,7 +169,7 @@ def main() -> None:
         m = args.n_lanes or len(intents)
         jobs0, msgs = build_lane_prompts(args.task, sample, "singlemulti", intents)
         gen = generate(args.checkpoint, msgs, cfg["max_model_len"], args.gpu_mem,
-                       args.max_tokens, args.temperature or 1.0, args.seed, n=m, tp=args.tp)
+                       args.max_tokens, args.temperature or 1.0, args.seed, n=m, tp=args.tp, max_num_seqs=args.max_num_seqs)
         queries = [C.parse_query(args.task, t) for t, _ in gen]
         trunc = [tr for _, tr in gen]
         jobs = [(i, f"t{j}", gi * m + j) for (i, _lane, gi) in jobs0 for j in range(m)]
@@ -174,7 +187,7 @@ def main() -> None:
                 order.append(msgs_i)
             jobs0.append((i, uniq[key]))
         gen = generate(args.checkpoint, order, cfg["max_model_len"], args.gpu_mem,
-                       max(args.max_tokens, 768), args.temperature, args.seed, tp=args.tp)
+                       max(args.max_tokens, 768), args.temperature, args.seed, tp=args.tp, max_num_seqs=args.max_num_seqs)
         lists = [C.parse_query_list(t, m) for t, _ in gen]
         queries = [q for lst in lists for q in lst]
         trunc = [tr for (_, tr) in gen for _ in range(m)]
@@ -202,7 +215,7 @@ def main() -> None:
                   f'retrieval description"}}\n</answer>'}]
                 for q in comp_rows]
         gen = generate(args.checkpoint, msgs, cfg["max_model_len"], args.gpu_mem,
-                       args.max_tokens, args.temperature, args.seed, tp=args.tp)
+                       args.max_tokens, args.temperature, args.seed, tp=args.tp, max_num_seqs=args.max_num_seqs)
         comp = {q: C.parse_query(args.task, t) or q for q, (t, _) in zip(comp_rows, gen)}
         # Emit all three lanes for every row, so the pipeline is scorable both under oracle
         # routing (like the paper's table) and under A1's label-free fusion.
@@ -218,7 +231,7 @@ def main() -> None:
         jobs, msgs = build_lane_prompts(args.task, sample, args.mode, intents)
         print(f"  {len(jobs)} (row,lane) pairs -> {len(msgs)} unique generations", flush=True)
         gen = generate(args.checkpoint, msgs, cfg["max_model_len"], args.gpu_mem,
-                       args.max_tokens, args.temperature, args.seed, tp=args.tp)
+                       args.max_tokens, args.temperature, args.seed, tp=args.tp, max_num_seqs=args.max_num_seqs)
         queries = [C.parse_query(args.task, t) for t, _ in gen]
         trunc = [tr for _, tr in gen]
         print(f"  gen done in {time.time()-t0:.0f}s; parse rate "

@@ -1,0 +1,7 @@
+
+sp  fusion=zmax  n=2,048
+arm                                               R@5      N@5     R@10     N@10    R@100      MRR
+pass 1 (greedy, = the tables)                  0.0166   0.0091   0.0288   0.0130   0.1060   0.0115
+pass 2 (sampled)                               0.0151   0.0084   0.0273   0.0122   0.1064   0.0109
+oracle best-of-2  [label-conditioned]          0.0186   0.0103   0.0322   0.0146   0.1152   0.0128
+pass 2 newly puts in top-5: 4 | pass 2 would have lost: 7

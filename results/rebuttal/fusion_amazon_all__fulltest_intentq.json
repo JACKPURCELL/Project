@@ -1,0 +1,22 @@
+{
+  "label": "fulltest_intentq",
+  "prefix": "amazon_all",
+  "checkpoint": "checkpoints/amazon_multi_intent_400step/global_step_400/actor/merged_hf",
+  "fusion": "rrf60",
+  "n": 2048,
+  "fused_ndcg10": 0.008084339086713405,
+  "fused_ndcg100": 0.015328341623046974,
+  "fused_recall10": 0.0166015625,
+  "fused_recall100": 0.0556640625,
+  "fused_hr10": 0.0166015625,
+  "single_ndcg10": 0.006057782678371962,
+  "single_ndcg100": 0.011953855201419568,
+  "single_recall10": 0.01220703125,
+  "single_recall100": 0.04296875,
+  "single_hr10": 0.01220703125,
+  "concat_ndcg10": 0.0019878985053542976,
+  "concat_ndcg100": 0.006269467908146941,
+  "concat_recall10": 0.00390625,
+  "concat_recall100": 0.0263671875,
+  "concat_hr10": 0.00390625
+}

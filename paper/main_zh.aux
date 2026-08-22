@@ -31,57 +31,51 @@
 \citation{zhang2025qwen3emb}
 \citation{shao2024deepseekmath}
 \citation{jarvelin2002cumulated}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 两个任务上被标注行为的分布。份额是对已标注行(而非样本)统计的,因为一个样本若触发多条规则会产生多行(\S  \kern 0.08em\ref {app:f1})。}}{4}{table.1}\protected@file@percent }
-\newlabel{tab:intent-dist}{{1}{4}{两个任务上被标注行为的分布。份额是对已标注行(而非样本)统计的,因为一个样本若触发多条规则会产生多行(\msec {app:f1})。}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 两个任务上被标注行为的分布。份额是对已标注行(而非样本)统计的,因为一个样本若触发多条规则会产生多行。}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:intent-dist}{{1}{4}{两个任务上被标注行为的分布。份额是对已标注行(而非样本)统计的,因为一个样本若触发多条规则会产生多行。}{table.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}策略与 GRPO 训练}{4}{subsection.3.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}稠密检索奖励}{4}{subsection.3.4}\protected@file@percent }
 \citation{ni2019justifying}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Amazon Beauty,全目录逐意图 NDCG@10 及意图宏平均。}}{5}{table.2}\protected@file@percent }
-\newlabel{tab:beauty}{{2}{5}{Amazon Beauty,全目录逐意图 NDCG@10 及意图宏平均。}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 主结果。Beauty 各列给出逐意图与意图宏平均的 NDCG@10;最后四列在完全相同的协议下给出 \S  \kern 0.08em\ref {sec:generalisation} 各复现数据集的 MACRO NDCG@10,其 NDCG@100 与 Recall 见 \S  \kern 0.08em\ref {app:recall}。MACRO 在每意图 $512$ 行的平衡采样上对四个意图等权,因此没有任何臂能靠只服务高频意图赢下该列;\S  \kern 0.08em\ref {app:recr1} 给出同一批行在自然意图频率下的结果。两个混合臂的区别在 prompt 而不在检索次数:\emph  {通用}要求一条不含意图信息的下一次购买查询,而\emph  {四意图同一 prompt}把四段意图描述折进一条查询、只检索一次,后者才是分解必须击败的对象。Beauty 各行来自 \S  \kern 0.08em\ref {app:a1} 的同一次 dump,在各意图自己的测试子集上打分。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:beauty}{{2}{5}{主结果。Beauty 各列给出逐意图与意图宏平均的 NDCG@10;最后四列在完全相同的协议下给出 \msec {sec:generalisation} 各复现数据集的 MACRO NDCG@10,其 NDCG@100 与 Recall 见 \msec {app:recall}。MACRO 在每意图 $512$ 行的平衡采样上对四个意图等权,因此没有任何臂能靠只服务高频意图赢下该列;\msec {app:recr1} 给出同一批行在自然意图频率下的结果。两个混合臂的区别在 prompt 而不在检索次数:\emph {通用}要求一条不含意图信息的下一次购买查询,而\emph {四意图同一 prompt}把四段意图描述折进一条查询、只检索一次,后者才是分解必须击败的对象。Beauty 各行来自 \msec {app:a1} 的同一次 dump,在各意图自己的测试子集上打分。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}{table.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {4}任务一:Amazon Beauty 下一次购买推荐}{5}{section.4}\protected@file@percent }
 \newlabel{sec:beauty}{{4}{5}{任务一:Amazon Beauty 下一次购买推荐}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}任务定义}{5}{subsection.4.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}意图设计}{5}{subsection.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}结果}{5}{subsection.4.3}\protected@file@percent }
 \citation{wu2020mind}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces MIND,单一协议下的逐意图 NDCG@10:每意图 512 个样本、seed 42、逐意图真值、严格解析器。单查询 arm 每次曝光只产出一条查询,再对每个意图各自的目标打分。}}{6}{table.3}\protected@file@percent }
-\newlabel{tab:mind}{{3}{6}{MIND,单一协议下的逐意图 NDCG@10:每意图 512 个样本、seed 42、逐意图真值、严格解析器。单查询 arm 每次曝光只产出一条查询,再对每个意图各自的目标打分。}{table.3}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}任务二:MIND 新闻推荐}{6}{section.5}\protected@file@percent }
 \newlabel{sec:mind}{{5}{6}{任务二:MIND 新闻推荐}{section.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.1}任务定义}{6}{subsection.5.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.2}意图设计}{6}{subsection.5.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.3}结果}{6}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces MIND,单一协议下的逐意图 NDCG@10:每意图 512 个样本、seed 42、逐意图真值、严格解析器。单查询 arm 每次曝光只产出一条查询,再对每个意图各自的目标打分。}}{7}{table.3}\protected@file@percent }
+\newlabel{tab:mind}{{3}{7}{MIND,单一协议下的逐意图 NDCG@10:每意图 512 个样本、seed 42、逐意图真值、严格解析器。单查询 arm 每次曝光只产出一条查询,再对每个意图各自的目标打分。}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 无标签协议:任何环节都不读意图标签。\emph  {融合}生成全部通道再融合列表;\emph  {单查询}是从同一上下文出发的一条查询、一次检索;\emph  {不生成}是地板,即把原始上下文块直接当查询。每一行都用同一个固定融合策略,而不是各任务取最好,因为按任务挑选会把这个协议本要去掉的调参又放回来。$\Delta $ 是融合减单查询。每格 $2{,}048$ 个事件。$^{\dagger }$Beauty 的单查询臂是单独训练的那个策略,即 \S  \kern 0.08em\ref {app:e1} 中崩塌的基线,这也是为什么只有它的地板高于自己的单查询行;其余数据集的单查询臂是同一份权重换 prompt,因此那里的 $\Delta $ 在权重固定下隔离了路径数量。}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:labelfree}{{4}{7}{无标签协议:任何环节都不读意图标签。\emph {融合}生成全部通道再融合列表;\emph {单查询}是从同一上下文出发的一条查询、一次检索;\emph {不生成}是地板,即把原始上下文块直接当查询。每一行都用同一个固定融合策略,而不是各任务取最好,因为按任务挑选会把这个协议本要去掉的调参又放回来。$\Delta $ 是融合减单查询。每格 $2{,}048$ 个事件。$^{\dagger }$Beauty 的单查询臂是单独训练的那个策略,即 \msec {app:e1} 中崩塌的基线,这也是为什么只有它的地板高于自己的单查询行;其余数据集的单查询臂是同一份权重换 prompt,因此那里的 $\Delta $ 在权重固定下隔离了路径数量。}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}无需意图标签的服务}{7}{section.6}\protected@file@percent }
+\newlabel{sec:labelfree}{{6}{7}{无需意图标签的服务}{section.6}{}}
 \citation{hou2024blair}
 \citation{kang2018sasrec}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 五个序列推荐数据集上的泛化,四个指标全列。各行是四个行为意图上的 MACRO,采用与表~\ref {tab:beauty} 相同的 oracle 路由协议。Beauty 是被迁移策略的来源,因此它的迁移行不适用。}}{7}{table.4}\protected@file@percent }
-\newlabel{tab:generalisation}{{4}{7}{五个序列推荐数据集上的泛化,四个指标全列。各行是四个行为意图上的 MACRO,采用与表~\ref {tab:beauty} 相同的 oracle 路由协议。Beauty 是被迁移策略的来源,因此它的迁移行不适用。}{table.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}跨推荐数据集的泛化}{7}{section.6}\protected@file@percent }
-\newlabel{sec:generalisation}{{6}{7}{跨推荐数据集的泛化}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}设定}{7}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}结果}{7}{subsection.6.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 表~\ref {tab:generalisation} 的差分行。在两个 arm 都打过分的购买上做配对 bootstrap,$10{,}000$ 次重采样,每格 $n \approx 2{,}000$。逐意图 arm 在配对前先按购买折叠成一个值。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}}{8}{table.5}\protected@file@percent }
-\newlabel{tab:generalisation-deltas}{{5}{8}{表~\ref {tab:generalisation} 的差分行。在两个 arm 都打过分的购买上做配对 bootstrap,$10{,}000$ 次重采样,每格 $n \approx 2{,}000$。逐意图 arm 在配对前先按购买折叠成一个值。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}{table.5}{}}
-\citation{petrov2023dross}
-\citation{sun2019bert4rec}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 泛化数据集上的无标签协议:任何环节都不读取意图标签。四条通道从同一上下文生成、各自检索、融合成一个列表,再对真实发生的购买打分。\emph  {Concat} 是不生成的地板,即把原始上下文块直接当查询。每格 $2{,}048$ 次购买。}}{9}{table.6}\protected@file@percent }
-\newlabel{tab:generalisation-labelfree}{{6}{9}{泛化数据集上的无标签协议:任何环节都不读取意图标签。四条通道从同一上下文生成、各自检索、融合成一个列表,再对真实发生的购买打分。\emph {Concat} 是不生成的地板,即把原始上下文块直接当查询。每格 $2{,}048$ 次购买。}{table.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}消融实验}{9}{section.7}\protected@file@percent }
-\newlabel{sec:ablation}{{7}{9}{消融实验}{section.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 检索路径数与策略优化方式在 MACRO NDCG@10 上的消融。不生成那一行是上下文拼接基线。最后两行报告在另一因素固定于 {\sc  Intent-Q}\xspace  设置时,各因素各自的效应。}}{10}{table.7}\protected@file@percent }
-\newlabel{tab:ablation}{{7}{10}{检索路径数与策略优化方式在 MACRO NDCG@10 上的消融。不生成那一行是上下文拼接基线。最后两行报告在另一因素固定于 \sys 设置时,各因素各自的效应。}{table.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}分析}{10}{section.8}\protected@file@percent }
-\newlabel{sec:analysis}{{8}{10}{分析}{section.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}策略逐意图学到了什么}{10}{subsection.8.1}\protected@file@percent }
-\newlabel{sec:actions}{{8.1}{10}{策略逐意图学到了什么}{subsection.8.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}稠密奖励为什么有效}{10}{subsection.8.2}\protected@file@percent }
-\newlabel{sec:reward-analysis}{{8.2}{10}{稠密奖励为什么有效}{subsection.8.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 在三个未见过的 Amazon 类目上,重训与迁移的对比:只在 Beauty 上训练、零重训直接使用的策略,对在目标类目自身上训练的策略。在共有事件上做配对 bootstrap,$10{,}000$ 次重采样。$^{**}p<0.01$。}}{8}{table.5}\protected@file@percent }
+\newlabel{tab:transfer}{{5}{8}{在三个未见过的 Amazon 类目上,重训与迁移的对比:只在 Beauty 上训练、零重训直接使用的策略,对在目标类目自身上训练的策略。在共有事件上做配对 bootstrap,$10{,}000$ 次重采样。$^{**}p<0.01$。}{table.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}跨推荐数据集的泛化}{8}{section.7}\protected@file@percent }
+\newlabel{sec:generalisation}{{7}{8}{跨推荐数据集的泛化}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}分析}{8}{section.8}\protected@file@percent }
+\newlabel{sec:analysis}{{8}{8}{分析}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}策略逐意图学到了什么}{8}{subsection.8.1}\protected@file@percent }
+\newlabel{sec:actions}{{8.1}{8}{策略逐意图学到了什么}{subsection.8.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Beauty 上关于奖励构成的匹配对照。只改一个变量,NDCG 权重从 $0.6$ 到 $1.0$、全局排名权重从 $0.4$ 到 $0.0$;基座模型、数据、$400$ 步预算与评测完全相同,并有证据门确认运行中的奖励等于 NDCG 加格式项。测试列为 $2{,}048$ 行的 oracle 路由协议;MACRO N@10 的配对差为 $+0.0058$ $[+0.0007, +0.0110]$,$p=0.026$,其中 $1{,}912$ 行完全打平。}}{9}{table.6}\protected@file@percent }
+\newlabel{tab:reward}{{6}{9}{Beauty 上关于奖励构成的匹配对照。只改一个变量,NDCG 权重从 $0.6$ 到 $1.0$、全局排名权重从 $0.4$ 到 $0.0$;基座模型、数据、$400$ 步预算与评测完全相同,并有证据门确认运行中的奖励等于 NDCG 加格式项。测试列为 $2{,}048$ 行的 oracle 路由协议;MACRO N@10 的配对差为 $+0.0058$ $[+0.0007, +0.0110]$,$p=0.026$,其中 $1{,}912$ 行完全打平。}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}稠密奖励为什么有效}{9}{subsection.8.2}\protected@file@percent }
+\newlabel{sec:reward-analysis}{{8.2}{9}{稠密奖励为什么有效}{subsection.8.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}局限}{9}{section.9}\protected@file@percent }
+\newlabel{sec:limitations}{{9}{9}{局限}{section.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10}结论}{9}{section.10}\protected@file@percent }
+\newlabel{sec:conclusion}{{10}{9}{结论}{section.10}{}}
 \bibdata{main}
 \bibcite{acharya2025gloss}{{1}{2025}{{Acharya et~al.}}{{Acharya, Petrov, and Ziani}}}
 \bibcite{elkishky2023knnembed}{{2}{2023}{{El-Kishky et~al.}}{{El-Kishky, Markovich, Leung, Portman, Haghighi, and Xiao}}}
-\@writefile{toc}{\contentsline {section}{\numberline {9}局限}{11}{section.9}\protected@file@percent }
-\newlabel{sec:limitations}{{9}{11}{局限}{section.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {10}结论}{11}{section.10}\protected@file@percent }
-\newlabel{sec:conclusion}{{10}{11}{结论}{section.10}{}}
 \bibcite{gao2024langptune}{{3}{2024}{{Gao et~al.}}{{Gao, Zhou, Dai, and Joachims}}}
 \bibcite{hou2024blair}{{4}{2024}{{Hou et~al.}}{{Hou, Li, He, Yan, Chen, and McAuley}}}
 \bibcite{jarvelin2002cumulated}{{5}{2002}{{J{\"a}rvelin \& Kek{\"a}l{\"a}inen}}{{J{\"a}rvelin and Kek{\"a}l{\"a}inen}}}
@@ -104,45 +98,83 @@
 \bibcite{yang2025qwen3}{{22}{2025}{{Yang et~al.}}{{Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao, et~al.}}}
 \bibcite{zhang2025qwen3emb}{{23}{2025}{{Zhang et~al.}}{{Zhang, Li, Long, Zhang, Lin, Yang, Xie, Yang, Liu, Lin, Huang, and Zhou}}}
 \bibstyle{iclr2027_conference}
-\@writefile{toc}{\contentsline {section}{\numberline {A}附加实验、对照与负面结果}{13}{appendix.A}\protected@file@percent }
-\newlabel{app:rebuttal}{{A}{13}{附加实验、对照与负面结果}{appendix.A}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  服务时完全不读意图标签}{13}{subsection.A.1}\protected@file@percent }
-\newlabel{app:a1}{{A.1}{13}{\rgood 服务时完全不读意图标签}{subsection.A.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}{\normalfont  \bfseries  [\,!\,]}\xspace  两个不同的单查询 arm 用了同一个名字}{13}{subsection.A.2}\protected@file@percent }
-\newlabel{app:b4}{{A.2}{13}{\rwarn 两个不同的单查询 arm 用了同一个名字}{subsection.A.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}{\normalfont  \bfseries  [\,!\,]}\xspace  意图标签会共同触发,且没有裁决规则}{14}{subsection.A.3}\protected@file@percent }
-\newlabel{app:f1}{{A.3}{14}{\rwarn 意图标签会共同触发,且没有裁决规则}{subsection.A.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  贪心解码的可复现程度}{14}{subsection.A.4}\protected@file@percent }
-\newlabel{app:a3}{{A.4}{14}{\rgood 贪心解码的可复现程度}{subsection.A.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.5}{\normalfont  \bfseries  [\,!\,]}\xspace  收益中有多少根本不需要意图信息}{14}{subsection.A.5}\protected@file@percent }
-\newlabel{app:b2}{{A.5}{14}{\rwarn 收益中有多少根本不需要意图信息}{subsection.A.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.6}{\normalfont  \bfseries  [\,!\,]}\xspace  一次生成、多条检索器指令}{14}{subsection.A.6}\protected@file@percent }
-\newlabel{app:b3}{{A.6}{14}{\rwarn 一次生成、多条检索器指令}{subsection.A.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.7}{\normalfont  \bfseries  [\,!\,]}\xspace  结构性稀释是什么,不是什么}{14}{subsection.A.7}\protected@file@percent }
-\newlabel{app:dilution}{{A.7}{14}{\rwarn 结构性稀释是什么,不是什么}{subsection.A.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}附加实验、对照与负面结果}{11}{appendix.A}\protected@file@percent }
+\newlabel{app:rebuttal}{{A}{11}{附加实验、对照与负面结果}{appendix.A}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 任何环节都不读意图标签时的 MACRO NDCG@10,五种融合策略,以及同一批行上的 oracle 路由数字。\emph  {预算切分}给每条通道在返回列表中固定的份额。}}{12}{table.7}\protected@file@percent }
+\newlabel{tab:fusion-strategies}{{7}{12}{任何环节都不读意图标签时的 MACRO NDCG@10,五种融合策略,以及同一批行上的 oracle 路由数字。\emph {预算切分}给每条通道在返回列表中固定的份额。}{table.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  无标签协议下的融合策略}{12}{subsection.A.1}\protected@file@percent }
+\newlabel{app:a1}{{A.1}{12}{\rgood 无标签协议下的融合策略}{subsection.A.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  贪心解码的可复现程度}{12}{subsection.A.2}\protected@file@percent }
+\newlabel{app:a3}{{A.2}{12}{\rgood 贪心解码的可复现程度}{subsection.A.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}{\normalfont  \bfseries  [\,!\,]}\xspace  收益中有多少根本不需要意图信息}{12}{subsection.A.3}\protected@file@percent }
+\newlabel{app:b2}{{A.3}{12}{\rwarn 收益中有多少根本不需要意图信息}{subsection.A.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 两个保留检索路径、去掉意图的对照。\emph  {多样性}从训练后的单查询策略采样 $m$ 次温度样本再融合,三个种子平均,于是路径数量变化而意图信息为零。\emph  {无标签分解}把请求分成同等宽度的 $m$ 条通道但不命名它们,两臂均为零样本。\emph  {头部}是目标已落在金标通道前十的行占比。}}{12}{table.8}\protected@file@percent }
+\newlabel{tab:b2}{{8}{12}{两个保留检索路径、去掉意图的对照。\emph {多样性}从训练后的单查询策略采样 $m$ 次温度样本再融合,三个种子平均,于是路径数量变化而意图信息为零。\emph {无标签分解}把请求分成同等宽度的 $m$ 条通道但不命名它们,两臂均为零样本。\emph {头部}是目标已落在金标通道前十的行占比。}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}{\normalfont  \bfseries  [\,!\,]}\xspace  一次生成、多条检索器指令}{12}{subsection.A.4}\protected@file@percent }
+\newlabel{app:b3}{{A.4}{12}{\rwarn 一次生成、多条检索器指令}{subsection.A.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.5}{\normalfont  \bfseries  [\,!\,]}\xspace  通道几何不是机制}{12}{subsection.A.5}\protected@file@percent }
+\newlabel{app:dilution}{{A.5}{12}{\rwarn 通道几何不是机制}{subsection.A.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces 用一次生成加 $m$ 条检索器指令替代 $m$ 次生成,零样本,复用训练后单查询臂的输出。Beauty 按意图在 NDCG@10 上打分;\S  \kern 0.08em\ref {sec:limitations} 中那个商品搜索数据集按关系打分。}}{13}{table.9}\protected@file@percent }
+\newlabel{tab:b3}{{9}{13}{用一次生成加 $m$ 条检索器指令替代 $m$ 次生成,零样本,复用训练后单查询臂的输出。Beauty 按意图在 NDCG@10 上打分;\msec {sec:limitations} 中那个商品搜索数据集按关系打分。}{table.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 训练在生成通道上改变了什么。距离是 $m$ 条通道查询之间的平均两两余弦距离;吸引率是单查询嵌入最靠近某条通道的频率,对照均匀的 $25\%$;版式是采用目录自身字段顺序的查询占比。}}{13}{table.10}\protected@file@percent }
+\newlabel{tab:dilution}{{10}{13}{训练在生成通道上改变了什么。距离是 $m$ 条通道查询之间的平均两两余弦距离;吸引率是单查询嵌入最靠近某条通道的频率,对照均匀的 $25\%$;版式是采用目录自身字段顺序的查询占比。}{table.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  逐通道可达性}{13}{subsection.A.6}\protected@file@percent }
+\newlabel{app:c4}{{A.6}{13}{\rgood 逐通道可达性}{subsection.A.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Beauty 上目标在其自身通道内的全局排名,基座对训练后。移动的是可达性,而且这一移动是分布性的,不是少数几行。}}{13}{table.11}\protected@file@percent }
+\newlabel{tab:c4}{{11}{13}{Beauty 上目标在其自身通道内的全局排名,基座对训练后。移动的是可达性,而且这一移动是分布性的,不是少数几行。}{table.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.7}{\normalfont  \bfseries  [{\Pifont {pzd}\char 55}]}\xspace  Beauty 单查询基线崩塌}{13}{subsection.A.7}\protected@file@percent }
+\newlabel{app:e1}{{A.7}{13}{\rbad Beauty 单查询基线崩塌}{subsection.A.7}{}}
 \citation{xiao2024bge}
 \citation{wang2022e5}
 \citation{hou2024blair}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.8}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  逐通道可达性}{15}{subsection.A.8}\protected@file@percent }
-\newlabel{app:c4}{{A.8}{15}{\rgood 逐通道可达性}{subsection.A.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.9}{\normalfont  \bfseries  [\,!\,]}\xspace  匹配对照下的稠密奖励}{15}{subsection.A.9}\protected@file@percent }
-\newlabel{app:d1}{{A.9}{15}{\rwarn 匹配对照下的稠密奖励}{subsection.A.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.10}{\normalfont  \bfseries  [{\Pifont {pzd}\char 55}]}\xspace  Beauty 多意图单查询基线崩塌}{15}{subsection.A.10}\protected@file@percent }
-\newlabel{app:e1}{{A.10}{15}{\rbad Beauty 多意图单查询基线崩塌}{subsection.A.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.11}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  跨检索器稳健性}{15}{subsection.A.11}\protected@file@percent }
-\newlabel{app:g2}{{A.11}{15}{\rgood 跨检索器稳健性}{subsection.A.11}{}}
-\citation{hou2024blair}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Beauty 上训练后的单查询臂,与同一批行上的不生成地板对照。奖励没有长度项,过长的查询被裁剪后照常打分,直到回复上限吞掉闭合标签、格式项把分数打到零。}}{14}{table.12}\protected@file@percent }
+\newlabel{tab:e1}{{12}{14}{Beauty 上训练后的单查询臂,与同一批行上的不生成地板对照。奖励没有长度项,过长的查询被裁剪后照常打分,直到回复上限吞掉闭合标签、格式项把分数打到零。}{table.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.8}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  跨检索器稳健性}{14}{subsection.A.8}\protected@file@percent }
+\newlabel{app:g2}{{A.8}{14}{\rgood 跨检索器稳健性}{subsection.A.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces 同一批生成查询用其他检索器重新编码,目录用同一编码器重建索引,并对完全相同的行打分,因此检索器是唯一变量。BLAIR 是领域专精的,以"评论对商品页"预训练,其归纳偏置与生成描述相悖。}}{14}{table.13}\protected@file@percent }
+\newlabel{tab:g2}{{13}{14}{同一批生成查询用其他检索器重新编码,目录用同一编码器重建索引,并对完全相同的行打分,因此检索器是唯一变量。BLAIR 是领域专精的,以"评论对商品页"预训练,其归纳偏置与生成描述相悖。}{table.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.9}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  目录覆盖度与流行度偏差}{14}{subsection.A.9}\protected@file@percent }
+\newlabel{app:g5}{{A.9}{14}{\rgood 目录覆盖度与流行度偏差}{subsection.A.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Beauty 目录上的曝光情况,相对基座单查询臂测量(因为训练后的那个在本任务上退化)。流行度百分位是返回物品上的均值。}}{14}{table.14}\protected@file@percent }
+\newlabel{tab:g5}{{14}{14}{Beauty 目录上的曝光情况,相对基座单查询臂测量(因为训练后的那个在本任务上退化)。流行度百分位是返回物品上的均值。}{table.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.10}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  额外检索路径的成本,以及需要多少条}{14}{subsection.A.10}\protected@file@percent }
+\newlabel{app:cost}{{A.10}{14}{\rgood 额外检索路径的成本,以及需要多少条}{subsection.A.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces 左:单张 A100 上 $m=4$ 的单请求延迟,batch size 为 1,$48$ 次计时请求。右:只跑四条通道中的 $k$ 条时,Beauty NDCG@10 相对完整融合的保留比例。}}{15}{table.15}\protected@file@percent }
+\newlabel{tab:cost}{{15}{15}{左:单张 A100 上 $m=4$ 的单请求延迟,batch size 为 1,$48$ 次计时请求。右:只跑四条通道中的 $k$ 条时,Beauty NDCG@10 相对完整融合的保留比例。}{table.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.11}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  分解并不依赖长历史}{15}{subsection.A.11}\protected@file@percent }
+\newlabel{app:history-slice}{{A.11}{15}{\rgood 分解并不依赖长历史}{subsection.A.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces 按用户可见历史长度切分的分解边际,{\sc  Intent-Q}\xspace  对匹配的单查询臂。配对样本少于 $100$ 的桶被略去,该阈值在读取任何单元格之前就已固定。绝对分数在两臂上都随历史增长而下降,因此各桶只在自身内部可比。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}}{15}{table.16}\protected@file@percent }
+\newlabel{tab:history-slice}{{16}{15}{按用户可见历史长度切分的分解边际,\sys 对匹配的单查询臂。配对样本少于 $100$ 的桶被略去,该阈值在读取任何单元格之前就已固定。绝对分数在两臂上都随历史增长而下降,因此各桶只在自身内部可比。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}{table.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.12}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  跨多个目录的联合训练}{15}{subsection.A.12}\protected@file@percent }
+\newlabel{app:joint}{{A.12}{15}{\rgood 跨多个目录的联合训练}{subsection.A.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces 一个策略在 Beauty、Video Games 与 Clothing 混合数据上训练,预算与每个单数据集训练相同($12{,}800$ 行、$400$ 步),因此只有混合方式变化。Sports 完全不在混合中。}}{15}{table.17}\protected@file@percent }
+\newlabel{tab:joint}{{17}{15}{一个策略在 Beauty、Video Games 与 Clothing 混合数据上训练,预算与每个单数据集训练相同($12{,}800$ 行、$400$ 步),因此只有混合方式变化。Sports 完全不在混合中。}{table.17}{}}
+\citation{petrov2023dross}
+\citation{petrov2023dross}
 \citation{kang2018sasrec}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 四个复现数据集。份额是对已标注行统计的,意图规则与阈值与 \S  \kern 0.08em\ref {sec:beauty} 完全相同、未做任何修改。Beauty 作为参照一并列出。}}{16}{table.8}\protected@file@percent }
-\newlabel{tab:newdata}{{8}{16}{四个复现数据集。份额是对已标注行统计的,意图规则与阈值与 \msec {sec:beauty} 完全相同、未做任何修改。Beauty 作为参照一并列出。}{table.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.12}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  目录覆盖度与流行度偏差}{16}{subsection.A.12}\protected@file@percent }
-\newlabel{app:g5}{{A.12}{16}{\rgood 目录覆盖度与流行度偏差}{subsection.A.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.13}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  额外检索路径的成本,以及需要多少条}{16}{subsection.A.13}\protected@file@percent }
-\newlabel{app:cost}{{A.13}{16}{\rgood 额外检索路径的成本,以及需要多少条}{subsection.A.13}{}}
+\citation{sun2019bert4rec}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.13}{\normalfont  \bfseries  [{\Pifont {pzd}\char 51}]}\xspace  Steam 对照已发表的序列推荐模型}{16}{subsection.A.13}\protected@file@percent }
+\newlabel{app:steam}{{A.13}{16}{\rgood Steam 对照已发表的序列推荐模型}{subsection.A.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Steam,全目录排序、全部 $459{,}249$ 次测试购买、无 oracle 路由,四条通道融合后对真实的下一次购买打分,并按用户与目标去重。已发表数字取自 \citet  {petrov2023dross}。最后一块显示把测试集限制到触发意图规则的购买会额外加上多少。}}{16}{table.18}\protected@file@percent }
+\newlabel{tab:steam-published}{{18}{16}{Steam,全目录排序、全部 $459{,}249$ 次测试购买、无 oracle 路由,四条通道融合后对真实的下一次购买打分,并按用户与目标去重。已发表数字取自 \citet {petrov2023dross}。最后一块显示把测试集限制到触发意图规则的购买会额外加上多少。}{table.18}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.14}{\normalfont  \bfseries  [\,!\,]}\xspace  MIND 上的候选可见性}{16}{subsection.A.14}\protected@file@percent }
 \newlabel{app:mind-cand}{{A.14}{16}{\rwarn MIND 上的候选可见性}{subsection.A.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.15}泛化研究的数据集构建}{16}{subsection.A.15}\protected@file@percent }
-\newlabel{app:datasets}{{A.15}{16}{泛化研究的数据集构建}{subsection.A.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.16}可复现性细节}{16}{subsection.A.16}\protected@file@percent }
-\newlabel{app:repro}{{A.16}{16}{可复现性细节}{subsection.A.16}{}}
-\gdef \@abspage@last{17}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces MIND 在 prompt 中带与不带曝光候选文章的对比,基座模型。检索仍在曝光池内排序、真值不变,因此变化的只有答案是否可见。无候选 prompt 由正则现剥,并在 $300$/$300$ 条共享行上验证与预建版本逐字节相同。}}{16}{table.19}\protected@file@percent }
+\newlabel{tab:mind-cand}{{19}{16}{MIND 在 prompt 中带与不带曝光候选文章的对比,基座模型。检索仍在曝光池内排序、真值不变,因此变化的只有答案是否可见。无候选 prompt 由正则现剥,并在 $300$/$300$ 条共享行上验证与预建版本逐字节相同。}{table.19}{}}
+\citation{hou2024blair}
+\citation{kang2018sasrec}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Beauty 在两种平均口径下的 NDCG@10。MACRO 在平衡采样上对四个意图等权;自然频率用表~\ref {tab:intent-dist} 的意图份额重新加权同一批行。}}{17}{table.20}\protected@file@percent }
+\newlabel{tab:recr1}{{20}{17}{Beauty 在两种平均口径下的 NDCG@10。MACRO 在平衡采样上对四个意图等权;自然频率用表~\ref {tab:intent-dist} 的意图份额重新加权同一批行。}{table.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.15}{\normalfont  \bfseries  [\,!\,]}\xspace  与 Rec-R1 的外部对比能支持什么}{17}{subsection.A.15}\protected@file@percent }
+\newlabel{app:recr1}{{A.15}{17}{\rwarn 与 Rec-R1 的外部对比能支持什么}{subsection.A.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.16}表~\ref {tab:beauty} 的 Recall}{17}{subsection.A.16}\protected@file@percent }
+\newlabel{app:recall}{{A.16}{17}{表~\ref {tab:beauty} 的 Recall}{subsection.A.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces 表~\ref {tab:beauty} 各臂在两个截断上的 Recall,同一批行、同一协议。每行只有一个目标,因此 recall 与命中率相同。}}{17}{table.21}\protected@file@percent }
+\newlabel{tab:recall}{{21}{17}{表~\ref {tab:beauty} 各臂在两个截断上的 Recall,同一批行、同一协议。每行只有一个目标,因此 recall 与命中率相同。}{table.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.17}泛化研究的数据集构建}{17}{subsection.A.17}\protected@file@percent }
+\newlabel{app:datasets}{{A.17}{17}{泛化研究的数据集构建}{subsection.A.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces 四个复现数据集。份额是对已标注行统计的,意图规则与阈值与 \S  \kern 0.08em\ref {sec:beauty} 完全相同、未做任何修改。Beauty 作为参照一并列出。}}{18}{table.22}\protected@file@percent }
+\newlabel{tab:newdata}{{22}{18}{四个复现数据集。份额是对已标注行统计的,意图规则与阈值与 \msec {sec:beauty} 完全相同、未做任何修改。Beauty 作为参照一并列出。}{table.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.18}可复现性细节}{18}{subsection.A.18}\protected@file@percent }
+\newlabel{app:repro}{{A.18}{18}{可复现性细节}{subsection.A.18}{}}
+\gdef \@abspage@last{18}

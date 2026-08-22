@@ -119,4 +119,5 @@ exec "${PYTHON_BIN}" -m verl.trainer.main_ppo \
   "trainer.total_training_steps=${TOTAL_STEPS}" \
   trainer.val_before_train=True \
   "trainer.default_local_dir=${PROJECT_ROOT}/checkpoints/${EXPERIMENT}" \
-  "trainer.rollout_data_dir=${PROJECT_ROOT}/logs/grpo_mind_candidate_aware/rollouts/${EXPERIMENT}"
+  "trainer.rollout_data_dir=${PROJECT_ROOT}/logs/grpo_mind_candidate_aware/rollouts/${EXPERIMENT}" \
+  "$@"
