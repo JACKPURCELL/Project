@@ -47,7 +47,7 @@ def main():
     best = [min(x or MISS, y or MISS) for x, y in zip(v1, v2)]
 
     print(f"\n{a.name or a.pass1}  fusion={a.fusion}  n={len(d):,}")
-    hdr = ["R@5", "N@5", "R@10", "N@10", "R@100", "MRR"]
+    hdr = ["R@5", "N@5", "R@10", "N@10", "R@100", "N@100", "MRR"]
     print(f"{'arm':44s} " + " ".join(f"{h:>8s}" for h in hdr))
     for nm, v in (("pass 1 (greedy, = the tables)", v1),
                   ("pass 2 (sampled)", v2),

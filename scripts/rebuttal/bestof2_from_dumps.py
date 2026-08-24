@@ -33,8 +33,17 @@ def load(stem):
     return rows, npz
 
 
-def fused_ranks_amazon(rows, npz):
-    """zmax over each lane's stored top-1000, then the target's rank in the merged list."""
+def _rrf(lists, k0=60):
+    """Reciprocal rank fusion, the strategy the label-free table fixes."""
+    acc = {}
+    for ids in lists:
+        for r, x in enumerate(ids, start=1):
+            acc[x] = acc.get(x, 0.0) + 1.0 / (k0 + r)
+    return acc
+
+
+def fused_ranks_amazon(rows, npz, how="zmax"):
+    """Fuse each lane's stored top-1000, then the target's rank in the merged list."""
     idx, sc = npz["topk_idx"], npz["topk_score"].astype(np.float32)
     by_row = defaultdict(list)
     tgt = {}
@@ -46,14 +55,17 @@ def fused_ranks_amazon(rows, npz):
         tgt[key] = json.loads(r["target_ids"].replace("'", '"'))[0] if isinstance(r["target_ids"], str) else r["target_ids"][0]
     out = {}
     for key, ii in by_row.items():
-        acc = {}
-        for i in ii:
-            s = sc[i]
-            mu, sd = float(s.mean()), float(s.std()) or 1e-6
-            z = (s - mu) / sd
-            for x, v in zip(idx[i].tolist(), z.tolist()):
-                if v > acc.get(x, -1e9):
-                    acc[x] = v
+        if how == "rrf60":
+            acc = _rrf([idx[i].tolist() for i in ii])
+        else:
+            acc = {}
+            for i in ii:
+                s = sc[i]
+                mu, sd = float(s.mean()), float(s.std()) or 1e-6
+                z = (s - mu) / sd
+                for x, v in zip(idx[i].tolist(), z.tolist()):
+                    if v > acc.get(x, -1e9):
+                        acc[x] = v
         # the target's catalogue index is not stored, so recover it from any lane that retrieved it
         t_idx = None
         for i in ii:
@@ -68,22 +80,28 @@ def fused_ranks_amazon(rows, npz):
     return out
 
 
-def fused_ranks_mind(rows):
+def fused_ranks_mind(rows, how="zmax"):
     """zmax over the impression pool scores; rank of the best-placed clicked article."""
     by_row = defaultdict(list)
     for r in rows:
         by_row[(r["row_id"], r.get("gold_intent"))].append(r)
     out = {}
     for key, rs in by_row.items():
-        acc = {}
-        for r in rs:
-            ids = json.loads(r["pool_ranked"].replace("'", '"')) if isinstance(r["pool_ranked"], str) else r["pool_ranked"]
-            s = np.asarray(json.loads(r["pool_scores"]) if isinstance(r["pool_scores"], str) else r["pool_scores"],
-                           dtype=np.float32)
-            mu, sd = float(s.mean()), float(s.std()) or 1e-6
-            for x, v in zip(ids, ((s - mu) / sd).tolist()):
-                if v > acc.get(x, -1e9):
-                    acc[x] = v
+        def _ids(r):
+            v = r["pool_ranked"]
+            return json.loads(v.replace("'", '"')) if isinstance(v, str) else v
+        if how == "rrf60":
+            acc = _rrf([_ids(r) for r in rs])
+        else:
+            acc = {}
+            for r in rs:
+                ids = _ids(r)
+                s = np.asarray(json.loads(r["pool_scores"]) if isinstance(r["pool_scores"], str)
+                               else r["pool_scores"], dtype=np.float32)
+                mu, sd = float(s.mean()), float(s.std()) or 1e-6
+                for x, v in zip(ids, ((s - mu) / sd).tolist()):
+                    if v > acc.get(x, -1e9):
+                        acc[x] = v
         tg = json.loads(rs[0]["target_ids"].replace("'", '"')) if isinstance(rs[0]["target_ids"], str) else rs[0]["target_ids"]
         order = [x for x, _ in sorted(acc.items(), key=lambda kv: -kv[1])]
         where = {x: i + 1 for i, x in enumerate(order)}
@@ -123,11 +141,14 @@ def main():
     ap.add_argument("--task", required=True, choices=["amazon", "mind"])
     ap.add_argument("--pass1", required=True, help="dump stem of the greedy pass")
     ap.add_argument("--pass2", required=True, help="dump stem of the sampled pass")
+    ap.add_argument("--fusion", default="zmax", choices=["zmax", "rrf60"],
+                    help="rrf60 is what the label-free table fixes; zmax is the appendix grid's best")
     a = ap.parse_args()
 
     r1, n1 = load(a.pass1)
     r2, n2 = load(a.pass2)
-    f = fused_ranks_amazon if a.task == "amazon" else (lambda rows, npz: fused_ranks_mind(rows))
+    f = ((lambda rows, npz: fused_ranks_amazon(rows, npz, a.fusion)) if a.task == "amazon"
+         else (lambda rows, npz: fused_ranks_mind(rows, a.fusion)))
     p1 = f(r1, n1)
     p2 = f(r2, n2)
     keys = sorted(set(p1) & set(p2))
@@ -137,7 +158,7 @@ def main():
         """Which pass to keep for this shopper: the one that ranks a target highest."""
         return min(x[0]) if isinstance(x, tuple) else (x or MISS)
     best = [x if _key(x) <= _key(y) else y for x, y in zip(v1, v2)]
-    print(f"\n{a.task}  n={len(keys):,}")
+    print(f"\n{a.task}  fusion={a.fusion}  n={len(keys):,}")
     hdr = ["R@5", "N@5", "R@10", "N@10", "R@100", "MRR"]
     print(f"{'arm':44s} " + " ".join(f"{h:>8s}" for h in hdr))
     for nm, v in (("pass 1 (greedy, = the tables)", v1),

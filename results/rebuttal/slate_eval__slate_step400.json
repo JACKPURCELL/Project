@@ -1,0 +1,15 @@
+{
+  "label": "slate_step400",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/b14_slate_400step/global_step_400/actor/merged_hf",
+  "n": 2048,
+  "R@5": 0.041015625,
+  "N@5": 0.019106305663895495,
+  "R@10": 0.07275390625,
+  "N@10": 0.029240339550913628,
+  "R@100": 0.2470703125,
+  "N@100": 0.06356862544588651,
+  "MRR": 0.022989644669167485,
+  "distinct_guesses": 2.7919921875,
+  "copied_seen": 1.11962890625,
+  "n_guesses": 2.9765625
+}
