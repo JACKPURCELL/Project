@@ -87,12 +87,16 @@ def main() -> None:
     ap.add_argument("--task", required=True, choices=list(C.TASKS))
     ap.add_argument("--fusion", default="rrf60")
     ap.add_argument("--boot", type=int, default=10000)
+    ap.add_argument("--bestof2", default="",
+                    help="second INTENT-Q dump; each (row, lane) then uses whichever pass ranked a "
+                         "target higher, which is the selection Tables 2-4 report")
     args = ap.parse_args()
     task, intents = args.task, C.TASKS[args.task]["intents"]
     outdir = OUT / task
     outdir.mkdir(parents=True, exist_ok=True)
 
     iq = F.Arm(task, "intentq")
+    iq2 = F.Arm(task, args.bestof2) if args.bestof2 else None
     sq = F.Arm(task, "single_trained") if (F.RAW / f"{task}__single_trained.jsonl").exists() else None
     rows = iq.rows
     gold = np.asarray([g for _, g in rows])
@@ -101,20 +105,38 @@ def main() -> None:
                   f"- {len(rows)} rows, fusion `{args.fusion}`, offline from the §0 artefacts.", ""]
 
     # ---------------------------------------------------------------- shared per-row data
+    def lane_src(key, name):
+        """Which dump this (row, lane) is read from, and its record index there.
+
+        With --bestof2 the pass whose lane ranked a target higher wins, which is the same per-lane
+        selection Tables 2 and 3 report; without it this is always the greedy dump.
+        """
+        n1 = iq.by_row.get(key, {}).get(name)
+        if iq2 is None or n1 is None:
+            return iq, n1
+        n2 = iq2.by_row.get(key, {}).get(name)
+        if n2 is None:
+            return iq, n1
+        def best(arm, n):
+            tr = [int(x) for x in (arm.recs[n].get("target_global_ranks") or []) if x]
+            return min(tr) if tr else 10 ** 9
+        return (iq, n1) if best(iq, n1) <= best(iq2, n2) else (iq2, n2)
+
     lane_lists, lane_conf, lane_ctxsim, targets = [], [], [], []
     for key in rows:
         lanes = iq.by_row.get(key, {})
         names = sorted(lanes)
-        ls = [iq.ranked(lanes[n], K) for n in names]
+        src = [lane_src(key, n) for n in names]
+        ls = [a.ranked(n, K) for a, n in src]
         lane_lists.append((names, ls))
         lane_conf.append([float(s[0]) if len(s) else -9.0 for _, s in ls])
         if sq is not None:
             s = sq.by_row.get(key, {}).get("single")
             if s is not None and sq.recs[s]["parsed"]:
                 e = sq.qemb[s].astype(np.float32)
-                lane_ctxsim.append([float(iq.qemb[lanes[n]].astype(np.float32) @ e /
-                                          max(1e-9, np.linalg.norm(iq.qemb[lanes[n]]) * np.linalg.norm(e)))
-                                    for n in names])
+                lane_ctxsim.append([float(a.qemb[n].astype(np.float32) @ e /
+                                          max(1e-9, np.linalg.norm(a.qemb[n]) * np.linalg.norm(e)))
+                                    for a, n in src])
             else:
                 lane_ctxsim.append([0.0] * len(names))
         tids = F.observed_targets(iq, key[0])
@@ -197,7 +219,10 @@ def main() -> None:
             if not lanes:
                 out.append([])
                 continue
-            ls = [arm.ranked(n, K) for _, n in sorted(lanes.items())]
+            if arm is iq:
+                ls = [a.ranked(n, K) for a, n in (lane_src(key, nm) for nm in sorted(lanes))]
+            else:
+                ls = [arm.ranked(n, K) for _, n in sorted(lanes.items())]
             ls = [x for x in ls if len(x[0])]
             if not ls:
                 out.append([])

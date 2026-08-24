@@ -1,0 +1,13 @@
+{
+  "intentq_t08": {
+    "macro_ndcg10": 0.4329791030607291,
+    "per_intent": {
+      "personalized": 0.40065829736578895,
+      "exploratory": 0.3957225832437504,
+      "trending": 0.4659229121765802,
+      "zeitgeist": 0.46961261945679683
+    },
+    "n_scored": 2048,
+    "qwen_macro_ndcg10": 0.4379435022378966
+  }
+}

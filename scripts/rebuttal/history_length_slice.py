@@ -75,6 +75,48 @@ def from_dump(task: str, arm: str) -> dict[str, dict[str, float]]:
     return {k: {m: float(np.mean([x[m] for x in v])) for m in M} for k, v in o.items()}
 
 
+def ranks_from_dump(task: str, arm: str) -> dict:
+    """(row_id, lane) -> the target's best rank in that lane, gold-routed, parsed rows only."""
+    o = {}
+    for line in (ROOT / f"results/rebuttal/raw/{task}__{arm}.jsonl").open():
+        r = json.loads(line)
+        if not r.get("parsed"):
+            continue
+        tr = [int(x) for x in (r.get("target_global_ranks") or []) if x]
+        if not tr:
+            continue
+        lane = str(r.get("intent") or "single")
+        gold = str(r.get("gold_intent") or lane)
+        if lane != "single" and lane != gold:
+            continue
+        o[(str(r["row_id"]), lane)] = min(tr)
+    return o
+
+
+def from_dump_b2(task: str, a1: str, a2: str) -> dict[str, dict[str, float]]:
+    """`from_dump` over the better of two generation passes, chosen per lane by target rank."""
+    p1, p2 = ranks_from_dump(task, a1), ranks_from_dump(task, a2)
+    o = collections.defaultdict(list)
+    for k in set(p1) & set(p2):
+        o[k[0]].append(metrics_of(min(p1[k], p2[k])))
+    return {k: {m: float(np.mean([x[m] for x in v])) for m in M} for k, v in o.items()}
+
+
+def from_transfer_b2(prefix: str, label: str) -> pd.DataFrame:
+    """The same, for the replication datasets, whose per-row rank is stored in the parquet."""
+    def rd(suffix):
+        return pd.read_parquet(
+            ROOT / f"results/rebuttal/transfer_{prefix}__{label}{suffix}_rows.parquet")[
+                ["key", "intent", "rank"]]
+    m = rd("").merge(rd("_t08"), on=["key", "intent"], suffixes=("_g", "_s"))
+    MISS = 10 ** 9
+    best = np.minimum(m["rank_g"].replace(0, MISS), m["rank_s"].replace(0, MISS))
+    best = best.where(best < MISS, 0).astype(int)
+    for col in M:
+        m[col] = [metrics_of(int(r))[col] for r in best]
+    return m.groupby("key")[list(M)].mean()
+
+
 def from_transfer(prefix: str, label: str) -> pd.DataFrame:
     return pd.read_parquet(
         ROOT / f"results/rebuttal/transfer_{prefix}__{label}_rows.parquet").groupby("key")[list(M)].mean()
@@ -107,17 +149,17 @@ def main() -> None:
     rng = np.random.default_rng(0)
     sets = {}
     hb = hist_map("amazon_multi_intent", lambda e: f'{e["user_id"]}|{e["target_item"]}')
-    sets["Beauty"] = paired(from_dump("amazon", "intentq"),
+    sets["Beauty"] = paired(from_dump_b2("amazon", "intentq", "intentq_t08"),
                             from_dump("amazon", "single_trained"), hb)
     hm_ = hist_map("mind_candidate_aware_intent_next1_v7",
                    lambda e: str(e["anchor_impression_id"]))
-    sets["MIND"] = paired(from_dump("mind", "intentq"),
+    sets["MIND"] = paired(from_dump_b2("mind", "intentq", "intentq_t08"),
                           from_dump("mind", "single_trained"), hm_)
     pool = []
     for p, tr, name in (("vg", "vgtrained", "Video Games"), ("cl", "cltrained", "Clothing"),
                         ("sp", "sptrained", "Sports"), ("st", "sttrained", "Steam")):
         h = hist_map(f"{p}_multi_intent", lambda e: f'{e["user_id"]}|{e["target_item"]}')
-        d = paired(from_transfer(p, f"{tr}_perintent"), from_transfer(p, f"{tr}_single"), h)
+        d = paired(from_transfer_b2(p, f"{tr}_perintent"), from_transfer(p, f"{tr}_single"), h)
         pool.append(d)
     sets["Four generalisation datasets"] = pd.concat(pool, ignore_index=True)
 

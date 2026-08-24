@@ -95,6 +95,12 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--gpu-mem", type=float, default=0.35)
     ap.add_argument("--max-tokens", type=int, default=400)
+    # A second generation pass for the best-of-2 rows. --seed also picks the row sample, so the
+    # sampling seed is separate: the two passes have to see the identical (user, target, intent)
+    # keys or the per-row pairing is meaningless.
+    ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--gen-seed", type=int, default=None,
+                    help="sampling seed; defaults to --seed. Row selection is unaffected.")
     a = ap.parse_args()
 
     df = sample_rows(a.prefix, a.arm, a.n_per_intent, a.seed)
@@ -107,7 +113,10 @@ def main() -> None:
                for p in df["prompt"]]
     llm = LLM(model=a.checkpoint, dtype="bfloat16", gpu_memory_utilization=a.gpu_mem,
               max_model_len=4096, enforce_eager=True, seed=a.seed)
-    gen = llm.generate(prompts, SamplingParams(temperature=0.0, max_tokens=a.max_tokens))
+    gen = llm.generate(prompts, SamplingParams(
+        temperature=a.temperature, top_p=1.0 if a.temperature == 0 else 0.95,
+        max_tokens=a.max_tokens,
+        seed=(a.gen_seed if a.gen_seed is not None else a.seed) if a.temperature > 0 else None))
     texts = [g.outputs[0].text for g in gen]
     del llm
 

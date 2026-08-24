@@ -130,6 +130,41 @@ class Arm:
         return [self.cat_index[i] for i in ids if i in self.cat_index]
 
 
+def best_of_two(a1: "Arm", a2: "Arm") -> "Arm":
+    """One Arm holding, per (row, lane), whichever of two generation passes ranked a target higher.
+
+    Built by concatenating both dumps and repointing the index, so every consumer of `Arm` —
+    `ranked`, `qemb`, `recs`, `by_row` — keeps working and sees exactly the lane the main tables
+    report. A lane the second pass does not cover falls back to the first.
+    """
+    out = Arm.__new__(Arm)
+    out.task, out.name = a1.task, f"{a1.name}+{a2.name}"
+    out.pool_task = a1.pool_task
+    out.recs = a1.recs + a2.recs
+    out.qemb = np.concatenate([a1.qemb, a2.qemb])
+    off = len(a1.recs)
+    if not out.pool_task:
+        out.topk_idx = np.concatenate([a1.topk_idx, a2.topk_idx])
+        out.topk_score = np.concatenate([a1.topk_score, a2.topk_score])
+        out.cat_ids, out.cat_index = a1.cat_ids, a1.cat_index
+
+    def rank_of(arm, n):
+        tr = [int(x) for x in (arm.recs[n].get("target_global_ranks") or []) if x]
+        return min(tr) if tr else 10 ** 9
+
+    out.by_row = defaultdict(dict)
+    out.by_key = defaultdict(dict)
+    for key, lanes in a1.by_row.items():
+        for lane, n1 in lanes.items():
+            n2 = a2.by_row.get(key, {}).get(lane)
+            pick = n1 if n2 is None or rank_of(a1, n1) <= rank_of(a2, n2) else off + n2
+            out.by_row[key][lane] = pick
+            out.by_key[key[0]][lane] = pick
+    out.rows = sorted(out.by_row)
+    out.lanes = sorted({r["intent"] for r in a1.recs})
+    return out
+
+
 # --------------------------------------------------------------------------------------
 # fusion
 # --------------------------------------------------------------------------------------

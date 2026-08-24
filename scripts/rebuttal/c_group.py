@@ -59,6 +59,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True, choices=list(C.TASKS))
     ap.add_argument("--boot", type=int, default=10000)
+    ap.add_argument("--bestof2", default="",
+                    help="second INTENT-Q dump; the INTENT-Q arm then holds, per lane, whichever "
+                         "pass ranked a target higher, as Tables 2-4 report")
     args = ap.parse_args()
     task = args.task
     intents = C.TASKS[task]["intents"]
@@ -69,6 +72,8 @@ def main() -> None:
             if (F.RAW / f"{task}__{n}.jsonl").exists()}
     if "intentq" not in arms:
         raise SystemExit(f"no INTENT-Q dump for {task}")
+    if args.bestof2:
+        arms["intentq"] = F.best_of_two(arms["intentq"], F.Arm(task, args.bestof2))
     rows = arms["intentq"].rows
     gold = np.asarray([g for _, g in rows])
     csv = []

@@ -78,6 +78,9 @@ def main() -> None:
         qe = enc.encode([r["query_text"] for r in live], batch=a.batch)
 
         per_intent: dict[str, list[float]] = {}
+        # Per (row, gold) as well, so a second pass of the same arm can be combined into the
+        # best-of-2 the main tables report; the macro alone cannot be combined after the fact.
+        per_row: dict[str, float] = {}
         step = 128
         for b in range(0, len(live), step):
             Q = torch.from_numpy(qe[b:b + step]).to(dev, torch.float32)
@@ -117,13 +120,16 @@ def main() -> None:
                 gold = str(r.get("gold_intent") or lane)
                 if lane != "single" and lane != gold:
                     continue
-                per_intent.setdefault(gold, []).append(ndcg_at_k(tr, len(tr), 10))
+                v = ndcg_at_k(tr, len(tr), 10)
+                per_intent.setdefault(gold, []).append(v)
+                per_row[f'{r["row_id"]}|{gold}'] = v
             del S
         # MACRO over intents, matching the published averaging
         macro10 = float(np.mean([np.mean(v) for v in per_intent.values()])) if per_intent else 0.0
         results[arm] = {"macro_ndcg10": macro10,
                         "per_intent": {k: float(np.mean(v)) for k, v in per_intent.items()},
-                        "n_scored": sum(len(v) for v in per_intent.values())}
+                        "n_scored": sum(len(v) for v in per_intent.values()),
+                        "per_row": per_row}
         print(f"  {arm:<22} macro@10 {macro10:.4f}  "
               + " ".join(f"{k}={np.mean(v):.4f}" for k, v in sorted(per_intent.items())),
               flush=True)

@@ -1,0 +1,13 @@
+{
+  "intentq_t08": {
+    "macro_ndcg10": 0.0032390470040667037,
+    "per_intent": {
+      "personalized": 0.004480438140240951,
+      "complementary": 0.00319211587694788,
+      "trending": 0.0,
+      "brand_loyalty": 0.005283633999077985
+    },
+    "n_scored": 2048,
+    "qwen_macro_ndcg10": 0.03916514956489878
+  }
+}

@@ -37,7 +37,7 @@ ENCODERS = {
     # CLS pooling, L2 normalisation, no query/document prefixes — straight from the model card.
     "blair-roberta-large": ("hyp1231/blair-roberta-large", "cls", "", ""),
 }
-ARMS = ["concat", "single_trained", "intentq", "base_perintent"]
+ARMS = ["concat", "single_trained", "intentq", "intentq_t08", "base_perintent"]
 
 
 def encode(model, tok, texts: list[str], pooling: str, prefix: str, bs: int = 256,
