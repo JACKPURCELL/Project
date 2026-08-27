@@ -35,6 +35,9 @@ def main() -> None:
     ap.add_argument("--intentq", required=True)
     ap.add_argument("--single", required=True)
     ap.add_argument("--gpu-mem", type=float, default=0.35)
+    ap.add_argument("--passes", type=int, default=1,
+                    help="generation passes per request; 2 times the best-of-2 protocol, whose "
+                         "second pass is sampled at temperature 0.8")
     args = ap.parse_args()
     task, intents = args.task, C.TASKS[args.task]["intents"]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -48,9 +51,12 @@ def main() -> None:
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     sp = SamplingParams(temperature=0.0, top_p=1.0, max_tokens=384)
+    sp2 = SamplingParams(temperature=0.8, top_p=0.95, max_tokens=384, seed=1)
     res = {}
-    for label, ckpt, modes in (("single-query", args.single, [("singlemulti", None)]),
-                               ("INTENT-Q", args.intentq, [("perintent", it) for it in intents])):
+    # The single-query baseline is one pass, as everywhere else; only INTENT-Q repeats.
+    iq_modes = [("perintent", it, k) for k in range(args.passes) for it in intents]
+    for label, ckpt, modes in (("single-query", args.single, [("singlemulti", None, 0)]),
+                               ("INTENT-Q", args.intentq, iq_modes)):
         tok = AutoTokenizer.from_pretrained(ckpt)
         llm = LLM(model=ckpt, dtype="bfloat16", gpu_memory_utilization=args.gpu_mem,
                   max_model_len=C.TASKS[task]["max_model_len"], enforce_eager=True,
@@ -58,11 +64,11 @@ def main() -> None:
         per_lane, per_request = [], []
         for r in rows:
             tot = 0.0
-            for mode, it in modes:
+            for mode, it, k in modes:
                 p = tok.apply_chat_template(C.build_messages(task, r, mode, it),
                                             tokenize=False, add_generation_prompt=True)
                 t = time.perf_counter()
-                llm.generate([p], sp, use_tqdm=False)
+                llm.generate([p], sp if k == 0 else sp2, use_tqdm=False)
                 dt = time.perf_counter() - t
                 per_lane.append(dt)
                 tot += dt
@@ -107,16 +113,20 @@ def main() -> None:
 
     g1 = res["single-query"]
     gm = res["INTENT-Q"]
-    e1, em_seq = pct(emb_ms, 50), m * pct(emb_ms, 50)
+    # Every generated query is embedded and retrieved with, so these scale with the number of
+    # lanes actually issued: m per pass, and best-of-2 issues the lane set twice.
+    lanes = m * args.passes
+    e1, em_seq = pct(emb_ms, 50), lanes * pct(emb_ms, 50)
     r1 = pct(ret_ms, 50) if ret_ms else 0.0
     fu = pct(fuse_ms, 50) if fuse_ms else 0.0
     tot1 = pct(g1["request_ms"], 50) + e1 + r1
-    totm_seq = pct(gm["request_ms"], 50) + em_seq + m * r1 + fu
+    totm_seq = pct(gm["request_ms"], 50) + em_seq + lanes * r1 + fu
     totm_par = pct(gm["lane_ms"], 50) + e1 + r1 + fu
 
     L = [f"# F5 — latency and cost: {task}", "",
          f"Single request, batch size 1, one A100, greedy, {len(rows)} timed requests. "
-         f"m = {m} lanes. The retriever is the shared TP=8 Qwen3-Embedding-4B service, so the "
+         f"m = {m} lanes x {args.passes} pass(es) = {lanes} generations per request. The "
+         f"retriever is the shared TP=8 Qwen3-Embedding-4B service, so the "
          "embedding figure includes one HTTP round trip.", "",
          "| stage | single-query | INTENT-Q (m lanes, sequential) | INTENT-Q (m lanes, concurrent) |",
          "|---|---|---|---|",
@@ -125,7 +135,7 @@ def main() -> None:
          f"| generation P95 | {1000*pct(g1['request_ms'],95):.0f} ms | "
          f"{1000*pct(gm['request_ms'],95):.0f} ms | {1000*pct(gm['lane_ms'],95):.0f} ms |",
          f"| query embedding P50 | {1000*e1:.1f} ms | {1000*em_seq:.1f} ms | {1000*e1:.1f} ms |",
-         f"| catalogue retrieval P50 | {1000*r1:.2f} ms | {1000*m*r1:.2f} ms | {1000*r1:.2f} ms |",
+         f"| catalogue retrieval P50 | {1000*r1:.2f} ms | {1000*lanes*r1:.2f} ms | {1000*r1:.2f} ms |",
          f"| fusion P50 | — | {1000*fu:.2f} ms | {1000*fu:.2f} ms |",
          f"| **total P50** | **{1000*tot1:.0f} ms** | **{1000*totm_seq:.0f} ms** "
          f"({totm_seq/max(1e-9,tot1):.2f}x) | **{1000*totm_par:.0f} ms** "

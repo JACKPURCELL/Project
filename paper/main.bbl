@@ -1,4 +1,4 @@
-\begin{thebibliography}{23}
+\begin{thebibliography}{25}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -10,6 +10,12 @@ Krishna Acharya, Aleksandr~V. Petrov, and Juba Ziani.
 \newblock {GLoSS}: Generative language models with semantic search for
   sequential recommendation.
 \newblock \emph{arXiv preprint arXiv:2506.01910}, 2025.
+
+\bibitem[Cen et~al.(2020)Cen, Zhang, Zou, Zhou, Yang, and Tang]{cen2020comirec}
+Yukuo Cen, Jianwei Zhang, Xu~Zou, Chang Zhou, Hongxia Yang, and Jie Tang.
+\newblock Controllable multi-interest framework for recommendation.
+\newblock In \emph{Proceedings of the 26th ACM SIGKDD International Conference
+  on Knowledge Discovery and Data Mining}, pp.\  2942--2951, 2020.
 
 \bibitem[El-Kishky et~al.(2023)El-Kishky, Markovich, Leung, Portman, Haghighi,
   and Xiao]{elkishky2023knnembed}
@@ -49,6 +55,15 @@ Hai-Dang Kieu, Delvin~Ce Zhang, Minh~Duc Nguyen, Min Xu, Qiang Wu, and Dung~D.
   Le.
 \newblock Enhancing news recommendation with hierarchical {LLM} prompting.
 \newblock \emph{arXiv preprint arXiv:2504.20452}, 2025.
+
+\bibitem[Li et~al.(2019)Li, Liu, Wu, Xu, Zhao, Huang, Kang, Chen, Li, and
+  Lee]{li2019mind}
+Chao Li, Zhiyuan Liu, Mengmeng Wu, Yuchi Xu, Huan Zhao, Pipei Huang, Guoliang
+  Kang, Qiwei Chen, Wei Li, and Dik~Lun Lee.
+\newblock Multi-interest network with dynamic routing for recommendation at
+  tmall.
+\newblock In \emph{Proceedings of the 28th ACM International Conference on
+  Information and Knowledge Management (CIKM)}, pp.\  2615--2623, 2019.
 
 \bibitem[Li et~al.(2023)Li, Zhang, Wang, Xiong, Lu, and Medioni]{li2023gpt4rec}
 Jinming Li, Wentao Zhang, Tian Wang, Guanglei Xiong, Alan Lu, and Gerard

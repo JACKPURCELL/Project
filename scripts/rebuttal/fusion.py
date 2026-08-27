@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "rebuttal"))
 import common as C  # noqa: E402
 
 RAW = ROOT / "results/rebuttal/raw"
-FUSIONS = ["rrf60", "rrf10", "interleave", "zmax", "budget_split"]
+FUSIONS = ["rrf60", "rrf10", "interleave", "zmax", "budget_split", "advance"]
 
 
 # --------------------------------------------------------------------------------------
@@ -214,6 +214,35 @@ def fuse(lists: list[tuple[np.ndarray, np.ndarray]], how: str, k_out: int = 1000
                         if len(out) >= k_out:
                             return np.asarray(out)
         return np.asarray(out)
+
+    if how == "advance":
+        # Round-robin, but each lane keeps its own cursor and walks past anything already taken,
+        # so every lane contributes one *new* item per round. Plain `interleave` asks each lane for
+        # the item at a fixed depth and drops it when that item is a duplicate, which costs the
+        # lane its slot: on Beauty the four lanes' top-1 holds only 2.80 distinct items, so a fifth
+        # of the first round is spent on nothing and the duplicating lanes' own material is pushed
+        # deeper. Advancing the cursor gives every lane an equal share of the head, which is what
+        # a per-intent presentation would show.
+        ptr = [0] * len(lists)
+        out: list = []
+        seen: set = set()
+        while len(out) < k_out:
+            progressed = False
+            for j, (ids, _) in enumerate(lists):
+                while ptr[j] < len(ids):
+                    x = ids[ptr[j]]
+                    x = x.item() if hasattr(x, "item") else x
+                    ptr[j] += 1
+                    if x not in seen:
+                        seen.add(x)
+                        out.append(x)
+                        progressed = True
+                        break
+                if len(out) >= k_out:
+                    break
+            if not progressed:            # every lane exhausted
+                break
+        return np.asarray(out[:k_out])
 
     if how == "budget_split":
         m = len(lists)

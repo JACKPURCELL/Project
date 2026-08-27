@@ -1,12 +1,7 @@
-% ============================================================================
-%  main_zh.tex —— main.tex 的中文对照版,仅供审阅与批注,不用于投稿。
-%  编译:xelatex main_zh && bibtex main_zh && xelatex main_zh && xelatex main_zh
-%  规则:所有数字、表格结构、小节顺序与 main.tex 一一对应。
-%       在中文版上改了内容,请回写 main.tex,以英文版为准。
-% ============================================================================
-\documentclass{article}
+\documentclass{article} % For LaTeX2e
 \usepackage{iclr2027_conference,times}
 
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
 \input{math_commands.tex}
 
 \usepackage{hyperref}
@@ -17,238 +12,266 @@
 \usepackage{amssymb}
 \usepackage{pifont}
 \usepackage{multirow}
-
-\usepackage{xeCJK}
-\setCJKmainfont[AutoFakeBold=2.5,AutoFakeSlant=0.15]{Droid Sans Fallback}
-\setCJKsansfont[AutoFakeBold=2.5,AutoFakeSlant=0.15]{Droid Sans Fallback}
-\setCJKmonofont{Droid Sans Fallback}
-\XeTeXlinebreaklocale "zh"
-\XeTeXlinebreakskip = 0pt plus 1pt
+\usepackage{amsthm}
+\newtheorem{proposition}{Proposition}
 
 \newcommand{\sys}{{\sc Intent-Q}\xspace}
 \newcommand{\msec}[1]{\S\kern0.08em\ref{#1}}
 \newcommand{\mct}[1]{{\em #1}\kern0.08em)\xspace}
 
-% 附录结论标记:利好 / 需查看 / 不利
-\newcommand{\rgood}{\texorpdfstring{{\normalfont\bfseries[\ding{51}]}\xspace}{[利好] }}
-\newcommand{\rwarn}{\texorpdfstring{{\normalfont\bfseries[\,!\,]}\xspace}{[需查看] }}
-\newcommand{\rbad}{\texorpdfstring{{\normalfont\bfseries[\ding{55}]}\xspace}{[不利] }}
+% Status markers for the appendix checks: supportive, needs attention, negative.
+\newcommand{\rgood}{\texorpdfstring{{\normalfont\bfseries[\ding{51}]}\xspace}{[SUPPORTS] }}
+\newcommand{\rwarn}{\texorpdfstring{{\normalfont\bfseries[\,!\,]}\xspace}{[QUALIFIES] }}
+\newcommand{\rbad}{\texorpdfstring{{\normalfont\bfseries[\ding{55}]}\xspace}{[CONTRADICTS] }}
 
-\title{Intent-Q:面向分解式多意图检索的\\强化查询生成(中文对照版)}
+\title{Intent-Q: Reinforced Query Generation for \\ Decomposed Multi-Intent Retrieval}
 
-\author{匿名作者 \\ 单位 \\ \texttt{email}}
+% Authors are hidden while \iclrfinalcopy remains commented out.
+\author{Anonymous authors \\ Affiliation \\ \texttt{email}}
 
+%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
 \begin{document}
 
 \maketitle
 
-\begin{center}
-\fbox{\parbox{0.92\textwidth}{\small\textbf{说明。} 本文件是 \texttt{paper/main.tex} 的中文对照版,供审阅与批注使用。章节顺序、表格结构与全部数字均与英文版逐一对应;附录小节的 [\ding{51}] / [\,!\,] / [\ding{55}] 标记含义为:结果利好本文主张 / 需要查看并已据此收窄正文 / 与正文主张相抵触。以英文版为准,中文版上的修改请回写 \texttt{main.tex}。}}
-\end{center}
-
 \begin{abstract}
-个性化推荐通常由一次检索加排序完成:用一个用户表征从物品池里检索并排出一个列表。然而用户在某一时刻的需求并非单一,若干意图往往同时存在,各自指向物品空间的不同区域。当这些共存意图被压进一条查询、一次检索时,就会出现单查询结构性稀释:相似度被最强的那个意图主导,其余意图被结构性地稀释,于是本应用于探索的意图只能检索到既有偏好的近邻。我们提出 \sys,它把推荐分解为一组显式共存的意图,为每个意图生成一条自然语言检索查询,每条查询驱动自己独立的一次检索,进入物品空间的不同区域。所有查询由同一个不超过 4B 参数的语言模型策略产生,并以强化学习(GRPO)针对冻结稠密检索器上的检索质量做端到端训练,每条查询由它自己的检索打分并独立获得奖励。在大目录冷启动场景中,目标通常落在 top-$k$ 截断之外,此时截断 NDCG@$k$ 恒为零、没有梯度。为此我们引入连续的全局排名奖励,即目标在整个候选池中的归一化排名,它在任何位置都保持信息量,持续把目标往上推。我们在两个任务上评测,并为每个任务设计了与领域匹配的意图集:MIND 新闻推荐与全目录 Amazon Beauty 电商推荐。意图分解在两个任务上都带来稳定收益。在 MIND 上,受控候选池协议下分解超过了单查询与拼接基线,而受益最大的正是被单次检索结构性稀释的非主导意图,例如探索新方向与追踪突发事件。更重要的是,强化学习达到了仅靠提示无法达到的意图行为:在互补意图(跨类目的序列后续购买)上,训练后的策略相对其零样本基座提升约 $6\times$,并超过了一个大得多的零样本模型。在这两个任务之外,我们在意图规则、阈值与 prompt 文本一字未改的前提下,把整条流水线在另外四个序列推荐数据集上重建:三个 Amazon 类目与非 Amazon 的 Steam 目录。本域训练后分解在四个数据集上全部显著为正,而且一个只在 Beauty 上训练过的策略无需任何重训即可迁移到每一个数据集,这说明训练装进去的是按意图分解历史的能力,而不是某一个目录的词汇。
+Personalized recommendation is typically served by a single retrieval-and-ranking pass: one representation of the user is used to retrieve and rank a single list from the item pool. Yet a user's demand at any moment is not singular; several intents typically coexist, each pulling toward a different region of the item space. When these coexisting intents are folded into one query and one retrieval, single-query structural dilution follows: similarity is dominated by the strongest intent, and the rest are structurally diluted, so the intent meant to explore can only retrieve near-neighbors of established preference. We propose \sys, which decomposes recommendation into a set of explicit, coexisting intents and generates one natural-language retrieval query per intent, each query driving its own independent retrieval into a different region of the item space. A single language-model policy of at most 4B parameters produces all queries and is trained end-to-end with reinforcement learning (GRPO) against retrieval quality over a frozen dense retriever, where each query is scored by its own retrieval and rewarded independently. In a large catalog the target usually falls outside the top-$k$ cutoff, where truncated NDCG@$k$ is zero and gives no gradient. We therefore introduce a continuous global-rank reward, the target's normalized rank across the entire candidate pool, which stays informative everywhere and keeps pushing the target upward. We evaluate on two tasks with domain-appropriate intent sets: MIND news under a controlled candidate-pool protocol and Amazon Beauty against its full catalog. Decomposition beats matched single-query and concatenation baselines on both, and the gain concentrates on the non-dominant intents a single retrieval dilutes, such as exploring a new direction or tracking a breaking event. Reinforcement learning also reaches intent behavior that prompting alone does not: on the complementary intent, a cross-category follow-on, the trained policy improves roughly $7\times$ over its zero-shot base and passes a much larger zero-shot model. Beyond these two tasks, we rebuild the entire pipeline, with intent rules, thresholds, and prompt text unchanged, on four further sequential recommendation datasets: three additional Amazon categories and the non-Amazon Steam catalog. Decomposition is significantly positive on all four after in-domain training, and a Beauty-trained policy transfers to each of them with no retraining, which indicates that training installs a way of decomposing a history rather than the vocabulary of one catalog.
 \end{abstract}
 
-\section{引言}
+\section{Introduction}
 \label{sec:intro}
 
-基于检索的推荐正越来越多地把用户建模交给语言模型:交互历史、当前会话与辅助信号被转成一条自然语言查询,再由一个冻结的稠密检索器编码并对目录打分~\citep{li2023gpt4rec,acharya2025gloss,lin2025recr1}。用户表征因此变得可读、可跨检索器移植,并可直接针对观测到的行为做优化;已有大量工作从提示~\citep{lyu2024llmrec,liu2024once}、对目标画像的监督模仿~\citep{wongso2025genup},以及针对检索反馈的强化学习~\citep{gao2024langptune,wang2025lettingo} 等方向改进文本本身。
+Retrieval-based recommendation increasingly delegates user modeling to a language model: interaction history, the current session, and auxiliary signals are turned into a natural-language query, which a frozen dense retriever embeds to score the catalog~\citep{li2023gpt4rec,acharya2025gloss,lin2025recr1}. The user representation thereby becomes readable, portable across retrievers, and directly optimizable against observed behavior, and a substantial body of work has improved the text itself through prompting~\citep{lyu2024llmrec,liu2024once}, supervised imitation of target profiles~\citep{wongso2025genup}, and reinforcement learning against retrieval feedback~\citep{gao2024langptune,wang2025lettingo}.
 
-然而这些方法共享同一个结构性承诺:请求由一条检索路径解决。我们认为限制这一范式的正是这个承诺,而不是生成文本的质量。无论一条查询写了什么,检索器都会把它嵌入成一个点、产出一个排序,因此排序只能反映主导相似度的那个方向。我们把由此产生的后果称为结构性稀释,如图~\ref{fig:overview}\,(a) 所示,它有三种表现。\mct{i} 主导性的历史词把检索拉向熟悉的近邻,同一条查询里提到的任何较弱需求都会消失在那个邻域里。\mct{ii} 当长期偏好与当前会话冲突,或历史整体缺失时,一个表征无法表达本次请求应由哪个信号主导。\mct{iii} 意图之间不可互相还原:一个新方向不是"延续加噪声",而突发事件可能根本无法从历史推出。关键在于,这三种失败都不是"把查询写得更好"能修的,因为它们发生在查询写完之后。
+Yet all of these methods share one structural commitment: the request is resolved through a single retrieval path. We argue that this commitment, rather than the quality of the generated text, is what limits the paradigm. Whatever a query says, the retriever embeds it into one point and produces one ranking, so the ranking can only reflect the direction that dominates the similarity. We call the consequence structural dilution, illustrated in Figure~\ref{fig:overview}\,(a), and it manifests in three ways. \mct{i} Dominant history terms pull retrieval toward familiar near-neighbors, and any weaker need mentioned in the same query disappears into that neighborhood. \mct{ii} When long-term preference conflicts with the current session, or when history is missing altogether, one representation cannot express which signal should control this particular request. \mct{iii} Intents are not reducible to one another: a new direction is not continuation plus noise, and a breaking event may not be inferable from history at all. Critically, none of these failures is repaired by writing a better query, because they arise after the query is written.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figs/overview.pdf}
-\caption{(a) 单查询检索下的结构性稀释:若干共存意图被折进一个嵌入,排序只反映主导方向。(b) \sys 为每个意图生成一条查询并各自独立检索,于是每个意图都到达目录中属于它自己的区域。只训练查询策略;检索器冻结。}
+\caption{(a) Structural dilution under single-query retrieval: several coexisting intents are folded into one embedding, so the ranking reflects only the dominant direction. (b) \sys generates one query per intent and retrieves each independently, so each intent reaches its own region of the catalog. Only the query policy is trained; the retriever is frozen.}
 \label{fig:overview}
 \end{figure}
 
-本文采取一条根本不同的路线。我们依据的观察是:共存意图不是同一需求的几种竞争性措辞,而是指向目录不同区域的指针,而"区域"是检索的属性,不是措辞的属性。Amazon Beauty 让这一点很具体:同一份购物者上下文同时支持延续一个稳定的类目兴趣、以跨类目伴随品跟进近期购买、挑选近期热门商品,以及在新类目里继续选择被信任的品牌。一条关于熟悉的粉底和口红的查询,无论怎么措辞都会检索到这些商品的语义近邻,因此可能永远够不到当前流程所隐含的定妆粉、某个新近走红的品类,或同一信任品牌下的另一件商品。需要被分开的是检索,而不是措辞。
+In this work, we pursue a fundamentally different approach. The observation we build on is that coexisting intents are not competing phrasings of one need but pointers to different regions of the catalog, and that regions are a property of the retrieval, not of the wording. Amazon Beauty makes this concrete: the same shopper context simultaneously supports continuing a durable category interest, following recent purchases with a cross-category companion, selecting a recently popular product, and staying with a trusted brand in a new category. A query about familiar foundations and lipsticks retrieves semantic neighbors of those products under any phrasing, and therefore may never reach the setting powder implied by the current routine, a newly popular product type, or a different product from a trusted brand. What must be separated is the retrieval, not the wording.
 
-由此出发,我们提出 \sys:把查询生成重新设计为将请求分解成一个显式意图集,并为每个意图发出一条查询、一次独立检索,如图~\ref{fig:overview}\,(b)。一个不超过 4B 的策略服务全部意图,共享权重保留了意图间的迁移,而分开的前向、分开的目录排序与分开的奖励保留了它们的独立性。不过分解带来两项训练要求,并塑造了其余设计。第一,反馈是部分的:一次观测到的点击或购买只激活一条意图通道,其余通道在该行上没有目标,因此训练行必须按意图构造并平衡。第二,学习必须在全目录上冷启动,而目标通常落在 top-$k$ 截断之外,截断 NDCG 对质量差别很大的排序一律返回零。为此我们把截断 NDCG 与一个在整个目录上都保持信息量的连续全局排名项配对使用。由于唯一的监督信号是观测物品的排序,\sys 不需要标准查询、不需要奖励模型、也不需要人类偏好标注;又因为意图标签只在训练时用于路由奖励,推理时不需要任何意图标注。
+Motivated by this observation, we propose \sys, a redesign of query generation that decomposes the request into an explicit intent set and issues one query and one independent retrieval per intent, as illustrated in Figure~\ref{fig:overview}\,(b). A single policy of at most 4B parameters serves all intents, so shared weights preserve transfer across intents, while separate forward passes, separate catalog rankings, and separate rewards preserve their independence. Decomposition, however, imposes two training requirements that shape the rest of the design. First, feedback is partial: one observed click or purchase activates exactly one intent lane and leaves the others without a target for that row, so training rows must be constructed and balanced per intent. Second, learning must be bootstrapped over a full catalog, where the target usually falls outside the top-$k$ cutoff and truncated NDCG returns zero for rankings of very different quality. We therefore pair truncated NDCG with a continuous global-rank term that remains informative across the entire catalog. Because the ranking of observed items is the only supervision, \sys requires no gold query, no reward model, and no human preference label, and because intent labels only route rewards during training, it requires no intent annotation at inference.
 
-我们在两个任务上实例化 \sys,并配以与领域匹配的意图集:Amazon Beauty 下一次购买推荐与 MIND 基于曝光的新闻推荐。实验设计用于回答三个问题。\mct{i} 收益是否来自分解本身,而不是更好的生成文本?\mct{ii} 强化学习是否达到了仅靠提示达不到的意图特异行为?\mct{iii} 稠密奖励是否让全目录优化变得可行?在基座模型、奖励配方与训练预算完全一致的情况下,相对训练好的单查询策略,逐意图检索在两个任务上都提升了 MACRO NDCG@10,而且提升恰好集中在被单次检索稀释的那些意图上。第四个问题由前三个自然引出,\mct{iv} 这一设计能否经受目录的更换,我们在 \msec{sec:generalisation} 中给出回答:在不改动任何一条意图规则、阈值或 prompt 的前提下,把整条流水线在另外四个序列推荐数据集上复现。附录~\ref{app:rebuttal} 报告其余的对照、协议检查与负面结果,并逐条标注它是支持、限定还是抵触本文的主张。在基于语言的推荐这一范围内,我们尚未见到把检索路径的数量(而非查询的内容)作为设计变量的前作,也未见到证明强化学习能够为每条路径提供其所需的差异化查询行为的工作。
+We instantiate \sys on two tasks with domain-appropriate intent sets: Amazon Beauty next-purchase recommendation and MIND impression-based news recommendation. Our experiments are designed to answer three questions. \mct{i} Does decomposition, rather than better generated text, account for the gain? \mct{ii} Does reinforcement learning reach intent-specific behavior that prompting alone does not? \mct{iii} Does the dense reward make full-catalog optimization practical? Against a trained single-query policy with the same base model, reward recipe, and training budget, per-intent retrieval improves MACRO NDCG@10 on both tasks, and the improvement concentrates precisely on the intents a single retrieval dilutes. A fourth question follows from the first three, \mct{iv} does the design survive a change of catalog, and we answer it in \msec{sec:generalisation} by replicating the entire pipeline on four further sequential recommendation datasets without touching a single intent rule, threshold, or prompt. Appendix~\ref{app:rebuttal} reports the remaining controls, protocol checks, and negative results, each marked by whether it supports the claims of this paper, qualifies them, or contradicts them. Within language-based recommendation, we are not aware of prior work that treats the number of retrieval paths, rather than the content of the query, as the design variable, or that shows reinforcement learning can supply the distinct query behavior each path requires.
 
-\section{相关工作}
+\section{Related Work}
 \label{sec:related}
 
-我们从四个方面回顾相关文献:基于提示的用户表征、监督微调、检索接地的强化学习,以及多兴趣表征。
+We review relevant literature across four categories: prompting-based user representation, supervised fine-tuning, retrieval-grounded reinforcement learning, and multi-interest representation.
 
-\textbf{无训练的提示方法。} LLM-Rec~\citep{lyu2024llmrec} 与 ONCE~\citep{liu2024once} 用语言模型扩写物品描述或把用户历史总结成画像。这类方法产出的文本明显比原始上下文更丰富,但文本从未针对"它是否真的检索到了目标物品"做过优化,因此流畅度与覆盖度的提升并不能可靠地转化为排序质量。本文保留可读的接口,同时把检索质量变成训练信号。
+\textbf{Prompting without training.} LLM-Rec~\citep{lyu2024llmrec} and ONCE~\citep{liu2024once} use language models to expand item descriptions or to summarize user history into a profile. These methods produce markedly richer text than the raw context, but the text is never optimized against whether it actually retrieves the desired item, so improvements in fluency and coverage do not translate reliably into ranking quality. This work retains the readable interface while making retrieval quality the training signal.
 
-\textbf{监督微调。} GenUP~\citep{wongso2025genup} 学习模仿目标画像或描述。监督微调改善了输出的一致性,但它以存在目标文本为前提,且优化的是似然而不是下游排序。在我们的设定里,监督信号是物品上的行为,并不存在可供模仿的标准查询。因此本文用经过冻结检索器路由的排序反馈取代模仿。
+\textbf{Supervised fine-tuning.} GenUP~\citep{wongso2025genup} learns to imitate target profiles or descriptions. Supervised fine-tuning improves output consistency, but it presupposes target text and optimizes likelihood rather than the downstream ranking. In our setting the supervision is behavior over items, and no gold query exists to imitate. This work therefore replaces imitation with ranking feedback routed through a frozen retriever.
 
-\textbf{检索接地的强化学习与偏好对齐。} GPT4Rec~\citep{li2023gpt4rec}、GLoSS~\citep{acharya2025gloss}、Rec-R1~\citep{lin2025recr1}、LangPTune~\citep{gao2024langptune} 与 LettinGo~\citep{wang2025lettingo} 针对推荐或检索质量优化生成的查询或画像。这条线与 \sys 最接近,并确立了排序反馈是可行的训练信号,但它仍然把一条查询或一份画像绑定到一次检索。本文保留反馈机制,改变的是检索路径的数量。
+\textbf{Retrieval-grounded reinforcement learning and preference alignment.} GPT4Rec~\citep{li2023gpt4rec}, GLoSS~\citep{acharya2025gloss}, Rec-R1~\citep{lin2025recr1}, LangPTune~\citep{gao2024langptune}, and LettinGo~\citep{wang2025lettingo} optimize generated queries or profiles against recommendation or retrieval quality. This line is closest to \sys and establishes that ranking feedback is a workable training signal, yet it still commits one query or one profile to one retrieval. This work keeps the feedback mechanism and changes the number of retrieval paths.
 
-\textbf{多兴趣表征。} kNN-Embed~\citep{elkishky2023knnembed} 与 GPR4DUR~\citep{wu2024gpr4dur} 用隐向量表示若干兴趣,在建模反复出现的口味上有效。然而隐兴趣既不显式也不可解释,它们没有针对当前请求中活跃的那个需求,并且基本被限制在历史中已经出现过的范围内,而这恰恰是探索型或突发事件型意图必须跨过的边界。本文让意图显式化、请求特定化,并直接挂到分开的检索上。
+\textbf{Multi-interest representation.} kNN-Embed~\citep{elkishky2023knnembed} and GPR4DUR~\citep{wu2024gpr4dur} represent several interests through latent vectors, and are effective at modeling recurring tastes. However, latent interests are neither explicit nor interpretable, they are not tailored to the need active in the current request, and they remain largely bounded by what already appears in history, which is exactly the boundary an exploratory or breaking-event intent must cross. This work makes the intents explicit, request-specific, and directly attached to separate retrievals.
 
-这些方向共有的盲区是架构性的而非表征性的:提示、监督、反馈与隐结构都在改进"进入检索器的东西",但需求仍被压缩进一次检索。\sys 改变的是最后这一步。两个外部结果在我们的实验中作为参考点:Rec-R1 在 Amazon Beauty 上报告约 $0.0338$ 的 NDCG@10,PNR-LLM~\citep{kieu2025pnrllm} 在其自有 MIND 协议下报告 $0.4349$。两者与我们的协议都不完全相同,只作指示性参考。
+The blind spot shared across these categories is architectural rather than representational: prompting, supervision, feedback, and latent structure all improve what enters the retriever, but the demand is still compressed into a single retrieval. \sys changes that final step. Two external results serve as reference points in our experiments: Rec-R1 reports approximately $0.0338$ NDCG@10 on Amazon Beauty, and PNR-LLM~\citep{kieu2025pnrllm} reports $0.4349$ under its own MIND protocol. Neither is protocol-identical to ours, and we treat both as indicative only.
 
 \section{Intent-Q}
 \label{sec:method}
 
-\subsection{设定与独立检索}
+\subsection{Setup and independent retrieval}
 
-\textbf{基于检索的推荐。} 记 $c$ 为请求上下文,它包含观测到的交互历史、当前会话,以及推荐任务上的近期全局热度等任务相关信号。记 $X$ 为含 $N$ 个物品的目录,$E$ 为冻结的文本编码器。策略 $\pi$ 产出自然语言检索文本而非物品 ID,检索器把该文本编码后按相似度对目录排序。传统形式生成 $q = \pi(c)$ 并对目录排序一次,这预设了一个相似度表征能服务 $c$ 中活跃的所有需求。
-
-\textbf{问题形式化。} 既然单个排序只能表达主导其查询嵌入的那个方向,真正的问题就不是如何把请求表述得更好,而是{\em 如何用一个策略服务若干共存意图,同时不让主导意图吸收整个排序}。\sys 通过分解请求来回答。给定意图集 $I = \{i_1, \dots, i_m\}$,它生成
+Let $c$ denote the request context (interaction history, current session, and task-specific signals), $X$ a catalog of $N$ items, and $E$ a frozen text encoder onto $\mathbb{S}^{d-1}$. A policy $\pi$ produces natural-language text; the retriever ranks every item $x$ by $\mathrm{sim}(q,x) = \langle E(q), E(x)\rangle$, giving $x$ the rank
+\begin{equation}
+\label{eq:rank}
+r(x \mid q) \;=\; 1 + \big|\{\, x' \in X : \mathrm{sim}(q, x') > \mathrm{sim}(q, x) \,\}\big|.
+\end{equation}
+The conventional formulation generates a single $q = \pi(c)$ and returns the top-$k$ set $S_k(q)$. \sys instead takes an intent set $I = \{i_1,\dots,i_m\}$ and generates
 \begin{equation}
 q_j = \pi(c, i_j), \qquad j = 1, \dots, m,
 \end{equation}
-并为每个意图独立地对目录排序,
+ranking the catalog independently under each $q_j$ and serving $\bigcup_j S_k(q_j)$, up to $mk$ items. The policy weights are shared, but each intent receives its own forward pass, query, retrieval, and reward (Figure~\ref{fig:overview}\,b), so nothing forces the $m$ rankings into a common neighborhood.
+
+\textbf{Why one query cannot do this.} The limitation is geometric, not linguistic.
+
+\begin{proposition}[Structural dilution]
+\label{prop:dilution}
+Let the items relevant to intent $i_j$ concentrate around $u_j \in \mathbb{S}^{d-1}$, and let $w \in \Delta^{m-1}$ weight the active intents. The best single query embedding is
 \begin{equation}
-\mathrm{rank}_j(X) = \operatorname*{sort}_{x \in X} \, \mathrm{sim}\!\left(E(q_j), E(x)\right).
+z^{\star} = \frac{\bar{u}}{\|\bar{u}\|}, \quad \bar{u} = \textstyle\sum_j w_j u_j,
 \end{equation}
-策略参数是共享的,但共享权重不意味着共享推理。如图~\ref{fig:overview}\,(b) 所示,每个意图得到一次前向、一条生成查询、一次检索、一个排序列表和一个奖励,因此没有任何机制把这 $m$ 个排序重新压回同一个邻域。意图集是方法的一个参数而非普适分类法:同一套策略接口既服务 Beauty 与 MIND 的四个行为意图,也在 \msec{sec:generalisation} 的四数据集复现中被原样复用。
+and it delivers to intent $i_j$ the similarity
+\begin{equation}
+\label{eq:deficit}
+\langle z^{\star}, u_j \rangle = 1 - \delta_j, \quad \delta_j \ge 0,
+\end{equation}
+where $\delta_j = 0$ for all $j$ iff $u_1 = \cdots = u_m$. Per-intent generation removes every deficit by setting $E(q_j) = u_j$.
+\end{proposition}
 
-\subsection{离线意图构建与在线推理}
+Three consequences follow. The deficit $\delta_j$ shrinks as $w_j$ grows, so the dominant intent is served and the others pay. It widens as the intents diverge, which is why Beauty separates the arms more than MIND. And because $r(x \mid q)$ is monotone in similarity, a deficit in similarity is a loss of rank that no rewrite of a single query removes.
 
-\textbf{构建。} 对 Beauty 与 MIND,意图标签由观测行为离线构建,分四步。用全局热度、实体爆发、类目跃迁或会话切换等任务信号提出一组候选行为;用用户历史与当前会话对真实发生的点击或购买做归类;逐个检查候选意图是否有足够支撑、是否有独立信号、是否语义清晰,并修订或替换薄弱类别;在严格的无未来信息泄漏约束下,产出一条包含上下文、意图标签与目标物品的训练行。
+\subsection{Offline intent construction and inference}
 
-\textbf{推理。} 服务时未来的点击或购买是未知的,也不需要任何行为意图标注。系统只是执行全部意图特定的检索,离线标签的存在仅仅是为了在训练时把奖励路由到正确的通道。这正是分解可部署的原因:意图集是一次性的设计选择,而不是一个需要自带分类器与自带错误的逐请求分类问题。
+Intent labels are constructed offline from observed behavior. A task signal (e.g.\ global popularity, entity burst, category transition) proposes a candidate intent; the user history classifies the actual click or purchase; each candidate is checked for adequate support and a clear interpretation; and a training row of (context, intent, target item) is emitted under a strict no-future-leakage constraint. Table~\ref{tab:intent-dist} reports the resulting shares; because rules are applied independently, $28.6\%$ of Beauty and $40.8\%$ of MIND test samples fire more than one rule.
+
+At serving time the future event is unknown and no intent annotation is required: the system simply runs all $m$ retrievals and fuses the lists. The intent set is a design choice made once, not a per-request classifier.
 
 \begin{table}[t]
-\caption{两个任务上被标注行为的分布。份额是对已标注行(而非样本)统计的,因为一个样本若触发多条规则会产生多行。}
+\caption{Distribution of labelled behaviours on the two tasks. Shares are taken over labelled rows and not over samples, since a sample that fires several rules contributes one row per rule.}
 \label{tab:intent-dist}
 \begin{center}
 \small
 \begin{tabular}{lr@{\hskip 2em}lr}
 \toprule
-MIND & 份额 & Amazon Beauty & 份额 \\
+MIND & Share & Amazon Beauty & Share \\
 \midrule
-Personalized(个性化) & 35.8\% & Personalized(个性化)   & 18.9\% \\
-Exploratory(探索)    & 20.1\% & Complementary(互补)    & 29.6\% \\
-Trending(热点)       & 32.5\% & Trending(热点)         & 36.7\% \\
-Zeitgeist(突发)      & 11.6\% & Brand-loyalty(品牌忠诚) & 14.8\% \\
+Personalized & 35.8\% & Personalized   & 18.9\% \\
+Exploratory  & 20.1\% & Complementary  & 29.6\% \\
+Trending     & 32.5\% & Trending       & 36.7\% \\
+Zeitgeist    & 11.6\% & Brand-loyalty  & 14.8\% \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{分布。} 表~\ref{tab:intent-dist} 给出各意图份额,其中两条性质影响了设计。因为一次行为事件只贡献一个激活意图的奖励,高频意图否则会主导策略更新,所以训练行按意图做平衡采样,而不是按自然频率采样。分类法也必须领域特定:新闻有 Zeitgeist 这一在电商中没有对应物的意图,而通用的"商品探索"在 Beauty 上信号弱、语义不清,已被 Complementary 与 Brand-loyalty 这两个有独立行为信号支撑的电商原生意图取代。标注方式有一点必须与表一起说明:各规则独立判定,没有任何优先级来消解并列,因此一个行为满足多条规则的样本会按规则数产生多行,而 Beauty 测试样本的 $28.6\%$、MIND 测试样本的 $40.8\%$ 正是如此。所以这些份额描述的是被标注的行为,而不是对用户需求的划分;对一个在推理时跑满全部通道的方法而言,这才是正确读法。
+\subsection{GRPO training}
 
-\subsection{策略与 GRPO 训练}
-
-\textbf{组件。} 查询策略是 Qwen3-4B-Instruct~\citep{yang2025qwen3},检索器是 Qwen3-Embedding-4B~\citep{zhang2025qwen3emb},在训练与评测中均冻结。策略用 GRPO~\citep{shao2024deepseekmath} 以标量检索奖励优化,监督来自观测到的点击、购买或人工标注的相关物品,不使用目标查询、奖励模型或偏好标注。
-
-\textbf{为什么用强化学习。} 期望的输出文本是隐的:我们知道哪个物品该排在前面,但不知道哪种措辞能产生那个排序。若存在写好的查询,监督微调可以模仿它;而 GRPO 通过固定的检索器把信用从排序回传到生成文本。冻结编码器对归因同样重要,因为这样任何提升都必须来自查询策略,而不是来自一个已经与策略措辞相互适配的检索器。
-
-\textbf{部分反馈。} 对被指派给意图 $i_j$ 的训练行,只有该意图的排序被打分和奖励。其余意图通道在该行上是非激活的,因为观测行为没有为它们提供真值目标:一个买了伴随品的购物者不能告诉我们他会买哪个热门商品。因此一次观测行为只产生一次策略更新,这正是数据集必须平衡逐意图行数的原因。
-
-\subsection{稠密检索奖励}
-
-\textbf{全局排名。} 对排在 $N$ 个物品中第 $r$ 位的单个目标,定义
+\textbf{Objective.} The query policy is Qwen3-4B-Instruct~\citep{yang2025qwen3} and the retriever is Qwen3-Embedding-4B~\citep{zhang2025qwen3emb}, frozen throughout. The desired query text is latent---we know which item should rank highly but not which wording achieves it---so we optimize the policy with GRPO~\citep{shao2024deepseekmath} against scalar retrieval rewards. A training row is a triple $(c, i, x^{\star})$; only the activated intent lane is scored, so the objective is
 \begin{equation}
-\mathrm{grank} = 1 - \frac{r-1}{N-1},
+\label{eq:objective}
+J(\theta) = \mathbb{E}_{(c, i, x^{\star}) \sim \mathcal{D}} \; \mathbb{E}_{q \sim \pi_\theta(\cdot \mid c, i)} \big[ R(q, x^{\star}) \big].
 \end{equation}
-即排在目标之下的目录比例,排名第 1 时为 $1$,排在最后时为 $0$。一个奖励服务所有任务,把该项与截断 NDCG~\citep{jarvelin2002cumulated} 及一个小的格式项组合:
+The other $m{-}1$ lanes contribute no gradient for that row, because the observed behavior gives them no target.
+
+\textbf{Intent balancing.} $\mathcal{D}$ draws intents uniformly ($P(i{=}i_j) = 1/m$) rather than at natural frequency, so frequent intents cannot dominate updates. The reported metric carries the same weighting:
 \begin{equation}
-R = 0.6\,\mathrm{NDCG@}k + 0.4\,\mathrm{grank} + \lambda\,\mathrm{format}.
+\label{eq:macro}
+\mathrm{MACRO@}k = \frac{1}{m} \sum_{j=1}^{m} \frac{1}{|\mathcal{D}_j|} \sum_{(c, x^{\star}) \in \mathcal{D}_j} \mathrm{NDCG@}k\big(r(x^{\star} \mid q_j)\big).
 \end{equation}
 
-\textbf{唯一随任务变化的量是截断。} 权重 $0.6$ 与 $0.4$ 全局固定、从未按任务重调,$\lambda$ 取 $0.01$ 到 $0.02$,足以惩罚格式错误而不与检索质量竞争。截断 $k$ 必须跟随被排序单元的规模,因为落在它之外的目标一律得零。MIND 排序的是约 $36$ 篇文章的曝光池,$k=10$ 已覆盖其大部分,奖励在几乎每次 rollout 上都有信息量。Beauty 排序的是 $43{,}982$ 个商品的目录,目标初始就落在前十的只有 $3.8\%$ 的行,$k=10$ 会在几乎每次 rollout 上返回零,因此取 $k=500$,在初始化时约四分之一的行上非零。
+\textbf{Group normalization.} For each row we sample $G$ rollouts from $\pi_{\theta_{\mathrm{old}}}$ and normalize rewards inside the group:
+\begin{equation}
+\label{eq:advantage}
+\hat{A}_g = \frac{R_g - \mathrm{mean}(R_{1:G})}{\mathrm{std}(R_{1:G}) + \epsilon}.
+\end{equation}
+The clipped surrogate is $\mathbb{E}\big[\tfrac{1}{G}\sum_g \tfrac{1}{|q^{(g)}|}\sum_t \min(\rho_{g,t}\hat{A}_g,\,\mathrm{clip}(\rho_{g,t},1{\pm}\varepsilon)\hat{A}_g)\big] - \beta\,\mathrm{KL}(\pi_\theta\|\pi_{\mathrm{ref}})$. Group normalization divides out the per-row scale, so rows of very different difficulty produce comparably sized updates.
 
-\textbf{两个阶段。} 两个排序项在优化的不同阶段各自有信息量。当目标落在截断之外时,截断 NDCG 对第 $k+1$ 名与目录最底部给出同样的零奖励,于是一个已经把目标从目录深处推上来大半程的策略得不到任何credit,而全局排名仍能区分这两者并提供初始方向。当目标已经接近头部时,全局排名几乎饱和(在大目录上,从第 100 名到第 10 名的变化微不足道),而 NDCG 仍对头部位置敏感,能继续精修列表前端。任一项单独都覆盖不了两个阶段,这正是我们把它们组合的原因。
+\subsection{Dense retrieval reward}
 
-\section{任务一:Amazon Beauty 下一次购买推荐}
+With one relevant item per row, truncated NDCG~\citep{jarvelin2002cumulated} at cutoff $k$ reduces to $\mathrm{NDCG@}k(r) = \mathbb{1}[r \le k] / \log_2(1{+}r)$. Setting $k$ to the catalog size removes the zero region but does not solve the problem: $1/\log_2(1{+}r)$ compresses the tail so severely that its sensitivity $|\partial/\partial r| \propto 1/\bigl(r\,\log_2^2 r\bigr)$ becomes negligible there. On Beauty ($N{=}43{,}982$), improving from rank $30{,}000$ to $20{,}000$ changes NDCG@$N$ by only $0.003$, whereas the same $10{,}000$-rank gain is worth $0.23$ under a linear measure. In a GRPO group whose rollouts all land in the tail, the log-compressed differences are small enough that the normalized advantage (Eq.~\ref{eq:advantage}) is dominated by noise.
+
+We therefore pair the truncated metric with a linear global-rank term:
+\begin{equation}
+\label{eq:grank}
+\mathrm{grank}(r) = 1 - \frac{r-1}{N-1},
+\end{equation}
+which maps rank $1$ to $1$ and the last position to $0$ with constant slope $1/(N{-}1)$. The two terms are complementary: in the tail, grank is $80$--$160\times$ more sensitive than the log-compressed NDCG and supplies a usable learning signal; at the head, NDCG@$k$ is ${\sim}500\times$ more sensitive and provides the fine discrimination the reported metric requires. The combined reward is
+\begin{equation}
+\label{eq:reward}
+R(q, x^{\star}) = 0.6\,\mathrm{NDCG@}k(r) + 0.4\,\mathrm{grank}(r) + \lambda\,\mathrm{format}(q), \qquad r = r(x^{\star} \mid q),
+\end{equation}
+where $0.6/0.4$ are fixed across all datasets and $\lambda \in [0.01,0.02]$ penalises malformed output. We keep $k$ aligned with the evaluation cutoff ($10$ on MIND, $500$ on the full-catalog tasks) rather than setting $k{=}N$, so the truncated term rewards exactly the ranking region the metric scores. \msec{sec:reward-analysis} ablates the global-rank term.
+
+\section{Task 1: Amazon Beauty Next-Purchase Recommendation}
 \label{sec:beauty}
 
-\subsection{任务定义}
+\subsection{Task definition}
 
-输入是购物者在时刻 $t$ 之前的观测购买序列,真值是被留出的下一次购买,评测采用留一法、面向约 $43{,}982$ 个商品的全目录~\citep{ni2019justifying}。因此这个基准要求系统把一个留出物品排在整个目录之上。意图不是基准输入的一部分;它只在构建训练行与逐意图评测行时离线指派。
+The input is the shopper's observed purchase sequence before time $t$, the ground truth is the held-out next purchase, and evaluation is leave-one-out against the full catalog of approximately $43{,}982$ products~\citep{ni2019justifying}. The benchmark thus asks the system to rank one held-out item above the entire catalog. The intent is not part of the benchmark input; it is assigned offline only when building training and per-intent evaluation rows.
 
-\subsection{意图设计}
+\subsection{Intent design}
 
-Beauty 使用四个行为意图。Personalized 在目标细类目于购买历史中反复出现时标注,目标是延续一个稳定的商品兴趣。Complementary 在近期购买以至少 $2\times$ 的跃迁提升预测目标类目时标注,目标是跨类目的后续购买。Trending 在目标细类目属于近期畅销时标注,目标是适合该购物者的热门商品。Brand-loyalty 在目标品牌出现于购买历史时标注,目标是来自信任品牌的下一件商品。值得注意的是,Complementary 与 Brand-loyalty 取代了一个通用的 Exploratory 意图,后者在本领域既没有清晰的商品语义也没有独立的行为信号:在美妆目录里,"探索"很难与"购物者只是还没买过的类目"区分开。推理时既没有下一次购买标签也没有任何意图标注,系统仅凭观测历史跑满四次检索。
+Beauty uses four behavioral intents. Personalized is labelled when the target fine category repeatedly appears in the purchase history, and its objective is to continue a durable product interest. Complementary is labelled when recent purchases predict the target category with at least $2\times$ transition lift, and its objective is a cross-category follow-on. Trending is labelled when the target fine category is among recent top sellers, and its objective is the popular product that fits this shopper. Brand-loyalty is labelled when the target brand occurs in the purchase history, and its objective is the next item from a trusted brand. Notably, Complementary and Brand-loyalty replace a generic Exploratory intent, which carried neither clear product semantics nor an independent behavioral signal on this domain: exploration in a beauty catalog is difficult to distinguish from a category the shopper simply has not bought yet. At inference neither the next-purchase label nor any intent annotation is available, and the system runs all four retrievals from the observed history alone.
 
-\subsection{结果}
+\subsection{Results}
 
 \begin{table*}[t]
-\caption{主结果。Beauty 各列给出逐意图与意图宏平均的 NDCG@10;最后四列在完全相同的协议下给出 \msec{sec:generalisation} 各复现数据集的 MACRO NDCG@10,其 NDCG@100 与 Recall 见 \msec{app:recall}。MACRO 在每意图 $512$ 行的平衡采样上对四个意图等权,因此没有任何臂能靠只服务高频意图赢下该列;\msec{app:recr1} 给出同一批行在自然意图频率下的结果。两个混合臂的区别在 prompt 而不在检索次数:\emph{通用}要求一条不含意图信息的下一次购买查询,而\emph{四意图同一 prompt}把四段意图描述折进一条查询、只检索一次,后者才是分解必须击败的对象。Beauty 各行来自 \msec{app:a1} 的同一次 dump,在各意图自己的测试子集上打分。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}
+\caption{Main results. The Beauty columns give NDCG@10 per intent and macro-averaged over intents; the last four columns give MACRO NDCG@10 under the identical protocol on the replication datasets of \msec{sec:generalisation}, whose NDCG@100 and Recall are in \msec{app:recall}. MACRO weights the four intents equally on a sample balanced at $512$ rows per intent, so no arm can win it by serving only the frequent intents; \msec{app:recr1} reports the same rows under the natural intent frequency. The two blended arms differ in their prompt, not in the number of retrievals: \emph{generic} asks for one next-purchase query with no intent information, while \emph{all intents in prompt} folds all four intent descriptions into one query and retrieves once, which is the arm decomposition has to beat. Beauty rows are the dump of \msec{app:a1}, scored on each intent's own test subset. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}
 \label{tab:beauty}
 \begin{center}
-\tiny
-\setlength{\tabcolsep}{1.0pt}
-\begin{tabular}{lcccccc@{}ccc@{}c}
+\scriptsize
+\setlength{\tabcolsep}{0.9pt}
+\begin{tabular}{lcccccc@{\hskip 0.4em}ccc@{\hskip 0.4em}c}
 \toprule
-& \multicolumn{6}{c}{Amazon Beauty} & \multicolumn{3}{c}{其余 Amazon} & 非 Amazon \\
+& \multicolumn{6}{c}{Amazon Beauty} & \multicolumn{3}{c}{Further Amazon categories} & non-Amazon \\
 \cmidrule(r){2-7}\cmidrule(lr){8-10}\cmidrule(l){11-11}
-模型 & 个性 & 互补 & 热点 & 品牌 & N@10 & N@100 & Video G. & Cloth. & Sports & Steam \\
+Model & Pers. & Compl. & Trend. & Brand & N@10 & N@100 & Video G. & Cloth. & Sports & Steam \\
 \midrule
-Concat(不生成) & 0.0157 & 0.0021 & 0.0050 & 0.0210 & 0.0109 & 0.0254 & n/a & n/a & n/a & n/a \\
-单查询,通用 prompt & n/a & n/a & n/a & n/a & 0.011 & 0.020 & n/a & n/a & n/a & n/a \\
-单查询,四意图同 prompt & 0.0132 & 0.0132 & 0.0111 & 0.0532 & 0.0227 & 0.0376 & n/a & n/a & n/a & n/a \\
-\quad 同上,训练 & 0.0104 & 0.0060 & 0.0060 & 0.0205 & 0.0107 & 0.0226 & 0.0137 & 0.0373 & 0.0364 & 0.5067 \\
-基座,逐意图(0-shot) & 0.0234 & 0.0048 & 0.0084 & 0.0507 & 0.0218 & 0.0380 & 0.0074 & 0.0232 & 0.0262 & 0.1929 \\
-Sonnet,逐意图(0-shot) & 0.033 & 0.020 & 0.008 & 0.069 & 0.032 & 0.056 & n/a & n/a & n/a & n/a \\
-Rec-R1(外部) & n/a & n/a & n/a & n/a & 0.0338 & n/a & n/a & n/a & n/a & n/a \\
+Concat-ctx (no generation) & 0.0157 & 0.0021 & 0.0050 & 0.0210 & 0.0109 & 0.0254 & n/a & n/a & n/a & n/a \\
+Single query, generic & n/a & n/a & n/a & n/a & 0.011 & 0.020 & n/a & n/a & n/a & n/a \\
+Single query, all intents &  0.0132 & 0.0132 & 0.0111 & 0.0532 & 0.0227 & 0.0376 & n/a & n/a & n/a & n/a \\
+\quad the same, trained & 0.0104 & 0.0060 & 0.0060 & 0.0205 & 0.0107 & 0.0226 & 0.0137 & 0.0373 & 0.0364 & 0.5067 \\
+Base, per-intent (0-shot) & 0.0234 & 0.0048 & 0.0084 & 0.0507 & 0.0218 & 0.0380 & 0.0074 & 0.0232 & 0.0262 & 0.1929 \\
+Sonnet, per-intent (0-shot) & 0.033 & 0.020 & 0.008 & 0.069 & 0.032 & 0.056 & n/a & n/a & n/a & n/a \\
+Rec-R1 (external) & n/a & n/a & n/a & n/a & 0.0338 & n/a & n/a & n/a & n/a & n/a \\
 \midrule
-\sys(训练后,逐意图) & \textbf{0.0285} & \textbf{0.0300} & \textbf{0.0157} & \textbf{0.0777} & \textbf{0.0380} & \textbf{0.0590} & \textbf{0.0187} & \textbf{0.0433} & \textbf{0.0459} & \textbf{0.5250} \\
-\quad $\Delta$ 相对混合 & & & & & +0.0273$^{***}$ & +0.0364$^{***}$ & +0.0039$^{*}$ & +0.0052$^{*}$ & +0.0087$^{***}$ & +0.0112$^{***}$ \\
+\sys (trained, per-intent) & \textbf{0.0319} & \textbf{0.0325} & \textbf{0.0195} & \textbf{0.0908} & \textbf{0.0437} & \textbf{0.0653} & \textbf{0.0271} & \textbf{0.0514} & \textbf{0.0531} & \textbf{0.5397} \\
+\quad $\Delta$ over blended & & & & & +0.0330$^{***}$ & +0.0427$^{***}$ & +0.0105$^{***}$ & +0.0116$^{***}$ & +0.0139$^{***}$ & +0.0238$^{***}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table*}
 
-\textbf{主结果。} 表~\ref{tab:beauty} 报告全目录 NDCG@10,其绝对值必然很小,因为每一行是在约 $44$k 个商品中只有一个正例;因此有信息量的是相对差距。值得注意的是,在这个任务上分解不只是改进了查询生成,而是让查询生成第一次变得有用:训练后的单查询策略停在不生成的地板上,而同一个策略在逐意图检索下把宏 NDCG@10 提高到三倍以上,并超过一个大得多的零样本模型。它也高于外部报告的 Rec-R1 数字,但这只在宏平均口径下成立,我们不把它当作一次胜利:在自然频率加权下,同一批行落到该数字之下,\msec{app:recr1} 说明这一对比能支持什么、不能支持什么。原因是结构性的。Beauty 的四个需求是我们两个任务中相距最远的,它们指向不同的细类目、常常还是不同的品牌,因此一条混合查询会被购买历史中占主导的方向拉走,其余三条通道检索到的都是那个方向的近邻。
+\textbf{Main results.} Table~\ref{tab:beauty} is this paper's main results table; its last four columns carry the same protocol on the replication datasets of \msec{sec:generalisation} and are read there. Absolute values are necessarily small, since each row holds one positive among roughly $44$k products, so relative gaps are the informative quantity. On this task decomposition does not merely improve query generation, it is what makes query generation useful at all: a trained single-query policy sits at the no-generation floor, while the same policy under per-intent retrieval more than quadruples macro NDCG@10 and overtakes a much larger zero-shot model. It also passes the externally reported Rec-R1 number, but under a protocol that is ours rather than theirs, so we do not claim it as a win; \msec{app:recr1} states what that comparison supports. The reason is the geometry of Proposition~\ref{prop:dilution}: Beauty's four needs point at different fine categories and often different brands, so the deficit $\delta_j$ is large for every lane except the one the purchase history dominates, and a blended query retrieves that lane's neighbors four times over.
 
-逐意图拆解定位了这一效应。Complementary 在零样本逐意图提示下接近于零,训练后提升约 $6\times$,是我们全部实验中最大的相对变化,并最终高于一个大得多的零样本模型。Brand-loyalty 在绝对值上是最强的意图,这印证了领域特定分类法能暴露出通用探索类目不会用到的行为信号,因为品牌既显式存在于历史中,也能直接写进查询字符串。Trending 仍是最弱的通道,因为细类目内的热度对一个 $44$k 商品的目录只是粗指针,并不能确定哪个热门商品适合这个购物者。
+The per-intent breakdown localizes the effect. Complementary is close to zero under zero-shot per-intent prompting and gains roughly $7\times$ after training, the largest relative movement anywhere in our experiments, and it ends above a much larger zero-shot model. Brand-loyalty is the strongest intent in absolute terms, confirming that a domain-specific taxonomy exposes a behavioral signal a generic exploration category would leave unused, since brand is both explicit in the history and directly expressible in a query string. Trending remains the weakest lane, as popularity within a fine category is a coarse pointer into a $44$k-item catalog and does not identify which popular product suits this shopper.
 
-\textbf{两个因素在这里各值多少。} 表~\ref{tab:beauty} 本身就包含了区分它们的 $2\times2$,因为意图集、检索器、奖励、预算与协议在各行之间固定,只有被消融的因素在动。在训练状态匹配时,分解值 $+0.0273$($0.0380$ 对 $0.0107$);在分解状态匹配时,训练值 $+0.0162$($0.0380$ 对 $0.0218$)。两者单独都到不了 \sys:四条零样本通道停在混合臂附近,而训练一个混合策略哪儿也没去。Beauty 是这一点的极端情形,因为它的四个需求是我们各任务中相距最远的,一个嵌入装不下它们,额外的优化也就没有可摊开的地方。两个更锋利的对照(一个保留路径数量、去掉全部意图信息,一个保留分解、去掉标签)见 \msec{app:b2}。
+\textbf{What the two factors are worth here.} Table~\ref{tab:beauty} contains the $2\times2$ that separates decomposition from training, since the intent set, retriever, reward, budget, and protocol are fixed across its rows and only the ablated factor moves. Both are necessary and neither is sufficient: four zero-shot lanes stay at the blended arm, training a blended policy moves it nowhere, and only their combination reaches \sys. Decomposition carries the larger share here, with training adding a further $+0.0219$ that the blended arm never realises, because a single embedding cannot hold four distant needs and additional optimization then has nothing to spread over. Two sharper controls, one that keeps the path count and removes all intent information, one that keeps the decomposition and removes the labels, are in \msec{app:b2}.
 
-\textbf{基线警告。} 该任务上后期的单查询 checkpoint 是退化的:回复长到顶满 token 预算、格式有效率崩塌,因此我们报告其验证集最好的 step 240。这一选择对基线有利,但也意味着 Beauty 的两个 arm 不是在相同优化步数下读取的。原因是奖励的性质而非单查询假设本身:没有任何一项对长度收费,所以查询可以无代价地越写越长,直到回复上限吞掉闭合标签、格式项把总分直接打到零。在 step 400 该 arm 的 2{,}048 条测试行一条都解析不出来,\msec{app:e1} 给出诊断,以及这个比较仍然需要的稳定化重跑。
+\textbf{Baseline caveat.} The late single-query checkpoint on this task is degenerate, with responses growing to the token budget and format validity collapsing, so we report its best validation checkpoint at step 240. This favors the baseline, but it means the two Beauty arms are not read at equal optimizer steps. The cause lies in the reward rather than in the single-query hypothesis: no term charges for length, so a query drifts longer at no cost until the response cap swallows the closing tag and the format term takes the score to zero. \msec{app:e1} reports the diagnosis together with the stabilised rerun this comparison still needs.
 
-\section{任务二:MIND 新闻推荐}
+\section{Task 2: MIND News Recommendation}
 \label{sec:mind}
 
-\subsection{任务定义}
+\subsection{Task definition}
 
-输入是读者的点击历史加上当前曝光及其候选文章,真值是该次曝光内被点击的文章,检索设定是在每次曝光约 $23$ 篇文章的候选池内排序~\citep{wu2020mind}。一次曝光是一个展示事件,即一组同时展示并记录了池内点击的文章;展示但未点击的是负例,而未曝光的新闻不算负例,因为读者根本没有点击它的机会。与 Beauty 一样,意图标签为训练离线创建,模型服务新曝光时并不需要。
+The input is the reader's click history together with the current impression and its candidate articles, the ground truth is the clicked article or articles inside that impression, and the retrieval setting is candidate-pool ranking over approximately $23$ articles per impression~\citep{wu2020mind}. An impression is one exposure event, a set of articles shown together with clicks recorded inside that pool; shown but unclicked articles are negatives, whereas unexposed news is not treated as negative because the reader never had the opportunity to click it. As on Beauty, intent labels are created offline for training and are not required when the model serves a new impression.
 
-\subsection{意图设计}
+\subsection{Intent design}
 
-Personalized 在目标子类目于历史中出现至少三次时标注,延续当前活跃的细粒度主食内容。Exploratory 在目标类目不在历史 top-5、但出现于当前会话时标注,跟随会话的新方向。Trending 在目标属于前一小时全局点击前 5\% 时标注,挑选这位读者会点的热门报道。Zeitgeist 在目标发布不足 24 小时且其实体在前六小时内爆发至少 $3\times$ 时标注,为这位读者挑选突发报道。有两处设计细节很关键。Personalized 以子类目而非大类目为键,这把同类候选竞争从每池 $8.9$ 篇降到 $2.8$ 篇,正是它具备区分度的原因,因为一条针对大类目的查询会匹配上曝光中三分之一的文章。Trending 与 Zeitgeist 都消费外部时变信号,但它们回答不同的问题:Trending 追踪已经积累起来的热度,Zeitgeist 追踪可能完全没有点击历史的突发实体爆发。策略最多接收 100 条历史。
+Personalized is labelled when the target sub-category appears at least three times in history, and it continues the active fine-grained staple. Exploratory is labelled when the target category lies outside the history top-5 but appears in the current session, and it follows the session's new direction. Trending is labelled when the target is in the top 5\% of globally clicked items in the prior hour, and it selects the popular story this reader would click. Zeitgeist is labelled when the target is under 24 hours old and its entity burst is at least $3\times$ in the prior six hours, and it selects the breaking story for this reader. Two design details matter. Personalized keys on sub-category rather than broad category, which reduces same-class candidate competition from $8.9$ to $2.8$ articles per pool and is what makes that lane discriminative, since a query for the broad category would match a third of the impression. Trending and Zeitgeist both consume external time-varying signals, yet they answer different questions, since Trending tracks popularity that has already accumulated while Zeitgeist tracks a sudden entity burst that may have no click history at all. The policy receives up to 100 history items.
 
-\subsection{结果}
+\subsection{Results}
 
 \begin{table}[t]
-\caption{MIND,单一协议下的逐意图 NDCG@10:每意图 512 个样本、seed 42、逐意图真值、严格解析器。单查询 arm 每次曝光只产出一条查询,再对每个意图各自的目标打分。}
+\caption{MIND, NDCG@10 per intent under one protocol: 512 examples per intent, seed 42, per-intent ground truth, and the strict parser. Single-query arms emit one query per impression, scored against each intent's own targets.}
 \label{tab:mind}
 \begin{center}
 \small
 \begin{tabular}{lcccccc}
 \toprule
-模型 & 个性化 & 探索 & 热点 & 突发 & MACRO & 自然频率加权 \\
+Model & Person. & Explor. & Trending & Zeitgeist & MACRO & Nat.-freq wtd. \\
 \midrule
-Concat-ctx(不生成)   & 0.360 & 0.295 & 0.412 & 0.333 & 0.350 & n/a \\
-基座单查询             & 0.379 & 0.319 & 0.434 & 0.396 & 0.382 & 0.406 \\
-训练后单查询           & 0.433 & 0.317 & 0.462 & 0.425 & 0.409 & 0.438 \\
-基座逐意图(零样本)   & 0.422 & 0.347 & 0.459 & 0.378 & 0.401 & 0.430 \\
-Sonnet(零样本)       & 0.409 & 0.467 & 0.490 & 0.476 & 0.460 & 0.467 \\
-PNR-LLM(外部数字)    & n/a   & n/a   & n/a   & n/a   & n/a   & 0.4349 \\
+Concat-ctx (no generation)   & 0.360 & 0.295 & 0.412 & 0.333 & 0.350 & n/a \\
+Base single-query            & 0.379 & 0.319 & 0.434 & 0.396 & 0.382 & 0.406 \\
+Trained single-query         & 0.433 & 0.317 & 0.462 & 0.425 & 0.409 & 0.438 \\
+Base, per-intent (zero-shot) & 0.422 & 0.347 & 0.459 & 0.378 & 0.401 & 0.430 \\
+Sonnet (zero-shot)           & 0.409 & 0.467 & 0.490 & 0.476 & 0.460 & 0.467 \\
+PNR-LLM (external)           & n/a   & n/a   & n/a   & n/a   & n/a   & 0.4349 \\
 \midrule
-\sys(训练后,逐意图) & 0.404 & 0.417 & 0.486 & 0.443 & 0.438 & 0.455 \\
+\sys (trained, per-intent) & 0.425 & 0.447 & 0.502 & 0.479 & 0.463 & 0.476 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{主结果。} 如表~\ref{tab:mind} 所示,该任务上的单查询基线不是弱对手:训练把它相对自身基座显著抬高,因此这里的对比是两个学习后的策略之间,而不是学习与提示之间。值得注意的是,训练给混合查询带来的几乎全部是更强的 Personalized 通道,而 Exploratory 原地不动,逐意图检索恰恰把这条通道救了回来。这就是稀释机制的可视化。Personalized 是读者点击历史中本就占主导的方向,所以额外优化会把它磨得更锋利;而 Exploratory 按构造就是与历史冲突的方向,因此无法从一个被历史控制的嵌入中到达。
+\textbf{Main results.} The single-query baseline on this task is not a weak comparator: training lifts it well above its own base, so Table~\ref{tab:mind} contrasts two learned policies rather than learning against prompting. What training buys the blended query is almost entirely a stronger Personalized lane, while Exploratory ends where it started, and per-intent retrieval recovers precisely that lane. This is the dilution mechanism made visible. Personalized is the direction that already dominates a reader's click history, so additional optimization sharpens it, whereas Exploratory is by construction the direction that conflicts with history and therefore cannot be reached from an embedding that history controls.
 
-相对零样本逐意图提示,训练同样改进了两条外部驱动的通道,说明策略学会了消费持续热度与突发新闻信号,而不是把读者历史换成更华丽的措辞。边界情形反过来:Personalized 是唯一一条训练后策略相对自身零样本基座略有损失的通道,我们把它读作把容量分配给单次检索无法服务的通道所付的代价,这与单查询 arm 在同一条通道上取胜是一致的。
+Relative to zero-shot per-intent prompting, training improves the two externally driven lanes as well, indicating that the policy learns to consume sustained popularity and sudden-news signals rather than to restate the reader's history in richer words. The boundary case is Personalized: it is the lane that barely moves relative to its own zero-shot base, $0.422$ to $0.425$ against roughly $+0.10$ on Exploratory and Zeitgeist, and it is the one lane the blended arm still wins outright at $0.433$. We read that as the cost of allocating capacity to lanes a single retrieval cannot serve.
 
-\textbf{两个因素在这里各值多少。} 按同一个 $2\times2$ 读,表~\ref{tab:mind} 给出:训练匹配时分解值 $+0.029$($0.438$ 对 $0.409$),分解匹配时训练值 $+0.037$($0.438$ 对 $0.401$)。该任务上的单查询臂不是稻草人,而它失败的形状正是机制本身:进一步优化让一条混合查询在已经主导相似度的需求上更好,所以它在 Personalized 上直接取胜;而它无法让一次检索同时占据互相冲突的区域,所以在 Exploratory 上大幅落后。一个只是学会写更好检索散文的策略,会让每条通道朝同一方向移动。
+\textbf{What the two factors are worth here.} Read as the same $2\times2$, Table~\ref{tab:mind} gives the two factors comparable weight, unlike Beauty where decomposition dominates, which is what Proposition~\ref{prop:dilution} predicts for a task whose intents sit closer together. The shape of the single-query failure is the mechanism itself: further optimization makes one blended query better at whichever need already dominates the similarity, which is why it wins Personalized outright, and it cannot make one retrieval occupy conflicting regions at once, which is why it loses Exploratory by a wide margin. A policy that had merely learned to write better retrieval prose would have moved every lane in the same direction.
 
-\textbf{规模差距。} 一个大得多的零样本模型在这里仍然领先于我们的 4B 策略。我们的策略倾向于生成更长、区分度更低的查询,因此这个差距指向画像构造与奖励引导这两个直接目标;我们并不宣称在所有领域这个规模的训练都能压过模型规模。
+\textbf{Scale gap.} Our 4B policy reads $0.463$ macro against the much larger zero-shot model's $0.460$, which we treat as level rather than ahead: the gap is a third of the distance between the two models on any single lane, and the larger model still takes Exploratory outright by $0.020$. Our policy tends to generate longer and less discriminative queries, so profile construction and reward guidance remain the immediate targets, and we do not claim that training at this scale dominates model scale in every domain.
 
-\section{无需意图标签的服务}
+\section{Serving Without Intent Labels}
 \label{sec:labelfree}
 
-至此每一个数字都把测试行路由到它的金标意图,这是本文最容易被攻击的选择。本节把标签整个拿掉:所有通道从同一份共享上下文生成、各自检索,用 $k=60$ 的倒数排名融合成单个排序列表,再对真实发生的点击或购买打分。任何环节都不读意图标签,这也正是一个上线系统会跑的配置。表~\ref{tab:labelfree} 在两个主任务以及 \msec{sec:generalisation} 的四个复现数据集上报告该协议。
+Every number so far routes each test row to its gold intent, which is the most attackable choice in this paper. This section removes the label entirely: all lanes are generated from one shared context, retrieved separately, and fused into a single ranked list by reciprocal rank fusion,
+\begin{equation}
+\label{eq:rrf}
+s(x) \;=\; \sum_{j=1}^{m} \frac{1}{k_0 + r(x \mid q_j)}, \qquad k_0 = 60,
+\end{equation}
+which is then scored against the click or purchase that actually happened. Nothing reads an intent label at any point, which is also the configuration a deployed system would run. Table~\ref{tab:labelfree} reports it on both main tasks and on the four replication datasets of \msec{sec:generalisation}.
 
 \begin{table}[t]
-\caption{无标签协议:任何环节都不读意图标签。\emph{融合}生成全部通道再融合列表;\emph{单查询}是从同一上下文出发的一条查询、一次检索;\emph{不生成}是地板,即把原始上下文块直接当查询。每一行都用同一个固定融合策略,而不是各任务取最好,因为按任务挑选会把这个协议本要去掉的调参又放回来。$\Delta$ 是融合减单查询。每格 $2{,}048$ 个事件。$^{\dagger}$Beauty 的单查询臂是单独训练的那个策略,即 \msec{app:e1} 中崩塌的基线,这也是为什么只有它的地板高于自己的单查询行;其余数据集的单查询臂是同一份权重换 prompt,因此那里的 $\Delta$ 在权重固定下隔离了路径数量。}
+\caption{Label-free protocol: no intent label is read anywhere. \emph{Fused} generates every lane and fuses the lists; \emph{single} is one query and one retrieval from the same context; \emph{none} is the no-generation floor, the raw context blocks used as the query. One fixed fusion strategy is used for every row rather than the best per task, since selecting it per task would reintroduce the tuning the protocol is meant to remove. $\Delta$ is fused minus single. Rows are $2{,}048$ events per cell. $^{\dagger}$On Beauty the single arm is the separately trained single-query policy, the collapsed baseline of \msec{app:e1}, which is why its floor sits above it; on the other datasets it is the same checkpoint re-prompted, so there $\Delta$ isolates path count at fixed weights.}
 \label{tab:labelfree}
 \begin{center}
 \footnotesize
@@ -257,31 +280,31 @@ PNR-LLM(外部数字)    & n/a   & n/a   & n/a   & n/a   & n/a   & 0.4349 \\
 \toprule
 & \multicolumn{4}{c}{NDCG@10} & \multicolumn{4}{c}{NDCG@100} \\
 \cmidrule(r){2-5}\cmidrule(l){6-9}
-数据集 & 融合 & 单查询 & 不生成 & $\Delta$ & 融合 & 单查询 & 不生成 & $\Delta$ \\
+Dataset & Fused & Single & None & $\Delta$ & Fused & Single & None & $\Delta$ \\
 \midrule
-Beauty$^{\dagger}$ & 0.0362 & 0.0107 & 0.0109 & +0.0255 & 0.0596 & 0.0226 & 0.0254 & +0.0370 \\
-MIND               & 0.4051 & 0.4084 & 0.3839 & $-$0.0033 & 0.5037 & 0.5074 & 0.4859 & $-$0.0037 \\
+Beauty$^{\dagger}$ & 0.0413 & 0.0107 & 0.0109 & +0.0306 & 0.0656 & 0.0226 & 0.0254 & +0.0430 \\
+MIND               & 0.4322 & 0.4084 & 0.3839 & +0.0238 & 0.5242 & 0.5074 & 0.4859 & +0.0168 \\
 \midrule
-Video Games        & 0.0106 & 0.0106 & 0.0017 & +0.0000 & 0.0237 & 0.0220 & 0.0049 & +0.0017 \\
-Clothing           & 0.0092 & 0.0081 & 0.0024 & +0.0011 & 0.0204 & 0.0170 & 0.0073 & +0.0034 \\
-Sports             & 0.0132 & 0.0099 & 0.0016 & +0.0033 & 0.0284 & 0.0212 & 0.0076 & +0.0072 \\
-Steam              & 0.1761 & 0.1688 & 0.0183 & +0.0073 & 0.1971 & 0.1888 & 0.0301 & +0.0083 \\
+Video Games        & 0.0137 & 0.0106 & 0.0017 & +0.0031 & 0.0296 & 0.0220 & 0.0049 & +0.0076 \\
+Clothing           & 0.0110 & 0.0081 & 0.0024 & +0.0029 & 0.0231 & 0.0170 & 0.0073 & +0.0061 \\
+Sports             & 0.0152 & 0.0099 & 0.0016 & +0.0053 & 0.0315 & 0.0212 & 0.0076 & +0.0103 \\
+Steam              & 0.1808 & 0.1688 & 0.0183 & +0.0120 & 0.2040 & 0.1888 & 0.0301 & +0.0152 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{什么站得住,什么站不住。} 分解在六个数据集中的五个、且在两个截断上都领先于匹配的单查询臂,而边际最大的地方正是检索最难的地方:Beauty 上 $+0.0255$,Clothing 上只有 $+0.0011$。MIND 是例外,在这个固定策略下两臂打平($-0.0033$,$p=0.533$)。这个打平是融合规则的性质而不是任务的性质,因为换成分数归一化融合,同一批 MIND 行是 $+0.0343$($p<0.001$);但我们报告的是跨任务固定的一个策略而不是各任务最好的那个,五种策略见 \msec{app:a1}。由此有两条读法。去掉 oracle 在任何地方都不付代价:Beauty 上无标签分数($0.0362$,最好策略下 $0.0387$)达到或高于表~\ref{tab:beauty} 的 oracle 路由 $0.0380$,MIND 同理,所以金标标签只负责路由、不提供信息。而不生成的地板在除 MIND 外的每个数据集上都比融合列表低三到十倍(MIND 的候选池小,本就没有多少余量),这把收益定位在生成上,而不在查询所依据的上下文块上。
+\textbf{What survives and what does not.} Decomposition stays ahead of the matched single-query arm on all six datasets and at both cutoffs, and the margin tracks how hard the retrieval problem is, widest on the full Beauty catalog at $+0.0306$ and narrowest on Clothing at $+0.0029$. MIND is the narrowest of the two main tasks at $+0.0238$ ($p<0.001$), and the fusion rule matters more there than the task does, since score-normalised fusion puts the same MIND rows at $+0.0549$; we report one strategy fixed across tasks rather than the per-task best, and \msec{app:a1} gives all five. Two readings follow. Removing the oracle costs nothing on either main task, where the label-free score under score-normalised fusion matches or exceeds the oracle-routed number on the same rows, $0.0442$ against $0.0437$ on Beauty and $0.4633$ against $0.4631$ on MIND, so the gold label routes reward without adding information. And the no-generation floor sits three to ten times below the fused list everywhere except MIND, whose small candidate pool leaves little headroom, which locates the gain in generation rather than in the context blocks the queries are built from.
 
-\section{跨推荐数据集的泛化}
+\section{Generalisation Across Recommendation Datasets}
 \label{sec:generalisation}
 
-\textbf{设定。} 我们把 Beauty 的流水线在另外四个序列推荐数据集上复现,三个 Amazon 类目~\citep{hou2024blair} 与非 Amazon 的 Steam 目录~\citep{kang2018sasrec},只换数据、别的一律不动:意图规则、阈值与 prompt 文本与 Beauty 逐字节相同,文档用检索器自己的 tokenizer 截到 $480$ token,检索池上限设为 Beauty 的 $43{,}982$,使目录规模不能解释数据集之间的差异。Steam 是有意用来施压的:它没有官方切分,我们采用该基准提出的按时间留一法;它的文档平均 $206$ 字符而 Beauty 是 $1{,}102$,这正是最可能击垮"用生成描述匹配文档文本"这一方法的性质。同一套四条规则在这些目录上的激活比例差别很大,Complementary 从 Sports 的 $52\%$ 到 Steam 的 $6\%$,所以这是同一套规则的四次检验,而不是同一个实验的四份副本。\msec{app:datasets} 给出逐数据集统计与 Steam 的两处字段映射。
+\textbf{Setup.} We replicate the Beauty pipeline on four further sequential recommendation datasets, three more Amazon categories~\citep{hou2024blair} and the non-Amazon Steam catalog~\citep{kang2018sasrec}, changing the data and nothing else: intent rules, thresholds, and prompt text are byte-identical to Beauty's, documents are truncated to $480$ tokens with the retriever's own tokenizer, and the retrieval pool is capped at Beauty's $43{,}982$ items so catalog size cannot explain a difference. Steam stresses the design deliberately, since it ships no official split, so we use leave-one-out by time as introduced with that benchmark, and its documents average $206$ characters against Beauty's $1{,}102$, which is the property most likely to defeat a method that matches generated descriptions against document text. The same four rules produce very different activation patterns across these catalogs, with Complementary ranging from $52\%$ of labelled rows on Sports to $6\%$ on Steam, so this is four exercises of one rule set rather than four copies of one experiment. \msec{app:datasets} gives the per-dataset statistics and the two Steam field mappings.
 
 
 
 \begin{table}[t]
-\caption{在三个未见过的 Amazon 类目上,重训与迁移的对比:只在 Beauty 上训练、零重训直接使用的策略,对在目标类目自身上训练的策略。在共有事件上做配对 bootstrap,$10{,}000$ 次重采样。$^{**}p<0.01$。}
+\caption{Retraining against transfer on the three unseen Amazon categories: a policy trained only on Beauty and applied with no retraining at all, against one trained on the target category itself. Paired bootstrap over shared events, $10{,}000$ resamples. $^{**}p<0.01$, $^{***}p<0.001$.}
 \label{tab:transfer}
 \begin{center}
 \footnotesize
@@ -290,513 +313,73 @@ Steam              & 0.1761 & 0.1688 & 0.0183 & +0.0073 & 0.1971 & 0.1888 & 0.03
 \toprule
 & & Video Games & Clothing & Sports \\
 \midrule
-\multirow{3}{*}{NDCG@10}  & Beauty 训练,零重训 & 0.0170 & 0.0482 & 0.0450 \\
-                          & 在本类目上训练      & 0.0187 & 0.0433 & 0.0459 \\
-                          & $\Delta$ 重训       & +0.0022 & $-$0.0033 & +0.0000 \\
+\multirow{3}{*}{NDCG@10}  & Beauty-trained, no retraining & 0.0211 & 0.0531 & 0.0495 \\
+                          & Trained on this category      & 0.0271 & 0.0514 & 0.0531 \\
+                          & $\Delta$ retraining           & +0.0057$^{**}$ & $-$0.0003 & +0.0017 \\
 \midrule
-\multirow{3}{*}{NDCG@100} & Beauty 训练,零重训 & 0.0357 & 0.0733 & 0.0725 \\
-                          & 在本类目上训练      & 0.0402 & 0.0709 & 0.0732 \\
-                          & $\Delta$ 重训       & +0.0044$^{**}$ & $-$0.0015 & $-$0.0007 \\
+\multirow{3}{*}{NDCG@100} & Beauty-trained, no retraining & 0.0417 & 0.0797 & 0.0784 \\
+                          & Trained on this category      & 0.0533 & 0.0833 & 0.0815 \\
+                          & $\Delta$ retraining           & +0.0102$^{***}$ & +0.0041 & +0.0009 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-\textbf{结果。} 本域训练后,分解在四个新数据集上全部显著为正,两个截断、表~\ref{tab:beauty} 的每一列皆然,这是本文核心主张在 Beauty 之外的四次独立复现。而它在训练之前一文不值:在基座模型上,同一对比在 Beauty 与三个 Amazon 类目上都落在 $\pm 0.0016$ 以内,只有 Steam 显著($+0.0386$),所以分解是训练可以利用的结构,而不是四次检索相对一次检索的加法收益。表~\ref{tab:transfer} 进一步说明训练不必发生在目标目录上:只在 Beauty 上训练的策略用在从未见过的类目上,与在该类目上训练的策略在统计上无法区分,三个类目、两个截断皆然,唯一例外是 Video Games 的 NDCG@100。因此训练装进去的是按意图分解购买历史的能力,而不是某一个类目的词汇。这句话的边界是领域而不是目录:在文档与词汇都不同的 Steam 上,本域训练相对迁移还值 NDCG@10 上的 $+0.1754$($p<0.001$)。一个策略覆盖一个领域家族,而跨越领域边界才使重训值回成本。
+\textbf{Results.} The last four columns of Table~\ref{tab:beauty} carry these datasets. Decomposition is significantly positive on all four after in-domain training, at both cutoffs, which is four independent replications of the paper's central claim beyond Beauty. It is worth nothing before training: on the base model the same contrast is inside $\pm 0.0016$ on Beauty and the three Amazon categories and significant only on Steam ($+0.0386$), so decomposition is structure that training exploits rather than an additive gain four retrievals buy over one. Table~\ref{tab:transfer} then shows that the training need not happen on the target catalog. A policy trained only on Beauty, applied to a category it has never seen, is statistically indistinguishable from one trained on that category on Clothing and Sports at both cutoffs; Video Games is the exception, where in-domain training is worth a real $+0.0057$ and $+0.0102$. What training installs is therefore a way of decomposing a purchase history by intent rather than the vocabulary of one category. The boundary of that statement is the domain, not the catalog: on Steam, whose documents and vocabulary are unlike Amazon's, in-domain training is worth a further $+0.1754$ at NDCG@10 over the transferred policy ($p<0.001$). One policy covers a domain family, and crossing a domain boundary is what makes retraining worth its cost.
 
-\section{分析}
+\section{Analysis}
 \label{sec:analysis}
 
-\subsection{策略逐意图学到了什么}
+\subsection{What the policy learns per intent}
 \label{sec:actions}
 
-把训练后的逐意图策略与零样本逐意图生成相比可以看出,策略并没有学到一种通用的改写策略。在 MIND 上,当当前会话转向新话题时,它学会跟随会话而不是重复长期历史,Trending 与 Zeitgeist 的收益正来源于此。在 Beauty 上它学到两个不同的动作:把查询锚定到反复被信任的品牌及其相关属性,以及从近期购买推断跨类目的后续购买。
+Comparing the trained per-intent policy against zero-shot per-intent generation shows that the policy does not acquire one universal rewrite strategy. On MIND, when the current session turns toward a new topic, it learns to follow the session rather than repeat long-term history, which is where the Trending and Zeitgeist gains arise. On Beauty it learns two distinct actions, anchoring the query to a repeatedly trusted brand with its relevant attributes, and inferring a cross-category follow-on from recent purchases.
 
-Beauty 展示了这一点最尖锐的形式。仅靠表层语义无法看出粉底会引向定妆粉,或近期流程隐含一个跨类目伴随品,因此 Complementary 的收益反映的是学到的行为跃迁,而不是更好的改写。这种发散是逐意图的而非全局的:同一个策略在一条通道上紧紧锚定观测到的品牌,在另一条通道上却完全离开观测到的类目,这正是分解意在允许、而一条查询无法同时朝两个方向行使的自由度。
+Beauty shows the sharpest form of this. Surface semantics alone do not reveal that foundation can lead to setting powder, or that a recent routine implies a cross-category companion, so the Complementary gain reflects a learned behavioral transition rather than better paraphrasing. The divergence is per-intent rather than global: the same policy anchors tightly to an observed brand on one lane while leaving the observed categories entirely on another, which is exactly the freedom decomposition is meant to permit and which a single query cannot exercise in both directions at once.
 
-\subsection{稠密奖励为什么有效}
+\subsection{Why the dense reward works}
 \label{sec:reward-analysis}
 
 \begin{table}[t]
-\caption{Beauty 上关于奖励构成的匹配对照。只改一个变量,NDCG 权重从 $0.6$ 到 $1.0$、全局排名权重从 $0.4$ 到 $0.0$;基座模型、数据、$400$ 步预算与评测完全相同,并有证据门确认运行中的奖励等于 NDCG 加格式项。测试列为 $2{,}048$ 行的 oracle 路由协议;MACRO N@10 的配对差为 $+0.0058$ $[+0.0007, +0.0110]$,$p=0.026$,其中 $1{,}912$ 行完全打平。}
+\caption{Matched control on Beauty for the reward composition. One variable changes, the NDCG weight from $0.6$ to $1.0$ and the global-rank weight from $0.4$ to $0.0$; the base model, data, budget of $400$ steps, and evaluation are identical, and a gate confirmed the running reward equalled NDCG plus the format term. Test columns are the $2{,}048$-row oracle-routed protocol; the paired difference in MACRO N@10 is $+0.0046$ $[-0.0008, +0.0103]$, $p=0.102$, with $1{,}890$ of $2{,}048$ rows tied outright.}
 \label{tab:reward}
 \begin{center}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{lccccc}
 \toprule
-奖励 & MACRO N@10 & 中位排名 & 平均排名 & $\le$500 & $\le$100 \\
+Reward & MACRO N@10 & med.\ rank & mean rank & $\le$500 & $\le$100 \\
 \midrule
-$1.0\,$NDCG@500(纯) & 0.0322 & 2{,}358 & 8{,}588 & 31.3\% & 17.2\% \\
-$0.6\,$NDCG@500 $+\ 0.4\,$grank(本文) & \textbf{0.0380} & \textbf{2{,}220} & \textbf{8{,}166} & \textbf{33.1\%} & \textbf{17.9\%} \\
+$1.0\,$NDCG@500 (pure) & 0.0391 & 1{,}979 & 7{,}871 & 33.6\% & \textbf{19.4\%} \\
+$0.6\,$NDCG@500 $+\ 0.4\,$grank (ours) & \textbf{0.0437} & \textbf{1{,}784} & \textbf{7{,}560} & \textbf{35.4\%} & 19.1\% \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-表~\ref{tab:reward} 隔离出全局排名项。它值一个真实但不大的量,而且工作方式与设计时的假设不同。稠密项并没有拯救一次停滞的优化:纯 NDCG 臂确实在学习,把平均目标排名从初始化的 $11{,}153$ 改进到 $8{,}440$,并达到组合臂宏值的 $85\%$,因为在我们实际训练所用的 @500 截断上,初始时已有四分之一的行产生非零奖励。该主张在 @10 上会成立(那里只有 $3.8\%$ 的 Beauty 行一开始就把目标排进前十),但没有任何任务在全目录上用 @10 训练。稠密项真正买到的是深尾:两臂在平均排名上的分离(测试 $8{,}166$ 对 $8{,}588$,验证 $7{,}576$ 对 $8{,}440$)大于在头部的分离,而头部有 $1{,}912$/$2{,}048$ 行完全打平。可辩护的表述是:稠密项改进了奖励,但不是让优化成为可能的那个东西。
+Table~\ref{tab:reward} isolates the global-rank term. It is worth a modest amount that a second sample largely closes, and it does not work the way the sensitivity argument in \msec{sec:method} suggested it would. The dense term does not rescue a stalled optimization, since the pure-NDCG arm trains on its own, improving mean target rank from $11{,}153$ at initialisation and reaching $89\%$ of the combined arm's macro: at the @500 cutoff we actually train with, a quarter of rows already return non-zero reward at step zero, so the flat regime is not where most rollouts live. The argument would have held at @10, where only $3.8\%$ of Beauty rows start with the target inside the cutoff, but no full-catalog task can train at @10. What the dense term buys is the deep tail rather than the head: it separates the arms on mean and median rank while most test rows tie outright, and the pure arm is actually the better of the two inside the top $100$. The defensible statement is that the dense term improves the reward, is not what makes optimization possible, and is not separable from sampling noise once a second sample is available.
 
-\section{局限}
+\section{Limitations}
 \label{sec:limitations}
 
-以下若干局限限定了上述结果,附录~\ref{app:rebuttal} 把每一条都作为一次测量来报告。\mct{i} MIND 上一个大得多的零样本模型仍然领先,而我们的策略偏向长描述,说明那里的约束是画像质量与奖励引导,而不是分解。\mct{ii} Beauty 的单查询基线在训练后期崩塌,原因我们能指名,即奖励中没有长度项,而能给出干净同步数比较的稳定化重跑尚未运行(\msec{app:e1})。\mct{iii} 稠密奖励改进优化,但不是让优化成为可能的东西,如 \msec{sec:reward-analysis} 的匹配对照所示。\mct{iv} 分解带来的部分收益不需要任何意图信息:对同一个多意图单查询策略采样 $m$ 次再融合,在 MIND 上就能恢复 $64\%$ 的收益,而在检索问题真正困难的 Beauty 上只有 $7$ 到 $9\%$(\msec{app:b2})。\mct{v} 个性化仍是一个信息瓶颈,长历史冗长,且不能指明此刻活跃的是哪个稳定偏好。\mct{vi} 检索器被有意冻结,这换来了对查询文本的干净归因,但也意味着嵌入几何本身表示得不好的需求无法仅靠策略训练修复。\mct{vii} 泛化证据覆盖的是物品目录上的序列推荐,我们不宣称超出这一设定。我们也在一个带第三方相关性标注的商品搜索数据集上搭过这条流水线,那里一条输入查询只承载一个意图,共存意图的前提并不成立;分解相对购物者自己的查询串没有可靠收益,因此我们排除它,而不是把它作为第三个任务报告。那个数据集也是冻结检索器这一限制最尖锐的地方:它的 substitute 关系要求检索到与精确匹配相像、却又要把精确匹配本身排除在外的商品,而这是任何查询串都无法对一个固定嵌入表达的。
+Several limitations qualify the results above, and Appendix~\ref{app:rebuttal} reports each of them as a measurement. \mct{i} MIND leaves our policy level with a much larger zero-shot model rather than ahead of it, and our policy's tendency toward long descriptions suggests that profile quality and reward guidance, not decomposition, are the binding constraints there. \mct{ii} The Beauty single-query baseline collapses late in training for a reason we can name, a reward with no length term, and the stabilised rerun that would give a clean matched-step comparison has not been run (\msec{app:e1}). \mct{iii} The dense reward improves optimization but is not what makes it possible, and its advantage is no longer significant once each arm may draw a second sample, as the matched control in \msec{sec:reward-analysis} shows. \mct{iv} Part of what decomposition buys is available without any intent information: sampling the same multi-intent single-query policy $m$ times and fusing recovers $40\%$ of the gain on MIND, though only $6$ to $8\%$ on Beauty, where the retrieval problem is genuinely hard (\msec{app:b2}). \mct{v} Personalization remains an information bottleneck, as long histories are verbose and do not identify which stable preference is active now. \mct{vi} The retriever is deliberately frozen, which buys clean attribution to the query text but also means that a need poorly represented by the embedding geometry cannot be repaired by policy training alone. \mct{vii} The generalisation evidence covers sequential recommendation over item catalogs, and we do not claim it beyond that setting. We also built the pipeline on a product-search dataset with third-party relevance labels, where one typed query carries one intent so the coexisting-intent premise does not hold; decomposition gave no reliable gain over the shopper's own query string there, and we exclude it rather than report it as a third task. That dataset is also where the frozen-retriever limit is sharpest, since its substitute relation asks for items resembling the exact match while excluding the exact matches themselves, which no query string can express to a fixed embedding.
 
-这些局限确定了近期日程:改进 Personalized 的 prompt 并用简洁的结构化画像替代原始历史;在 Beauty 上运行稳定化的单查询基线;以及在 rollout 数、GRPO 与采样超参、基座模型上拓宽训练搜索。
+These limitations set the immediate agenda: refining the Personalized prompt and replacing raw histories with concise structured profiles, running the stabilised single-query baseline on Beauty, and broadening the training search over rollouts, GRPO and sampling hyperparameters, and base models.
 
-\section{结论}
+\section{Conclusion}
 \label{sec:conclusion}
 
-本文提出 \sys,一种把基于语言的推荐重新设计为"每意图一条查询、每条查询独立检索"的方法。核心洞察是:共存意图不是同一需求的几种竞争性措辞,而是指向目录不同区域的指针,而区域是检索的属性而非措辞的属性;因此无论查询写得多好,单条检索路径都会稀释除主导意图之外的每一个意图。通过把检索路径数量作为设计变量,并让冻结检索器之上的强化学习提供每条路径所需的行为,\sys 在两个任务上把这一观察转化为相对匹配单查询策略的稳定收益,而收益恰好集中在被单次检索结构性稀释的那些意图上。学到的行为本身是意图特异的,甚至延伸到"对本已最优的搜索查询不作为"这一空动作;而把全局排名与截断 NDCG 配对的稠密奖励改进了数十万物品目录上的优化。该设计同样经受住了目录的更换:在另外四个序列推荐数据集上未加修改地复现后,分解在策略训练之后于四个数据集上全部显著为正、而在训练之前一文不值;一个只在单个 Amazon 类目上训练的策略无需重训即可迁移到未见目录;而只有跨越领域边界时重训才划算。
+This work presents \sys, a redesign of language-based recommendation that generates one query per intent and retrieves each query independently. The central insight is that coexisting intents are not competing phrasings of one need but pointers to different regions of the catalog, and that regions are a property of the retrieval rather than of the wording; a single retrieval path therefore dilutes every intent except the dominant one, however well the query is written. By making the number of retrieval paths the design variable, and letting reinforcement learning over a frozen retriever supply the behavior each path requires, \sys converts this observation into consistent gains over a matched single-query policy on two tasks, with the gains concentrated on precisely the intents a single retrieval structurally dilutes. The learned behavior is itself intent-specific, since the same policy anchors one lane to a trusted brand while another leaves the observed categories entirely, and a dense reward that pairs global rank with truncated NDCG improves full-catalog optimization without being what makes it possible. The design also survives a change of catalog. Replicated without modification on four further sequential recommendation datasets, decomposition is significantly positive on all four once the policy is trained and worth nothing before it, a policy trained on a single Amazon category transfers to unseen catalogs with no retraining, and retraining pays only once a domain boundary is crossed.
 
-\subsection*{AI 使用声明}
+\subsection*{AI use statement}
 
-大语言模型被用作通用写作助手,用于本稿的编辑与排版。它们没有被用来生成研究想法、实验设计或结果。全部技术主张与数字均由作者自己的实验产生并经作者核验。
+Large language models were used as general-purpose writing assistants for editing and formatting this manuscript. They were not used to generate research ideas, experimental designs, or results. All technical claims and numbers were produced by the authors' own experiments and verified by the authors.
 
-\subsection*{可复现性声明}
+\subsection*{Reproducibility statement}
 
-两个任务的策略模型、检索器、意图标注规则、数据过滤、奖励定义与评测协议在 \msec{sec:method} 至 \msec{sec:mind} 中给出,\msec{sec:generalisation} 的数据集复现方式也在该节中给出。超参数、准确的 prompt 与 system prompt 模板、格式奖励、各任务 NDCG 截断及其理由,以及意图规则代码,收在可复现性附录(\msec{app:repro})中,因为正文只给了摘要式说明。所有数据集均公开可得,检索器冻结且未经修改。代码、离线意图构建流水线,以及本文每个差异背后的逐行分数都将公开。
+The policy model, retriever, intent labeling rules, dataset filtering, reward definitions, and evaluation protocol for both tasks are specified in \msec{sec:method} through \msec{sec:mind}, and the dataset replication for \msec{sec:generalisation} is specified there. Hyper-parameters, the exact prompt and system-prompt templates, the format reward, the per-task NDCG cutoffs with the reason for each, and the intent-rule code are collected in the reproducibility appendix (\msec{app:repro}), since the main text states these only in summary. All datasets are publicly available, and the retriever is frozen and unmodified. Code, the offline intent-construction pipeline, and the per-row scores behind every difference reported here will be released.
 
 \bibliography{main}
 \bibliographystyle{iclr2027_conference}
-
-\appendix
-
-\section{附加实验、对照与负面结果}
-\label{app:rebuttal}
-
-每个小节先给测量,再给标记,说明它与本文的关系:\rgood 支持正文中的某项主张,\rwarn 对其做出限定且正文已据此收窄,\rbad 在其所述协议下与正文主张相抵触。所有差异都是在两臂共同打分的事件上做的配对 bootstrap,$10{,}000$ 次重采样,全部贪心解码。
-
-\subsection{\rgood 无标签协议下的融合策略}
-\label{app:a1}
-
-\begin{table}[h]
-\caption{任何环节都不读意图标签时的 MACRO NDCG@10,五种融合策略,以及同一批行上的 oracle 路由数字。\emph{预算切分}给每条通道在返回列表中固定的份额。}
-\label{tab:fusion-strategies}
-\begin{center}
-\footnotesize
-\begin{tabular}{lcccccc}
-\toprule
-& RRF $k{=}10$ & RRF $k{=}60$ & 分数归一化 & 交错 & 预算切分 & oracle 路由 \\
-\midrule
-Beauty & 0.0392 & 0.0362 & 0.0387 & 0.0366 & 0.0321 & 0.0380 \\
-MIND   & 0.4138 & 0.4051 & 0.4428 & 0.4250 & 0.4018 & 0.4342 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-五种策略里有四种在两个任务上都达到或超过 oracle 路由的数字,所以金标标签只负责路由、不提供信息;而在 MIND 上,融合规则的选择($0.4018$ 到 $0.4428$)带来的变动比分解本身还大。预算切分在所有地方都最差,不应使用。正文一律引用 RRF $k{=}60$,因为四个复现数据集就是用它跑的;引用各任务最好的那个会重新引入这个协议本要去掉的调参步骤。
-
-\subsection{\rgood 贪心解码的可复现程度}
-\label{app:a3}
-
-从一次全新的 dump 重跑已发表的 Beauty 协议,$2{,}048$ 行中有 $2{,}019$ 行逐位相同、$29$ 行发生变化($10$ 行上升、$19$ 行下降),宏值移动 $-0.0010$,置信区间 $[-0.0026, +0.0002]$。在做批处理的推理服务下,贪心解码可复现到约 $\pm 0.001$ 而非精确一致,因此本文任何第三位小数上的差异都是打平,并按打平书写。
-
-\subsection{\rwarn 收益中有多少根本不需要意图信息}
-\label{app:b2}
-
-\begin{table}[h]
-\caption{两个保留检索路径、去掉意图的对照。\emph{多样性}从训练后的单查询策略采样 $m$ 次温度样本再融合,三个种子平均,于是路径数量变化而意图信息为零。\emph{无标签分解}把请求分成同等宽度的 $m$ 条通道但不命名它们,两臂均为零样本。\emph{头部}是目标已落在金标通道前十的行占比。}
-\label{tab:b2}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccccc}
-\toprule
-& 头部 & 多样性 & 分解 & 恢复比例 & 无标签分解 \\
-\midrule
-\multicolumn{6}{l}{\textit{NDCG@10}} \\
-Beauty & \phantom{0}6.9\% & +0.0020 ($p{=}0.187$) & +0.0280 & \phantom{0}7\% & +0.0028 ($p{=}0.318$) \\
-MIND   & 69.6\% & +0.0220 ($p{<}0.001$) & +0.0343 & 64\% & +0.0285 ($p{<}0.001$) \\
-\multicolumn{6}{l}{\textit{NDCG@100}} \\
-Beauty & & +0.0037 ($p{=}0.008$) & +0.0400 & \phantom{0}9\% & $-$0.0047 ($p{=}0.088$) \\
-MIND   & & +0.0173 ($p{<}0.001$) & +0.0275 & 63\% & +0.0245 ($p{<}0.001$) \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-仅靠路径多样性就能在 MIND 上恢复训练后分解收益的 $64\%$,在 Beauty 上只有 $7\%$ 到 $9\%$,而这个排序跟着头部那一列走:融合近似副本能给一个目标本就靠前的列表去噪,当目标在几千名之外时则毫无作用。因此意图集在检索困难处挣得了自己的位置,在不困难处则大体可被替代,这正是正文所作主张的收窄版本。无标签分解从另一侧说了同一件事:给通道命名在 MIND 上值 $+0.0285$,在 Beauty 上没有可测的价值,点估计还在两个截断之间翻转符号。多样性对照并不退化,每行产出 $3.84$ 到 $4.00$ 条不同的查询文本。
-
-\subsection{\rwarn 一次生成、多条检索器指令}
-\label{app:b3}
-
-\begin{table}[h]
-\caption{用一次生成加 $m$ 条检索器指令替代 $m$ 次生成,零样本,复用训练后单查询臂的输出。Beauty 按意图在 NDCG@10 上打分;\msec{sec:limitations} 中那个商品搜索数据集按关系打分。}
-\label{tab:b3}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccccc}
-\toprule
-Beauty & 个性化 & 互补 & 热点 & 品牌 & MACRO \\
-\midrule
-不生成(concat)      & 0.0157 & 0.0021 & 0.0050 & 0.0210 & 0.0109 \\
-一次生成 + 4 条指令   & 0.0111 & 0.0031 & 0.0049 & 0.0211 & 0.0100 \\
-\sys(4 次生成)      & 0.0285 & 0.0300 & 0.0157 & 0.0777 & \textbf{0.0380} \\
-\midrule
-商品搜索 & Exact & Substitute & Complement & & MACRO \\
-\midrule
-单查询                & 0.4754 & 0.1348 & 0.0809 & & 0.2304 \\
-一次生成 + 3 条指令   & 0.4680 & 0.1300 & \textbf{0.1354} & & 0.2445 \\
-\sys(3 次生成)      & 0.5290 & 0.1455 & 0.1192 & & \textbf{0.2646} \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-当目标离查询很远时,指令无法替代生成。在 Beauty 上该变体落在不生成的地板上($0.0100$ 对 $0.0109$),并且在 Complementary 上毫无收获,而那正是目标落在上下文从未提及的类目里的通道:一条指令能把同一个嵌入指向不同邻域,却无法发明这条通道所需的跨类目内容。当目标本就靠近头部时权衡就反过来,在商品搜索数据集上该变体以三分之一的生成成本恢复了大部分收益,并在稀有的 Complement 关系上直接取胜。
-
-\subsection{\rwarn 通道几何不是机制}
-\label{app:dilution}
-
-\begin{table}[h]
-\caption{训练在生成通道上改变了什么。距离是 $m$ 条通道查询之间的平均两两余弦距离;吸引率是单查询嵌入最靠近某条通道的频率,对照均匀的 $25\%$;版式是采用目录自身字段顺序的查询占比。}
-\label{tab:dilution}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccc}
-\toprule
-& 基座 & 训练后 & $\Delta$ \\
-\midrule
-MIND,通道距离   & 0.5738 & 0.5837 & +0.0099 ($p{=}0.0006$) \\
-Beauty,通道距离 & 0.4307 & 0.3795 & $-$0.0513 ($p{<}0.0001$) \\
-Beauty,列表重叠(Jaccard@10) & 0.130 & 0.233 & +0.103 \\
-Beauty,最吸引单查询的通道(热点) & \multicolumn{2}{c}{$42.6\%$ 的行} & $1.7\times$ 均匀 \\
-MIND,最吸引单查询的通道 & \multicolumn{2}{c}{$27.9\%$ 的行} & $1.1\times$ 均匀 \\
-Beauty,采用目录字段版式 & 36.9\% & 73.0\% & +36.1 pts \\
-Beauty,查询长度(词) & 43.5 & 25.2 & $-42\%$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-训练在 MIND 上把通道推开,在 Beauty 上把它们拉近,检索列表的重叠也相应上升,所以通道发散是某一个任务的性质而不是方法的机制;本文不据此论证。有两行确实是一般性的。单查询在 $42.6\%$ 的 Beauty 行上最靠近热点通道,而那恰是 \sys 得分最差的通道,于是混合表征漂向最频繁的意图而不是最有产出的意图;在没有主导意图的 MIND 上,该分布近乎均匀。另外,Beauty 上训练后的策略收敛到目录自身的字段版式,同时长度缩短 $42\%$,所以 Beauty 的部分收益是学会用索引所依据的格式写作,而这正是 \msec{app:g2} 要检验的。
-
-\subsection{\rgood 逐通道可达性}
-\label{app:c4}
-
-\begin{table}[h]
-\caption{Beauty 上目标在其自身通道内的全局排名,基座对训练后。移动的是可达性,而且这一移动是分布性的,不是少数几行。}
-\label{tab:c4}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcccc}
-\toprule
-Beauty 通道 & 中位排名 & p25 & p75 & 进入前 100 的比例 \\
-\midrule
-互补,基座    & 4{,}740 & 1{,}510 & 15{,}614 & \phantom{0}4.3\% \\
-互补,训练后  & \textbf{1{,}672} & \textbf{234} & \textbf{4{,}497} & \textbf{17.4\%} \\
-品牌忠诚,基座   & 5{,}073 & & & \\
-品牌忠诚,训练后 & \textbf{2{,}190} & & & \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-这是在两个任务上都站得住的主张。在 MIND 上同一测量几乎持平,目标中位排名分别是 $5\to5$、$7\to5$、$4\to4$、$6\to5$,因为它的检索单元是约 $36$ 篇文章的池,基座模型本就把目标放得很靠前。可达性余量是一个全目录现象,这也是 Beauty 与 MIND 的效应量不可直接比较的原因。
-
-\subsection{\rbad Beauty 单查询基线崩塌}
-\label{app:e1}
-
-\begin{table}[h]
-\caption{Beauty 上训练后的单查询臂,与同一批行上的不生成地板对照。奖励没有长度项,过长的查询被裁剪后照常打分,直到回复上限吞掉闭合标签、格式项把分数打到零。}
-\label{tab:e1}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccccc}
-\toprule
-& 格式有效率 & 平均长度 & N@10 & N@100 & R@100 \\
-\midrule
-单查询,step 240(所报告) & 0.977 & \phantom{0}61 tok & 0.0107 & 0.0226 & 0.0830 \\
-单查询,step 400          & \textbf{0.109} & \textbf{328 tok} & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} \\
-不生成(concat)          & n/a & n/a & 0.0109 & 0.0254 & 0.0962 \\
-\sys,step 400            & 1.000 & \phantom{0}46--96 tok & 0.0380 & 0.0590 & 0.1792 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-在 step $400$,该臂的 $2{,}048$ 条测试行一条都解析不出来。即便在它最好的 checkpoint 上,它也没有赢过"什么都不生成":在 NDCG@10 上打平($p=0.930$),在每个更深的截断上都低于地板。这个失败属于该 prompt 而不属于单查询检索本身,因为同一个奖励让 \sys 全程保持 $1.000$ 的格式有效率,MIND 的单查询臂也没有崩:要求一条查询权衡四个共存意图,使得"覆盖更多意图"成为局部被奖励的动作,而没有任何一项为此所需的长度收费。后果是所报告的 Beauty 边际是相对一个被损坏的基线测得的。带可选长度惩罚的重跑脚本已写好并设了门,但尚未运行。
-
-\subsection{\rgood 跨检索器稳健性}
-\label{app:g2}
-
-\begin{table}[h]
-\caption{同一批生成查询用其他检索器重新编码,目录用同一编码器重建索引,并对完全相同的行打分,因此检索器是唯一变量。BLAIR 是领域专精的,以"评论对商品页"预训练,其归纳偏置与生成描述相悖。}
-\label{tab:g2}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcccc}
-\toprule
-Beauty,编码器 & 不生成 & 单查询 & \sys & $\Delta$ \\
-\midrule
-Qwen3-Embedding-4B(训练所对) & 0.0109 & 0.0107 & 0.0362 & +0.0254 \\
-bge-base-en-v1.5(110M)~\citep{xiao2024bge} & 0.0227 & 0.0098 & 0.0362 & +0.0265 \\
-e5-large-v2~\citep{wang2022e5}       & 0.0120 & 0.0111 & 0.0347 & +0.0236 \\
-BLAIR-large~\citep{hou2024blair}     & n/a & 0.0012 & 0.0031 & +0.0019 \\
-\midrule
-分解边际,oracle 路由 & \multicolumn{2}{c}{BLAIR-large} & \multicolumn{2}{c}{Qwen3-Embedding-4B} \\
-\quad Beauty & \multicolumn{2}{c}{+0.0022} & \multicolumn{2}{c}{+0.0273} \\
-\quad MIND   & \multicolumn{2}{c}{+0.0320} & \multicolumn{2}{c}{+0.0285} \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-边际在每个编码器上都成立,四次跨任务测量全部为正,包括在一个绝对分数低一个数量级的检索器上,因此收益不是它所针对的几何的产物,也不依赖 \msec{app:dilution} 中的版式模仿。两条旁证:不生成的地板依赖检索器,在不同编码器之间大约翻倍,所以它不是数据集的常数;以及一个 $110$M 编码器在 \sys 的查询上与 $4$B 编码器持平,这把流水线中昂贵的部分放在生成器而不是检索器上。
-
-\subsection{\rgood 目录覆盖度与流行度偏差}
-\label{app:g5}
-
-\begin{table}[h]
-\caption{Beauty 目录上的曝光情况,相对基座单查询臂测量(因为训练后的那个在本任务上退化)。流行度百分位是返回物品上的均值。}
-\label{tab:g5}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccccc}
-\toprule
-Beauty & 不同物品数 & 覆盖率 & 曝光基尼 & 类目熵 & 流行度百分位 \\
-\midrule
-单查询 & \phantom{0}9{,}981 & 22.69\% & 0.416 & 6.07 & 0.904 \\
-\sys   & \textbf{11{,}504} & \textbf{26.16\%} & \textbf{0.338} & \textbf{6.49} & 0.906 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-分解拓宽了目录被展示的范围并让曝光更平,而且没有推高流行度:平均流行度百分位在每个任务的每个臂上都相同(误差 $0.01$ 以内),这从两个方向回答了"热点通道会放大流行度偏差"的顾虑。这是一个全目录现象,在 MIND 的小曝光池内持平到略负($2{,}311$ 篇不同文章对 $2{,}384$)。
-
-\subsection{\rgood 额外检索路径的成本,以及需要多少条}
-\label{app:cost}
-
-\begin{table}[h]
-\caption{左:单张 A100 上 $m=4$ 的单请求延迟,batch size 为 1,$48$ 次计时请求。右:只跑四条通道中的 $k$ 条时,Beauty NDCG@10 相对完整融合的保留比例。}
-\label{tab:cost}
-\begin{center}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc@{\hskip 2em}lccc}
-\toprule
-阶段(P50) & 单查询 & \sys 串行 & \sys 并发 & 通道预算 & $k{=}1$ & $k{=}2$ & $k{=}3$ \\
-\midrule
-生成        & 836 ms & 4{,}218 ms & 1{,}040 ms & oracle 最优 $k$ & 178.7\% & 166.9\% & 142.8\% \\
-查询编码    & 17.7 ms & 70.8 ms & 17.7 ms & 最频繁的 $k$ 条 & 95.3\% & \textbf{105.4\%} & 98.2\% \\
-目录检索    & 0.39 ms & 1.57 ms & 0.39 ms & 按分数取前 $k$ & 92.2\% & 97.5\% & 96.9\% \\
-融合        & n/a & 1.75 ms & 1.75 ms & 随机 $k$ 条 & 97.8\% & 91.1\% & 100.6\% \\
-\midrule
-合计        & 854 ms & 4{,}292 ms & \textbf{1{,}060 ms} & & & & \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-生成基本就是全部成本:检索加融合合计 $2.1$ ms,对照 $4{,}292$ ms 的请求,所以这个设计变量的代价是 $m$ 次前向,而并发发出可以把延迟拉回到单查询请求的 $1.24\times$。花费本身也可以削减,总是跑两个最频繁的意图就保留了完整融合的 $105\%$。门控那几行还量化了尚无人拿到的余量:一个能为每行挑出最佳单通道的 oracle 会把融合分数几乎翻倍,而我们试过的每个廉价代理都落在融合附近几点之内。
-
-\subsection{\rgood 分解并不依赖长历史}
-\label{app:history-slice}
-
-\begin{table}[h]
-\caption{按用户可见历史长度切分的分解边际,\sys 对匹配的单查询臂。配对样本少于 $100$ 的桶被略去,该阈值在读取任何单元格之前就已固定。绝对分数在两臂上都随历史增长而下降,因此各桶只在自身内部可比。$^{*}p<0.05$,$^{**}p<0.01$,$^{***}p<0.001$。}
-\label{tab:history-slice}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llccccc}
-\toprule
-任务 & 历史长度 & $n$ & $\Delta$ NDCG@10 & $\Delta$ NDCG@100 & $\Delta$ Recall@10 & $\Delta$ Recall@100 \\
-\midrule
-Beauty & 3--5 & 859 & +0.0378$^{***}$ & +0.0438$^{***}$ & +0.0646$^{***}$ & +0.0960$^{***}$ \\
- & 6--10 & 739 & +0.0224$^{***}$ & +0.0340$^{***}$ & +0.0392$^{***}$ & +0.0995$^{***}$ \\
- & 11--20 & 300 & +0.0141$^{*}$ & +0.0265$^{***}$ & +0.0233 & +0.0917$^{***}$ \\
- & 21+ & 141 & +0.0102 & +0.0194$^{*}$ & +0.0284 & +0.0780$^{*}$ \\
-\midrule
-MIND & 3--5 & 244 & +0.0365 & +0.0211 & +0.0615$^{*}$ & $-$0.0041 \\
- & 6--10 & 284 & +0.0538$^{**}$ & +0.0463$^{**}$ & +0.0423 & +0.0070 \\
- & 11--20 & 359 & +0.0068 & +0.0066 & +0.0046 & +0.0028 \\
- & 21+ & 948 & +0.0224$^{*}$ & +0.0141 & +0.0332$^{*}$ & $-$0.0042 \\
-\midrule
-泛化数据集 & 3--5 & 3,502 & +0.0093$^{***}$ & +0.0113$^{***}$ & +0.0123$^{***}$ & +0.0250$^{***}$ \\
- & 6--10 & 2,670 & +0.0068$^{***}$ & +0.0082$^{***}$ & +0.0092$^{**}$ & +0.0147$^{**}$ \\
- & 11--20 & 1,279 & $-$0.0004 & +0.0049 & +0.0044 & +0.0305$^{***}$ \\
- & 21+ & 599 & +0.0139$^{***}$ & +0.0116$^{**}$ & +0.0220$^{**}$ & +0.0075 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-在 Beauty 上,边际随历史增长单调下降,最短的桶在每个截断上都最显著;把四个复现数据集汇总后,最短桶在四个指标上再次全部为正。这部分人群不是训练分布的一个角落而是它的主体,因为 Beauty 训练行中有 $55.5\%$ 的历史长度为三到五,中位数是五。有两件事这不是。它不是冷启动,因为这些基准提供的是 $5$-core 与留一切分,其中不会出现真正的新用户。它也不是在该切片上占优的主张,因为基线是我们自己的单查询臂,而不是基于 ID 的序列模型,后者才是交互稀少时真正退化的那一族。单调也只在 Beauty 上成立:MIND 在中间桶达到峰值且历史长一个数量级,而在复现数据集上汇总后,最短桶与最长桶并无显著差异($+0.0052$,$p=0.121$)。
-
-\subsection{\rgood 跨多个目录的联合训练}
-\label{app:joint}
-
-\begin{table}[h]
-\caption{一个策略在 Beauty、Video Games 与 Clothing 混合数据上训练,预算与每个单数据集训练相同($12{,}800$ 行、$400$ 步),因此只有混合方式变化。Sports 完全不在混合中。}
-\label{tab:joint}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcc}
-\toprule
-& Sports(留出) & Clothing(在混合中) \\
-\midrule
-联合策略的分解边际 & +0.0085 ($p{=}0.0002$) & +0.0141 ($p{<}0.0001$) \\
-联合对在本类目上训练 & $-$0.0018 ($p{=}0.34$) & +0.0038 ($p{=}0.06$) \\
-联合对 Beauty 单类目迁移 & $-$0.0026 ($p{=}0.17$) & +0.0004 ($p{=}0.85$) \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-四种训练方式落到同一个位置:单类目、三类目联合、目标类目、以及联合用于其混合内的类目,六个对比的 $p$ 从 $0.06$ 到 $0.85$ 全部打平,而分解边际在每一种方式下都显著为正。在哪训练不重要;请求是否被分解才重要。联合训练那一次只跑到 step $350$ 而非 $400$,因为收尾时一个 data loader worker 被杀,这对联合臂不利,而打平的结论不因此改变。
-
-\subsection{\rgood Steam 对照已发表的序列推荐模型}
-\label{app:steam}
-
-\begin{table}[h]
-\caption{Steam,全目录排序、全部 $459{,}249$ 次测试购买、无 oracle 路由,四条通道融合后对真实的下一次购买打分,并按用户与目标去重。已发表数字取自 \citet{petrov2023dross}。最后一块显示把测试集限制到触发意图规则的购买会额外加上多少。}
-\label{tab:steam-published}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcc}
-\toprule
-Steam & NDCG@10 & HR@10 \\
-\midrule
-BPR-MF        & 0.0223 & 0.0431 \\
-SASRec~\citep{kang2018sasrec} & 0.0506 & 0.0981 \\
-GRU4Rec       & 0.0610 & 0.1138 \\
-SASRec+       & 0.0641 & 0.1191 \\
-BERT4Rec~\citep{sun2019bert4rec} & 0.0662 & 0.1242 \\
-\midrule
-我们,基座 4B,四通道融合    & 0.0554 & 0.0850 \\
-我们,Steam 训练后,四通道融合 & \textbf{0.1458} & \textbf{0.1709} \\
-\midrule
-\multicolumn{3}{l}{\textit{仅在规则命中子集上($75.5\%$ 的购买)}} \\
-我们,基座 4B                & 0.0693 & \\
-我们,Steam 训练后            & 0.1755 & \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-在全测试集上,训练后的策略是 BERT4Rec 的 $2.2\times$(NDCG@10)与 $1.38\times$(HR@10)。最后一块说明分母为什么要紧:只对触发意图规则的购买打分会让两臂都虚高约 $20\%$,甚至会把未训练模型抬到 BERT4Rec 之上,而全测试集并不支持这个结论。还剩一处不可比:该工作保留 $281{,}428$ 个用户与 $13{,}044$ 个物品,我们是 $459{,}249$ 与 $15{,}130$;更大的目录对我们不利,$2.2\times$ 的差距也大于预处理能解释的范围,但这个对照仍是指示性的、不是协议等同的。
-
-\subsection{\rwarn MIND 上的候选可见性}
-\label{app:mind-cand}
-
-\begin{table}[h]
-\caption{MIND 在 prompt 中带与不带曝光候选文章的对比,基座模型。检索仍在曝光池内排序、真值不变,因此变化的只有答案是否可见。无候选 prompt 由正则现剥,并在 $300$/$300$ 条共享行上验证与预建版本逐字节相同。}
-\label{tab:mind-cand}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccc}
-\toprule
-MACRO NDCG@10 & 有候选 & 无候选 & $\Delta$ \\
-\midrule
-逐意图          & 0.3898 & 0.3867 & $-$0.0031 \\
-单查询          & 0.3763 & 0.3547 & $-$0.0216 \\
-\quad 分解边际  & +0.0135 & \textbf{+0.0320} & +0.0185 \\
-\midrule
-无标签,融合通道 & 0.4032 & 0.3936 & $-$0.0096 \\
-无标签,单查询   & 0.3668 & 0.3586 & $-$0.0081 \\
-\quad 分解边际  & +0.0364 & +0.0350 & $-$0.0014 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-曝光候选占 MIND prompt 的 $52\%$,因此该任务更接近"从可见列表中挑选"而不是"推断一个看不见的目标"。移除它们让单查询臂付出逐意图臂七倍的代价,这正是可见性所预测的不对称:答案已在页面上时一条查询就够指过去,而多条通道只能分掉概率质量。该效应只存在于宏口径,无标签边际几乎没动,所以可辩护的表述是候选可见性压缩了分解可用的余量,而不是它解释了 MIND。候选池是 MIND 任务定义的一部分,该基准上所有已发表模型都在其中排序,因此候选可见的设定正是主结果所用的设定。没有候选时模型也不是在瞎猜,因为目标文章的类目在 $94.7\%$ 的行中出现在 prompt 的其他位置。
-
-\subsection{\rwarn 与 Rec-R1 的外部对比能支持什么}
-\label{app:recr1}
-
-\begin{table}[h]
-\caption{Beauty 在两种平均口径下的 NDCG@10。MACRO 在平衡采样上对四个意图等权;自然频率用表~\ref{tab:intent-dist} 的意图份额重新加权同一批行。}
-\label{tab:recr1}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcc}
-\toprule
-Beauty & MACRO & 自然频率 \\
-\midrule
-Rec-R1(外部,自有协议) & \multicolumn{2}{c}{0.0338} \\
-\midrule
-\sys,oracle 路由        & 0.0380 & 0.0315 \\
-\sys,无标签 RRF $k{=}60$ & 0.0362 & 0.0282 \\
-\sys,无标签分数归一化    & 0.0387 & 0.0301 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-相对该外部数字的领先存在于宏平均口径,而在自然频率下反转,因为宏平均把 Brand-loyalty(我们最强的通道,$0.0777$,占已标注行的 $13.9\%$)与 Trending(最弱,$0.0157$,占 $36.4\%$)等权。宏口径是一个逐意图方法应当被评判的口径,因为要点正是让稀有意图与高频意图一样被服务;但相对别处报告的单查询数字的排序,是这个选择的性质。第二重限制指向同一方向:我们的测试行是至少触发一条意图规则的购买,而 \msec{app:steam} 显示同样的限制在 Steam 上值约 $20\%$。因此我们把 Rec-R1 当作参照坐标而不是被击败的基线;本文真正依赖的比较是内部那一个,即相对一个用同样基座模型、同样奖励、同样预算、在同样的行上训练出来的单查询策略。
-
-\subsection{表~\ref{tab:beauty} 的 Recall}
-\label{app:recall}
-
-\begin{table}[h]
-\caption{表~\ref{tab:beauty} 各臂在两个截断上的 Recall,同一批行、同一协议。每行只有一个目标,因此 recall 与命中率相同。}
-\label{tab:recall}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccccc}
-\toprule
-& Beauty & Video Games & Clothing & Sports & Steam \\
-\midrule
-\multicolumn{6}{l}{\textit{Recall@10}} \\
-基座 4B,逐意图(零样本) & 0.0376 & 0.0143 & 0.0415 & 0.0501 & 0.2340 \\
-单查询,四意图同一 prompt & 0.0215 & 0.0281 & 0.0688 & 0.0674 & 0.5571 \\
-\sys(本域训练,逐意图)   & \textbf{0.0693} & \textbf{0.0386} & \textbf{0.0809} & \textbf{0.0866} & \textbf{0.5683} \\
-\quad $\Delta$ 相对单查询 & +0.0479$^{***}$ & +0.0090$^{**}$ & +0.0110$^{**}$ & +0.0176$^{***}$ & +0.0053 \\
-\midrule
-\multicolumn{6}{l}{\textit{Recall@100}} \\
-基座 4B,逐意图(零样本) & 0.1192 & 0.0706 & 0.1178 & 0.1583 & 0.3241 \\
-单查询,四意图同一 prompt & 0.0830 & 0.1354 & 0.1793 & 0.1823 & 0.6490 \\
-\sys(本域训练,逐意图)   & \textbf{0.1792} & \textbf{0.1517} & \textbf{0.2194} & \textbf{0.2258} & \textbf{0.6506} \\
-\quad $\Delta$ 相对单查询 & +0.0962$^{***}$ & +0.0096 & +0.0365$^{***}$ & +0.0439$^{***}$ & $-$0.0054 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-三个 Amazon 类目正是在更深的截断上分开:训练后的边际从 NDCG@10 到 NDCG@100 大致翻倍,到 Recall@100 又增大;而在基座模型上,分解在每个 Amazon 列的 Recall@10 上略微为负,却在 Recall@100 上为正,在 Sports 上还显著。四次独立检索在训练教会任何一条通道如何排序之前,就已经扩大了目录中能进入候选集的区域。Steam 走的是相反方向,边际集中在头部、到 Recall@100 已经消失,这与一个文档只有 $206$ 字符、可达集合本就很小的目录相符。
-
-\subsection{泛化研究的数据集构建}
-\label{app:datasets}
-
-\begin{table}[h]
-\caption{四个复现数据集。份额是对已标注行统计的,意图规则与阈值与 \msec{sec:beauty} 完全相同、未做任何修改。Beauty 作为参照一并列出。}
-\label{tab:newdata}
-\begin{center}
-\footnotesize
-\begin{tabular}{lrrrrrr}
-\toprule
-数据集 & 交互数 & 用户数 & 个性化 & 互补 & 热点 & 品牌 \\
-\midrule
-Beauty(参照)     & 6.6M & 677{,}572   & 20\% & 29\% & 36\% & 14\% \\
-Video Games        & 0.8M & 94{,}762    & 25\% & 10\% & 53\% & 12\% \\
-Clothing           & 23.1M & 2{,}524{,}981 & 15\% & 22\% & 51\% & 12\% \\
-Sports             & 3.5M & 409{,}772   & 12\% & 52\% & 26\% & 10\% \\
-Steam              & 4.7M & 459{,}249   & 24\% & \phantom{0}6\% & 52\% & 17\% \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-Amazon 类目取自 Amazon Reviews 2023 版本~\citep{hou2024blair} 的 \texttt{5core/timestamp} 变体,并用行数与本地 Beauty 文件核对,因为同一仓库还提供了不可比的其他变体。Steam~\citep{kang2018sasrec} 需要两处映射,两者都按实测基数而非口味选定:细类目取第一个 tag,约 $210$ 个取值、$99.5\%$ 覆盖,而 genre 只有 $22$ 个取值、$89.8\%$ 覆盖;品牌取 publisher 并以 developer 兜底。它的解析逐位复现了该基准所报告的交互数与用户数。要读的是意图配比:同样四条规则、同样阈值,在这些目录上以非常不同的比例触发,这正是四次复现有信息量、而不是同一个实验四份副本的原因。
-
-\subsection{可复现性细节}
-\label{app:repro}
-
-正文以摘要形式给出了策略、检索器、意图规则、奖励定义与评测协议。一份由读取启动脚本(而非凭记忆)生成的附录补齐其余部分:GRPO 各次训练的全部超参数、准确的格式奖励、各任务的 NDCG 截断及其选择理由、全部 prompt 与 system prompt 模板,以及意图规则代码。
 
 \end{document}

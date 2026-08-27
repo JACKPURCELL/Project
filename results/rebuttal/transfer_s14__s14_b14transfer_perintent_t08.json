@@ -1,0 +1,49 @@
+{
+  "label": "s14_b14transfer_perintent_t08",
+  "prefix": "s14",
+  "arm": "perintent",
+  "checkpoint": "/home/ubuntu/Project/checkpoints/b14_multi_intent_merged_step350",
+  "parse": 0.9987639060568603,
+  "macro_ndcg10": 0.04178788389046211,
+  "macro_ndcg100": 0.07437377880367707,
+  "macro_recall10": 0.08629327690092731,
+  "macro_recall100": 0.25292105476281196,
+  "per_intent": {
+    "brand_loyalty": 0.0726688072012953,
+    "complementary": 0.03690611910334702,
+    "personalized": 0.03935151039022452,
+    "trending": 0.018225098866981624
+  },
+  "per_intent_all": {
+    "brand_loyalty": {
+      "ndcg10": 0.0726688072012953,
+      "ndcg100": 0.11591627043259665,
+      "recall10": 0.14760638297872342,
+      "recall100": 0.37367021276595747
+    },
+    "complementary": {
+      "ndcg10": 0.03690611910334702,
+      "ndcg100": 0.0680569593227241,
+      "recall10": 0.07450523864959255,
+      "recall100": 0.23166472642607683
+    },
+    "personalized": {
+      "ndcg10": 0.03935151039022452,
+      "ndcg100": 0.07472857721934913,
+      "recall10": 0.08111888111888112,
+      "recall100": 0.2573426573426573
+    },
+    "trending": {
+      "ndcg10": 0.018225098866981624,
+      "ndcg100": 0.03879330824003841,
+      "recall10": 0.04194260485651214,
+      "recall100": 0.1490066225165563
+    }
+  },
+  "n": {
+    "brand_loyalty": 752,
+    "complementary": 859,
+    "personalized": 715,
+    "trending": 906
+  }
+}
