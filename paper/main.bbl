@@ -1,9 +1,15 @@
-\begin{thebibliography}{25}
+\begin{thebibliography}{30}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abbasiantaeb et~al.(2024)Abbasiantaeb, Lupart, and
+  Aliannejadi]{abbasiantaeb2024mq4cs}
+Zahra Abbasiantaeb, Simon Lupart, and Mohammad Aliannejadi.
+\newblock Generating multi-aspect queries for conversational search.
+\newblock \emph{arXiv preprint arXiv:2403.19302}, 2024.
 
 \bibitem[Acharya et~al.(2025)Acharya, Petrov, and Ziani]{acharya2025gloss}
 Krishna Acharya, Aleksandr~V. Petrov, and Juba Ziani.
@@ -44,6 +50,14 @@ Kalervo J{\"a}rvelin and Jaana Kek{\"a}l{\"a}inen.
 \newblock \emph{ACM Transactions on Information Systems}, 20\penalty0
   (4):\penalty0 422--446, 2002.
 
+\bibitem[Jiang et~al.(2025)Jiang, Huang, Liu, Kong, Li, Xu, Zhu, Xu, and
+  Zheng]{jiang2025urm}
+Junguang Jiang, Yanwen Huang, Bin Liu, Xiaoyu Kong, Xinhang Li, Ziru Xu, Han
+  Zhu, Jian Xu, and Bo~Zheng.
+\newblock Large language model as universal retriever in industrial-scale
+  recommender system.
+\newblock \emph{arXiv preprint arXiv:2502.03041}, 2025.
+
 \bibitem[Kang \& McAuley(2018)Kang and McAuley]{kang2018sasrec}
 Wang-Cheng Kang and Julian McAuley.
 \newblock Self-attentive sequential recommendation.
@@ -72,6 +86,11 @@ Jinming Li, Wentao Zhang, Tian Wang, Guanglei Xiong, Alan Lu, and Gerard
   user interests interpretation.
 \newblock In \emph{ACM SIGIR Workshop on eCommerce (eCom)}, 2023.
 
+\bibitem[Li et~al.(2025)Li, Chen, Zou, Sun, and Li]{li2025multiinterest}
+Zihao Li, Qiang Chen, Lixin Zou, Aixin Sun, and Chenliang Li.
+\newblock Multi-interest recommendation: A survey.
+\newblock \emph{arXiv preprint arXiv:2506.15284}, 2025.
+
 \bibitem[Lin et~al.(2025)Lin, Wang, and Qian]{lin2025recr1}
 Jiacheng Lin, Tian Wang, and Kun Qian.
 \newblock {Rec-R1}: Bridging generative large language models and user-centric
@@ -94,13 +113,18 @@ Hanjia Lyu, Song Jiang, Hanqing Zeng, Yinglong Xia, Qifan Wang, Si~Zhang, Ren
 \newblock In \emph{Findings of the Association for Computational Linguistics:
   NAACL 2024}, pp.\  583--612, 2024.
 
-\bibitem[Ni et~al.(2019)Ni, Li, and McAuley]{ni2019justifying}
-Jianmo Ni, Jiacheng Li, and Julian McAuley.
-\newblock Justifying recommendations using distantly-labeled reviews and
-  fine-grained aspects.
-\newblock In \emph{Proceedings of the 2019 Conference on Empirical Methods in
-  Natural Language Processing and the 9th International Joint Conference on
-  Natural Language Processing (EMNLP-IJCNLP)}, pp.\  188--197, 2019.
+\bibitem[Mao et~al.(2024)Mao, Nakano, Chen, and Sakai]{mao2024multiaspect}
+Yu~Mao, Junichiro Nakano, Wei-Te Chen, and Tetsuya Sakai.
+\newblock Multi-aspect reviewed-item retrieval via {LLM} query decomposition
+  and aspect fusion.
+\newblock \emph{arXiv preprint arXiv:2408.00878}, 2024.
+
+\bibitem[Nguyen et~al.(2026)Nguyen, Albert, Vuong, Le, and
+  Monteil]{nguyen2026bach}
+Quoc~Phong Nguyen, Paul Albert, Long Vuong, Vuong Le, and Julien Monteil.
+\newblock {BACH}: A {B}ayesian admixture of contrastive heads for
+  multi-interest two-tower retrieval.
+\newblock \emph{arXiv preprint arXiv:2607.08107}, 2026.
 
 \bibitem[Petrov \& Macdonald(2023)Petrov and Macdonald]{petrov2023dross}
 Aleksandr~V. Petrov and Craig Macdonald.
@@ -116,6 +140,13 @@ Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei
 \newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open
   language models.
 \newblock \emph{arXiv preprint arXiv:2402.03300}, 2024.
+
+\bibitem[Shi et~al.(2023)Shi, Gu, Zhou, Zhao, Gao, and Zhao]{shi2023mip}
+Hui Shi, Yupeng Gu, Yitong Zhou, Bo~Zhao, Sicun Gao, and Jishen Zhao.
+\newblock Everyone's preference changes differently: Weighted multi-interest
+  retrieval model.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning (ICML)}, 2023.
 
 \bibitem[Sun et~al.(2019)Sun, Liu, Wu, Pei, Lin, Ou, and
   Jiang]{sun2019bert4rec}
