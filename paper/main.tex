@@ -10,7 +10,6 @@
 \usepackage{graphicx}
 \usepackage{xspace}
 \usepackage{amssymb}
-\usepackage{pifont}
 \usepackage{multirow}
 \usepackage{amsthm}
 \newtheorem{proposition}{Proposition}
@@ -19,10 +18,6 @@
 \newcommand{\msec}[1]{\S\kern0.08em\ref{#1}}
 \newcommand{\mct}[1]{{\em #1}\kern0.08em)\xspace}
 
-% Status markers for the appendix checks: supportive, needs attention, negative.
-\newcommand{\rgood}{\texorpdfstring{{\normalfont\bfseries[\ding{51}]}\xspace}{[SUPPORTS] }}
-\newcommand{\rwarn}{\texorpdfstring{{\normalfont\bfseries[\,!\,]}\xspace}{[QUALIFIES] }}
-\newcommand{\rbad}{\texorpdfstring{{\normalfont\bfseries[\ding{55}]}\xspace}{[CONTRADICTS] }}
 
 \title{Intent-Q: Reinforced Query Generation for \\ Decomposed Multi-Intent Retrieval}
 
@@ -256,8 +251,8 @@ PNR-LLM (external)           & n/a   & n/a   & n/a   & n/a   & 0.435 \\
 & & Video Games & Clothing & Sports \\
 \midrule
 \multirow{3}{*}{NDCG@10}  & Beauty-trained, no retraining & 0.0173 & 0.0414 & 0.0457 \\
-                          & Trained on this category      & 0.0264 & 0.0401 & 0.0487 \\
-                          & $\Delta$ retraining           & +0.0091 & $-$0.0013 & +0.0030 \\
+                          & Trained on this category      & 0.0252 & 0.0406 & 0.0479 \\
+                          & $\Delta$ retraining           & +0.0079 & $-$0.0008 & +0.0022 \\
 \midrule
 \multirow{3}{*}{NDCG@100} & Beauty-trained, no retraining & 0.0343 & 0.0622 & 0.0724 \\
                           & Trained on this category      & 0.0519 & 0.0650 & 0.0747 \\
@@ -267,7 +262,7 @@ PNR-LLM (external)           & n/a   & n/a   & n/a   & n/a   & 0.435 \\
 \end{center}
 \end{table}
 
-\textbf{Results.} The last four columns of Table~\ref{tab:beauty} show decomposition is positive on all four datasets after in-domain training, at both cutoffs. It is worth nothing before training (${\pm}0.0016$ on the base model across the Amazon categories), so decomposition is structure that training exploits rather than an additive gain four retrievals buy over one. Table~\ref{tab:transfer} shows the training need not happen on the target catalog: a Beauty-trained policy is indistinguishable from in-domain training on Clothing and Sports; Video Games is the exception ($+0.0091$). The boundary is domain, not catalog: on Steam, whose documents and vocabulary are unlike Amazon's, in-domain training is worth $+0.1478$ over the transferred policy. One policy covers a domain family; crossing a domain boundary is what makes retraining worthwhile.
+\textbf{Results.} The last four columns of Table~\ref{tab:beauty} show decomposition is positive on all four datasets after in-domain training, at both cutoffs. It is slightly negative before training ($-0.002$ to $-0.004$ on the base model across the Amazon categories), so decomposition is structure that training exploits rather than an additive gain four retrievals buy over one. Table~\ref{tab:transfer} shows the training need not happen on the target catalog: a Beauty-trained policy is indistinguishable from in-domain training on Clothing and Sports; Video Games is the exception ($+0.0079$). The boundary is domain, not catalog: on Steam, whose documents and vocabulary are unlike Amazon's, in-domain training is worth $+0.1478$ over the transferred policy. One policy covers a domain family; crossing a domain boundary is what makes retraining worthwhile.
 
 \subsection{Serving Without Intent Labels}
 \label{sec:labelfree}
@@ -610,7 +605,7 @@ Ours, Steam-trained, four lanes fused & \textbf{0.1835} & \textbf{0.2163} \\
 \end{center}
 \end{table}
 
-On the full test set the trained policy is $2.3\times$ BERT4Rec at NDCG@10 and $1.45\times$ at HR@10. The comparison is not protocol-identical---that work retains $281$k users and $13$k items against our $459$k and $15$k---and the untrained arm's apparent win in the table is an artifact of the scope restriction.
+On the full test set the trained policy is $1.7\times$ BERT4Rec at NDCG@10 and $1.5\times$ at HR@10. The comparison is not protocol-identical---that work retains $281$k users and $13$k items against our $459$k and $15$k---and the untrained arm's apparent win in the table is an artifact of the scope restriction.
 
 \subsection{2014 Amazon Benchmarks}
 \label{app:amazon2014}
@@ -647,7 +642,7 @@ GLoSS-1B~\citep{acharya2025gloss}     & 0.0456 & 0.0297 & 0.0677 & 0.0441 & 0.02
 GLoSS-3B     & 0.0653 & 0.0423 & 0.0728 & 0.0478 & 0.0294 & 0.0188 \\
 GLoSS-8B     & 0.0681 & 0.0442 & 0.0796 & 0.0529 & 0.0364 & 0.0238 \\
 \midrule
-\sys         & \textbf{0.0679} & 0.0429 & \textbf{0.0774} & \textbf{0.0523} & \textbf{0.0372} & 0.0253 \\
+\sys         & \textbf{0.0679} & \textbf{0.0429} & \textbf{0.0774} & \textbf{0.0523} & \textbf{0.0372} & \textbf{0.0253} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -659,7 +654,7 @@ Against GLoSS-3B, the model closest to \sys\ in size, \sys\ is ahead on all six 
 \label{app:recr1}
 
 \begin{table}[h]
-\caption{Beauty NDCG@10 under natural-frequency weighting (Eq.~\ref{eq:natfreq}) for the oracle-routed arm, and uniform over all $2{,}048$ rows for the label-free protocols.}
+\caption{Beauty NDCG@10 under natural-frequency weighting (Eq.~\ref{eq:natfreq}), $2{,}048$ rows per arm.}
 \label{tab:recr1}
 \begin{center}
 \footnotesize
