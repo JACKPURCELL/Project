@@ -88,7 +88,7 @@ def main() -> None:
     ap.add_argument("--prefix", required=True)
     ap.add_argument("--index-prefix", default=None,
                     help="catalogue index to rank against; defaults to --prefix")
-    ap.add_argument("--arm", choices=["perintent", "single"], required=True)
+    ap.add_argument("--arm", choices=["perintent", "single", "concat"], required=True)
     ap.add_argument("--checkpoint", default=BASE)
     ap.add_argument("--label", required=True)
     ap.add_argument("--n-per-intent", type=int, default=512)
@@ -103,22 +103,28 @@ def main() -> None:
                     help="sampling seed; defaults to --seed. Row selection is unaffected.")
     a = ap.parse_args()
 
-    df = sample_rows(a.prefix, a.arm, a.n_per_intent, a.seed)
+    df = sample_rows(a.prefix, "perintent" if a.arm == "concat" else a.arm, a.n_per_intent, a.seed)
     print(f"{len(df):,} rows | intents {df.intent.value_counts().to_dict()}", flush=True)
 
-    from transformers import AutoTokenizer
-    from vllm import LLM, SamplingParams
-    tok = AutoTokenizer.from_pretrained(a.checkpoint)
-    prompts = [tok.apply_chat_template(list(p), tokenize=False, add_generation_prompt=True)
-               for p in df["prompt"]]
-    llm = LLM(model=a.checkpoint, dtype="bfloat16", gpu_memory_utilization=a.gpu_mem,
-              max_model_len=4096, enforce_eager=True, seed=a.seed)
-    gen = llm.generate(prompts, SamplingParams(
-        temperature=a.temperature, top_p=1.0 if a.temperature == 0 else 0.95,
-        max_tokens=a.max_tokens,
-        seed=(a.gen_seed if a.gen_seed is not None else a.seed) if a.temperature > 0 else None))
-    texts = [g.outputs[0].text for g in gen]
-    del llm
+    if a.arm == "concat":
+        # The no-generation floor: the raw context blocks used directly as the query, no model in
+        # the loop. The spans are keyed by task family, and these catalogues share Beauty's prompt
+        # template byte for byte, so "amazon" is passed rather than the prefix.
+        texts = ["" for _ in range(len(df))]
+    else:
+        from transformers import AutoTokenizer
+        from vllm import LLM, SamplingParams
+        tok = AutoTokenizer.from_pretrained(a.checkpoint)
+        prompts = [tok.apply_chat_template(list(p), tokenize=False, add_generation_prompt=True)
+                   for p in df["prompt"]]
+        llm = LLM(model=a.checkpoint, dtype="bfloat16", gpu_memory_utilization=a.gpu_mem,
+                  max_model_len=4096, enforce_eager=True, seed=a.seed)
+        gen = llm.generate(prompts, SamplingParams(
+            temperature=a.temperature, top_p=1.0 if a.temperature == 0 else 0.95,
+            max_tokens=a.max_tokens,
+            seed=(a.gen_seed if a.gen_seed is not None else a.seed) if a.temperature > 0 else None))
+        texts = [g.outputs[0].text for g in gen]
+        del llm
 
     import re
     import torch
@@ -137,7 +143,11 @@ def main() -> None:
             q = m3.group(1) if m3 else ""
         return " ".join(str(q).split())
 
-    queries = [parse(t) for t in texts]
+    if a.arm == "concat":
+        import common as _C
+        queries = [_C.concat_context("amazon", {"prompt": list(pr)}) for pr in df["prompt"]]
+    else:
+        queries = [parse(t) for t in texts]
     parsed = [bool(q) for q in queries]
     print(f"parse {np.mean(parsed):.3f}", flush=True)
 
