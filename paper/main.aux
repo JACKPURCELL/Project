@@ -2,17 +2,14 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{acharya2025gloss}
-\citation{lin2025recr1}
-\citation{lyu2024llmrec,liu2024once}
-\citation{wongso2025genup}
-\citation{elkishky2023knnembed,wu2024gpr4dur}
+\citation{li2019mind,cen2020comirec,shi2023mip,nguyen2026bach,elkishky2023knnembed,wu2024gpr4dur}
+\citation{acharya2025gloss,lin2025recr1,gao2024langptune}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) Structural dilution under single-query retrieval: several coexisting intents are folded into one embedding, so the ranking reflects only the dominant direction. (b) {\sc  Intent-Q}\xspace  generates one query per intent and retrieves each independently, so each intent reaches its own region of the catalog. Only the query policy is trained; the retriever is frozen.}}{2}{figure.1}\protected@file@percent }
-\newlabel{fig:overview}{{1}{2}{(a) Structural dilution under single-query retrieval: several coexisting intents are folded into one embedding, so the ranking reflects only the dominant direction. (b) \sys generates one query per intent and retrieves each independently, so each intent reaches its own region of the catalog. Only the query policy is trained; the retriever is frozen}{figure.1}{}}
 \citation{lyu2024llmrec}
 \citation{liu2024once}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) Structural dilution under single-query retrieval: several coexisting intents are folded into one embedding, so the ranking reflects only the dominant direction. (b) {\sc  Intent-Q}\xspace  generates one query per intent and retrieves each independently, so each intent reaches its own region of the catalog. Only the query policy is trained; the retriever is frozen.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:overview}{{1}{2}{(a) Structural dilution under single-query retrieval: several coexisting intents are folded into one embedding, so the ranking reflects only the dominant direction. (b) \sys generates one query per intent and retrieves each independently, so each intent reaches its own region of the catalog. Only the query policy is trained; the retriever is frozen}{figure.1}{}}
 \citation{wongso2025genup}
 \citation{li2023gpt4rec}
 \citation{acharya2025gloss}
@@ -35,54 +32,60 @@
 \@writefile{toc}{\contentsline {section}{\numberline {3}Intent-Q}{3}{section.3}\protected@file@percent }
 \newlabel{sec:method}{{3}{3}{Intent-Q}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Setup and independent retrieval}{3}{subsection.3.1}\protected@file@percent }
-\newlabel{eq:rank}{{1}{3}{Setup and independent retrieval}{equation.1}{}}
 \citation{yang2025qwen3}
 \citation{zhang2025qwen3emb}
 \citation{shao2024deepseekmath}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Distribution of labelled behaviours on the two tasks. Shares are taken over labelled rows and not over samples, since a sample that fires several rules contributes one row per rule.}}{4}{table.1}\protected@file@percent }
 \newlabel{tab:intent-dist}{{1}{4}{Distribution of labelled behaviours on the two tasks. Shares are taken over labelled rows and not over samples, since a sample that fires several rules contributes one row per rule}{table.1}{}}
+\newlabel{eq:rank}{{1}{4}{Setup and independent retrieval}{equation.1}{}}
 \newlabel{prop:dilution}{{1}{4}{Structural dilution}{proposition.1}{}}
 \newlabel{eq:deficit}{{4}{4}{Structural dilution}{equation.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Offline intent construction and inference}{4}{subsection.3.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}GRPO training}{4}{subsection.3.3}\protected@file@percent }
-\newlabel{eq:objective}{{5}{4}{GRPO training}{equation.5}{}}
 \citation{jarvelin2002cumulated}
 \citation{hou2024blair}
+\newlabel{eq:objective}{{5}{5}{GRPO training}{equation.5}{}}
 \newlabel{eq:macro}{{6}{5}{GRPO training}{equation.6}{}}
 \newlabel{eq:advantage}{{7}{5}{GRPO training}{equation.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Dense retrieval reward}{5}{subsection.3.4}\protected@file@percent }
 \newlabel{eq:grank}{{8}{5}{Dense retrieval reward}{equation.8}{}}
 \newlabel{eq:reward}{{9}{5}{Dense retrieval reward}{equation.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}RQ1: Amazon Beauty Next-Purchase Recommendation}{5}{section.4}\protected@file@percent }
-\newlabel{sec:beauty}{{4}{5}{RQ1: Amazon Beauty Next-Purchase Recommendation}{section.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Experiments}{5}{section.4}\protected@file@percent }
+\newlabel{sec:experiments}{{4}{5}{Experiments}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Amazon Beauty Next-Purchase Recommendation}{5}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:beauty}{{4.1}{5}{Amazon Beauty Next-Purchase Recommendation}{subsection.4.1}{}}
 \citation{wu2020mind}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Main results. Beauty columns give NDCG@10 per intent and macro-averaged; the last four columns give MACRO NDCG@10 on the replication datasets of \S  \kern 0.08em\ref {sec:generalisation} (NDCG@100 and Recall in \S  \kern 0.08em\ref {app:recall}). MACRO weights intents equally on $512$ rows per intent; \S  \kern 0.08em\ref {app:recr1} reports natural-frequency weighting. The blended arms differ in prompt, not retrieval count: \emph  {generic} asks for one query with no intent information; \emph  {all intents in prompt} folds all four descriptions into one query. Per-intent scores use each intent's own test subset (\S  \kern 0.08em\ref {app:a1}). $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}}{6}{table.2}\protected@file@percent }
 \newlabel{tab:beauty}{{2}{6}{Main results. Beauty columns give NDCG@10 per intent and macro-averaged; the last four columns give MACRO NDCG@10 on the replication datasets of \msec {sec:generalisation} (NDCG@100 and Recall in \msec {app:recall}). MACRO weights intents equally on $512$ rows per intent; \msec {app:recr1} reports natural-frequency weighting. The blended arms differ in prompt, not retrieval count: \emph {generic} asks for one query with no intent information; \emph {all intents in prompt} folds all four descriptions into one query. Per-intent scores use each intent's own test subset (\msec {app:a1}). $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$}{table.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}RQ1 (cont.): MIND News Recommendation}{6}{section.5}\protected@file@percent }
-\newlabel{sec:mind}{{5}{6}{RQ1 (cont.): MIND News Recommendation}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}MIND News Recommendation}{6}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:mind}{{4.2}{6}{MIND News Recommendation}{subsection.4.2}{}}
 \citation{hou2024blair}
 \citation{kang2018sasrec}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces MIND, NDCG@10 per intent: 512 examples per intent, per-intent ground truth, strict parser. Single-query arms emit one query per impression, scored against each intent's own targets.}}{7}{table.3}\protected@file@percent }
 \newlabel{tab:mind}{{3}{7}{MIND, NDCG@10 per intent: 512 examples per intent, per-intent ground truth, strict parser. Single-query arms emit one query per impression, scored against each intent's own targets}{table.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Retraining vs.\ transfer on three unseen Amazon categories. Paired bootstrap, $10{,}000$ resamples. $^{**}p<0.01$, $^{***}p<0.001$.}}{7}{table.4}\protected@file@percent }
 \newlabel{tab:transfer}{{4}{7}{Retraining vs.\ transfer on three unseen Amazon categories. Paired bootstrap, $10{,}000$ resamples. $^{**}p<0.01$, $^{***}p<0.001$}{table.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Generalisation Across Recommendation Datasets}{7}{section.6}\protected@file@percent }
-\newlabel{sec:generalisation}{{6}{7}{Generalisation Across Recommendation Datasets}{section.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}RQ3: Serving Without Intent Labels}{7}{section.7}\protected@file@percent }
-\newlabel{sec:labelfree}{{7}{7}{RQ3: Serving Without Intent Labels}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Cross-Dataset Generalization}{7}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:generalisation}{{4.3}{7}{Cross-Dataset Generalization}{subsection.4.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Label-free protocol: no intent label is read anywhere. \emph  {Fused} generates all lanes and reads them in the per-intent round-robin of Equation~\ref {eq:roundrobin}; \emph  {single} is one query from the same context; \emph  {none} is the no-generation floor. One fixed rule across all tasks (\S  \kern 0.08em\ref {app:a1} gives five alternatives). $\Delta $ = fused $-$ single; $2{,}048$ rows per cell. $^{\dagger }$Beauty single arm is the separately trained single-query policy (\S  \kern 0.08em\ref {app:e1}).}}{8}{table.5}\protected@file@percent }
 \newlabel{tab:labelfree}{{5}{8}{Label-free protocol: no intent label is read anywhere. \emph {Fused} generates all lanes and reads them in the per-intent round-robin of Equation~\ref {eq:roundrobin}; \emph {single} is one query from the same context; \emph {none} is the no-generation floor. One fixed rule across all tasks (\msec {app:a1} gives five alternatives). $\Delta $ = fused $-$ single; $2{,}048$ rows per cell. $^{\dagger }$Beauty single arm is the separately trained single-query policy (\msec {app:e1})}{table.5}{}}
-\newlabel{eq:roundrobin}{{10}{8}{RQ3: Serving Without Intent Labels}{equation.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}RQ2: Analysis}{8}{section.8}\protected@file@percent }
-\newlabel{sec:analysis}{{8}{8}{RQ2: Analysis}{section.8}{}}
-\newlabel{sec:actions}{{8}{8}{RQ2: Analysis}{section.8}{}}
-\newlabel{sec:reward-analysis}{{8}{8}{RQ2: Analysis}{section.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Matched control on Beauty for the reward composition. Only the NDCG/grank weights change; base model, data, budget ($400$ steps), and evaluation are identical. Paired difference in MACRO N@10: $+0.0046$ $[-0.0008, +0.0103]$, $p=0.102$, with $1{,}890/2{,}048$ rows tied.}}{9}{table.6}\protected@file@percent }
-\newlabel{tab:reward}{{6}{9}{Matched control on Beauty for the reward composition. Only the NDCG/grank weights change; base model, data, budget ($400$ steps), and evaluation are identical. Paired difference in MACRO N@10: $+0.0046$ $[-0.0008, +0.0103]$, $p=0.102$, with $1{,}890/2{,}048$ rows tied}{table.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Two controls that keep the retrieval paths and remove the intents. \emph  {Multiplicity} draws $m$ temperature samples from the trained single-query policy and fuses them, averaged over three seeds. \emph  {Unlabelled split} decomposes into $m$ lanes without naming them, both arms zero-shot. \emph  {Head} is the share of rows whose target already sits in the gold lane's top ten.}}{9}{table.7}\protected@file@percent }
-\newlabel{tab:multi}{{7}{9}{Two controls that keep the retrieval paths and remove the intents. \emph {Multiplicity} draws $m$ temperature samples from the trained single-query policy and fuses them, averaged over three seeds. \emph {Unlabelled split} decomposes into $m$ lanes without naming them, both arms zero-shot. \emph {Head} is the share of rows whose target already sits in the gold lane's top ten}{table.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Conclusion}{9}{section.9}\protected@file@percent }
-\newlabel{sec:conclusion}{{9}{9}{Conclusion}{section.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Serving Without Intent Labels}{8}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:labelfree}{{4.4}{8}{Serving Without Intent Labels}{subsection.4.4}{}}
+\newlabel{eq:roundrobin}{{10}{8}{Serving Without Intent Labels}{equation.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Ablation and Analysis}{8}{section.5}\protected@file@percent }
+\newlabel{sec:analysis}{{5}{8}{Ablation and Analysis}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Per-Intent Behavior}{8}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:actions}{{5.1}{8}{Per-Intent Behavior}{subsection.5.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Two controls that keep the retrieval paths and remove the intents. \emph  {Multiplicity} draws $m$ temperature samples from the trained single-query policy and fuses them, averaged over three seeds. \emph  {Unlabelled split} decomposes into $m$ lanes without naming them, both arms zero-shot. \emph  {Head} is the share of rows whose target already sits in the gold lane's top ten.}}{9}{table.6}\protected@file@percent }
+\newlabel{tab:multi}{{6}{9}{Two controls that keep the retrieval paths and remove the intents. \emph {Multiplicity} draws $m$ temperature samples from the trained single-query policy and fuses them, averaged over three seeds. \emph {Unlabelled split} decomposes into $m$ lanes without naming them, both arms zero-shot. \emph {Head} is the share of rows whose target already sits in the gold lane's top ten}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Matched control on Beauty for the reward composition. Only the NDCG/grank weights change; base model, data, budget ($400$ steps), and evaluation are identical. Paired difference in MACRO N@10: $+0.0046$ $[-0.0008, +0.0103]$, $p=0.102$, with $1{,}890/2{,}048$ rows tied.}}{9}{table.7}\protected@file@percent }
+\newlabel{tab:reward}{{7}{9}{Matched control on Beauty for the reward composition. Only the NDCG/grank weights change; base model, data, budget ($400$ steps), and evaluation are identical. Paired difference in MACRO N@10: $+0.0046$ $[-0.0008, +0.0103]$, $p=0.102$, with $1{,}890/2{,}048$ rows tied}{table.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Intent Structure vs.\ Multi-Path Retrieval}{9}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:multiplicity}{{5.2}{9}{Intent Structure vs.\ Multi-Path Retrieval}{subsection.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Reward Composition}{9}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:reward-analysis}{{5.3}{9}{Reward Composition}{subsection.5.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{9}{section.6}\protected@file@percent }
+\newlabel{sec:conclusion}{{6}{9}{Conclusion}{section.6}{}}
 \bibdata{main}
 \bibcite{abbasiantaeb2024mq4cs}{{1}{2024}{{Abbasiantaeb et~al.}}{{Abbasiantaeb, Lupart, and Aliannejadi}}}
 \bibcite{acharya2025gloss}{{2}{2025}{{Acharya et~al.}}{{Acharya, Petrov, and Ziani}}}
@@ -117,90 +120,89 @@
 \bibstyle{iclr2027_conference}
 \@writefile{toc}{\contentsline {section}{\numberline {A}Limitations}{12}{appendix.A}\protected@file@percent }
 \newlabel{sec:limitations}{{A}{12}{Limitations}{appendix.A}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B}Additional Experiments, Controls, and Negative Results}{12}{appendix.B}\protected@file@percent }
-\newlabel{app:rebuttal}{{B}{12}{Additional Experiments, Controls, and Negative Results}{appendix.B}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.1}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Fusion strategies under the label-free protocol}{12}{subsection.B.1}\protected@file@percent }
-\newlabel{app:a1}{{B.1}{12}{\rgood Fusion strategies under the label-free protocol}{subsection.B.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces MACRO NDCG@10 with no intent label read anywhere, over six ways of reading the $m$ lists as one, against the oracle-routed number on the same rows. \emph  {Round-robin} is Equation~\ref {eq:roundrobin}, which the main text uses: each lane in turn contributes its next item that no lane has yet contributed. \emph  {Fixed-depth} asks every lane for the item at a common depth and drops it when another lane has already returned it, so a lane that duplicates loses its slot. \emph  {Budget split} gives each lane a fixed share of the returned list.}}{12}{table.8}\protected@file@percent }
-\newlabel{tab:fusion-strategies}{{8}{12}{MACRO NDCG@10 with no intent label read anywhere, over six ways of reading the $m$ lists as one, against the oracle-routed number on the same rows. \emph {Round-robin} is Equation~\ref {eq:roundrobin}, which the main text uses: each lane in turn contributes its next item that no lane has yet contributed. \emph {Fixed-depth} asks every lane for the item at a common depth and drops it when another lane has already returned it, so a lane that duplicates loses its slot. \emph {Budget split} gives each lane a fixed share of the returned list}{table.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.2}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  How reproducible greedy decoding is}{12}{subsection.B.2}\protected@file@percent }
-\newlabel{app:a3}{{B.2}{12}{\rgood How reproducible greedy decoding is}{subsection.B.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Two controls that keep the retrieval paths and remove the intents. \emph  {Multiplicity} draws $m$ temperature samples from the trained single-query policy and fuses them, averaged over three seeds, so path count varies at zero intent information. \emph  {Unlabelled split} decomposes into $m$ lanes without naming them, both arms zero-shot. \emph  {Head} is the share of rows whose target already sits in the gold lane's top ten.}}{13}{table.9}\protected@file@percent }
-\newlabel{tab:b2}{{9}{13}{Two controls that keep the retrieval paths and remove the intents. \emph {Multiplicity} draws $m$ temperature samples from the trained single-query policy and fuses them, averaged over three seeds, so path count varies at zero intent information. \emph {Unlabelled split} decomposes into $m$ lanes without naming them, both arms zero-shot. \emph {Head} is the share of rows whose target already sits in the gold lane's top ten}{table.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.3}{\normalfont  \bfseries  [\,!\,]}\xspace  How much of the gain needs intent information at all}{13}{subsection.B.3}\protected@file@percent }
-\newlabel{app:b2}{{B.3}{13}{\rwarn How much of the gain needs intent information at all}{subsection.B.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.4}{\normalfont  \bfseries  [\,!\,]}\xspace  One generation, several retriever instructions}{13}{subsection.B.4}\protected@file@percent }
-\newlabel{app:b3}{{B.4}{13}{\rwarn One generation, several retriever instructions}{subsection.B.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Replacing $m$ generations with $m$ retriever instructions over one generation, zero-shot, reusing the trained single-query arm's output. Beauty is scored per intent at NDCG@10; the product-search dataset of \S  \kern 0.08em\ref {sec:limitations} is scored per relation.}}{13}{table.10}\protected@file@percent }
-\newlabel{tab:b3}{{10}{13}{Replacing $m$ generations with $m$ retriever instructions over one generation, zero-shot, reusing the trained single-query arm's output. Beauty is scored per intent at NDCG@10; the product-search dataset of \msec {sec:limitations} is scored per relation}{table.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.5}{\normalfont  \bfseries  [\,!\,]}\xspace  Lane geometry is not the mechanism}{13}{subsection.B.5}\protected@file@percent }
-\newlabel{app:dilution}{{B.5}{13}{\rwarn Lane geometry is not the mechanism}{subsection.B.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; attraction is how often the single query's embedding lands nearest a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order.}}{14}{table.11}\protected@file@percent }
-\newlabel{tab:dilution}{{11}{14}{What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; attraction is how often the single query's embedding lands nearest a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order}{table.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.6}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Per-lane reachability}{14}{subsection.B.6}\protected@file@percent }
-\newlabel{app:c4}{{B.6}{14}{\rgood Per-lane reachability}{subsection.B.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows.}}{14}{table.12}\protected@file@percent }
-\newlabel{tab:c4}{{12}{14}{Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows}{table.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.7}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 55}]}\xspace  The Beauty single-query baseline collapses}{14}{subsection.B.7}\protected@file@percent }
-\newlabel{app:e1}{{B.7}{14}{\rbad The Beauty single-query baseline collapses}{subsection.B.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces The trained single-query arm on Beauty, against the no-generation floor on the same rows. The reward has no length term, so an over-long query is clipped and scored normally until the response cap swallows the closing tag and the format term takes the score to zero.}}{14}{table.13}\protected@file@percent }
-\newlabel{tab:e1}{{13}{14}{The trained single-query arm on Beauty, against the no-generation floor on the same rows. The reward has no length term, so an over-long query is clipped and scored normally until the response cap swallows the closing tag and the format term takes the score to zero}{table.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Ablations and Controls}{12}{appendix.B}\protected@file@percent }
+\newlabel{app:ablations}{{B}{12}{Ablations and Controls}{appendix.B}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1}Intent Structure vs.\ Multi-Path Retrieval}{12}{subsection.B.1}\protected@file@percent }
+\newlabel{app:b2}{{B.1}{12}{Intent Structure vs.\ Multi-Path Retrieval}{subsection.B.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.2}Generation vs.\ Retriever Instructions}{12}{subsection.B.2}\protected@file@percent }
+\newlabel{app:b3}{{B.2}{12}{Generation vs.\ Retriever Instructions}{subsection.B.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Replacing $m$ generations with $m$ retriever instructions over one generation, zero-shot, reusing the trained single-query arm's output. Beauty is scored per intent at NDCG@10.}}{12}{table.8}\protected@file@percent }
+\newlabel{tab:b3}{{8}{12}{Replacing $m$ generations with $m$ retriever instructions over one generation, zero-shot, reusing the trained single-query arm's output. Beauty is scored per intent at NDCG@10}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.3}Lane Geometry}{12}{subsection.B.3}\protected@file@percent }
+\newlabel{app:dilution}{{B.3}{12}{Lane Geometry}{subsection.B.3}{}}
 \citation{xiao2024bge}
 \citation{wang2022e5}
 \citation{hou2024blair}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.8}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Cross-retriever robustness}{15}{subsection.B.8}\protected@file@percent }
-\newlabel{app:g2}{{B.8}{15}{\rgood Cross-retriever robustness}{subsection.B.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces The same generated queries re-encoded by other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable. BLAIR is domain-specialised, pretrained to match reviews against product pages, an inductive bias that runs against generated descriptions.}}{15}{table.14}\protected@file@percent }
-\newlabel{tab:g2}{{14}{15}{The same generated queries re-encoded by other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable. BLAIR is domain-specialised, pretrained to match reviews against product pages, an inductive bias that runs against generated descriptions}{table.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.9}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Catalog coverage and popularity bias}{15}{subsection.B.9}\protected@file@percent }
-\newlabel{app:g5}{{B.9}{15}{\rgood Catalog coverage and popularity bias}{subsection.B.9}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Exposure over the Beauty catalog, measured against the base single-query arm because the trained one is degenerate on this task. Popularity percentile is the mean over returned items.}}{15}{table.15}\protected@file@percent }
-\newlabel{tab:g5}{{15}{15}{Exposure over the Beauty catalog, measured against the base single-query arm because the trained one is degenerate on this task. Popularity percentile is the mean over returned items}{table.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.10}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  What the extra retrieval paths cost, and how few are needed}{15}{subsection.B.10}\protected@file@percent }
-\newlabel{app:cost}{{B.10}{15}{\rgood What the extra retrieval paths cost, and how few are needed}{subsection.B.10}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion.}}{15}{table.16}\protected@file@percent }
-\newlabel{tab:cost}{{16}{15}{Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion}{table.16}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.11}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Decomposition does not depend on a long history}{16}{subsection.B.11}\protected@file@percent }
-\newlabel{app:history-slice}{{B.11}{16}{\rgood Decomposition does not depend on a long history}{subsection.B.11}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Decomposition margin by the length of the user's visible history, {\sc  Intent-Q}\xspace  against the matched single-query arm. Buckets with fewer than $100$ paired samples are omitted, a threshold fixed before reading the cells. Absolute scores fall as history grows on both arms, so buckets are comparable only within themselves. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}}{16}{table.17}\protected@file@percent }
-\newlabel{tab:history-slice}{{17}{16}{Decomposition margin by the length of the user's visible history, \sys against the matched single-query arm. Buckets with fewer than $100$ paired samples are omitted, a threshold fixed before reading the cells. Absolute scores fall as history grows on both arms, so buckets are comparable only within themselves. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$}{table.17}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.12}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Joint training over several catalogs}{16}{subsection.B.12}\protected@file@percent }
-\newlabel{app:joint}{{B.12}{16}{\rgood Joint training over several catalogs}{subsection.B.12}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget of $12{,}800$ rows and $400$ steps as every single-dataset run, so only the mixture varies. Sports is held out of the mixture entirely.}}{16}{table.18}\protected@file@percent }
-\newlabel{tab:joint}{{18}{16}{One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget of $12{,}800$ rows and $400$ steps as every single-dataset run, so only the mixture varies. Sports is held out of the mixture entirely}{table.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; attraction is how often the single query's embedding lands nearest a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order.}}{13}{table.9}\protected@file@percent }
+\newlabel{tab:dilution}{{9}{13}{What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; attraction is how often the single query's embedding lands nearest a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order}{table.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.4}Per-Lane Reachability}{13}{subsection.B.4}\protected@file@percent }
+\newlabel{app:c4}{{B.4}{13}{Per-Lane Reachability}{subsection.B.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows.}}{13}{table.10}\protected@file@percent }
+\newlabel{tab:c4}{{10}{13}{Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows}{table.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.5}Baseline Collapse}{13}{subsection.B.5}\protected@file@percent }
+\newlabel{app:e1}{{B.5}{13}{Baseline Collapse}{subsection.B.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces The trained single-query arm on Beauty, against the no-generation floor on the same rows. The reward has no length term, so an over-long query is clipped and scored normally until the response cap swallows the closing tag and the format term takes the score to zero.}}{13}{table.11}\protected@file@percent }
+\newlabel{tab:e1}{{11}{13}{The trained single-query arm on Beauty, against the no-generation floor on the same rows. The reward has no length term, so an over-long query is clipped and scored normally until the response cap swallows the closing tag and the format term takes the score to zero}{table.11}{}}
 \citation{petrov2023dross}
 \citation{petrov2023dross}
 \citation{kang2018sasrec}
 \citation{sun2019bert4rec}
-\citation{acharya2025gloss}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.13}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  Steam against published sequential recommenders}{17}{subsection.B.13}\protected@file@percent }
-\newlabel{app:steam}{{B.13}{17}{\rgood Steam against published sequential recommenders}{subsection.B.13}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Steam, full-catalog ranking over all $459{,}249$ test purchases, no oracle routing, four lanes fused and scored against the actual next purchase, deduplicated by user and target. Published numbers are as reported by \citet  {petrov2023dross}. \emph  {Our rows are scored on the intent-rule-firing subset, $75.5\%$ of purchases, which is the evaluation scope this paper uses throughout; the published rows are on the full test set, so the two denominators differ.} On the full test set our arms read $0.0755$ and $0.1502$ at NDCG@10 and $0.1133$ and $0.1807$ at HR@10.}}{17}{table.19}\protected@file@percent }
-\newlabel{tab:steam-published}{{19}{17}{Steam, full-catalog ranking over all $459{,}249$ test purchases, no oracle routing, four lanes fused and scored against the actual next purchase, deduplicated by user and target. Published numbers are as reported by \citet {petrov2023dross}. \emph {Our rows are scored on the intent-rule-firing subset, $75.5\%$ of purchases, which is the evaluation scope this paper uses throughout; the published rows are on the full test set, so the two denominators differ.} On the full test set our arms read $0.0755$ and $0.1502$ at NDCG@10 and $0.1133$ and $0.1807$ at HR@10}{table.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.14}{\normalfont  \bfseries  [{\fontfamily  {pzd}\fontencoding  {U}\fontseries  {m}\fontshape  {n}\selectfont  \char 51}]}\xspace  The 2014 Amazon benchmarks under the label-free protocol}{17}{subsection.B.14}\protected@file@percent }
-\newlabel{app:amazon2014}{{B.14}{17}{\rgood The 2014 Amazon benchmarks under the label-free protocol}{subsection.B.14}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces The three 2014 Amazon benchmarks, label-free fused, one ranked list per purchase against the full catalog. \emph  {Rows are scored on the intent-rule-firing subset, the evaluation scope this paper uses throughout: $72\%$, $64\%$ and $80\%$ of the three test sets.} Scoring every held-out purchase instead puts the fused arm at $0.0168$, $0.0091$ and $0.0304$ at NDCG@5, so an external comparison, whose published numbers are on the full test set, must use those figures rather than the table's. Lanes are read in the per-intent round-robin of Equation~\ref {eq:roundrobin}, as in Table~\ref {tab:labelfree}.}}{18}{table.20}\protected@file@percent }
-\newlabel{tab:amazon2014}{{20}{18}{The three 2014 Amazon benchmarks, label-free fused, one ranked list per purchase against the full catalog. \emph {Rows are scored on the intent-rule-firing subset, the evaluation scope this paper uses throughout: $72\%$, $64\%$ and $80\%$ of the three test sets.} Scoring every held-out purchase instead puts the fused arm at $0.0168$, $0.0091$ and $0.0304$ at NDCG@5, so an external comparison, whose published numbers are on the full test set, must use those figures rather than the table's. Lanes are read in the per-intent round-robin of Equation~\ref {eq:roundrobin}, as in Table~\ref {tab:labelfree}}{table.20}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Intent-Q (rule-firing subset) vs.\ GLoSS-3B and GLoSS-8B on the 2014 Amazon benchmarks. GLoSS numbers are taken from the original paper; protocol differences are not resolved.}}{18}{table.21}\protected@file@percent }
-\newlabel{tab:gloss-ref}{{21}{18}{Intent-Q (rule-firing subset) vs.\ GLoSS-3B and GLoSS-8B on the 2014 Amazon benchmarks. GLoSS numbers are taken from the original paper; protocol differences are not resolved}{table.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.15}{\normalfont  \bfseries  [\,!\,]}\xspace  Candidate visibility on MIND}{18}{subsection.B.15}\protected@file@percent }
-\newlabel{app:mind-cand}{{B.15}{18}{\rwarn Candidate visibility on MIND}{subsection.B.15}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Generalization Evidence}{14}{appendix.C}\protected@file@percent }
+\newlabel{app:generalization}{{C}{14}{Generalization Evidence}{appendix.C}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Cross-Retriever Robustness}{14}{subsection.C.1}\protected@file@percent }
+\newlabel{app:g2}{{C.1}{14}{Cross-Retriever Robustness}{subsection.C.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces The same generated queries re-encoded by other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable.}}{14}{table.12}\protected@file@percent }
+\newlabel{tab:g2}{{12}{14}{The same generated queries re-encoded by other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable}{table.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.2}History Length}{14}{subsection.C.2}\protected@file@percent }
+\newlabel{app:history-slice}{{C.2}{14}{History Length}{subsection.C.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Decomposition margin by the length of the user's visible history, {\sc  Intent-Q}\xspace  against the matched single-query arm. Buckets with fewer than $100$ paired samples are omitted. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}}{14}{table.13}\protected@file@percent }
+\newlabel{tab:history-slice}{{13}{14}{Decomposition margin by the length of the user's visible history, \sys against the matched single-query arm. Buckets with fewer than $100$ paired samples are omitted. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$}{table.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}Joint Multi-Catalog Training}{14}{subsection.C.3}\protected@file@percent }
+\newlabel{app:joint}{{C.3}{14}{Joint Multi-Catalog Training}{subsection.C.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget of $12{,}800$ rows and $400$ steps as every single-dataset run. Sports is held out entirely.}}{15}{table.14}\protected@file@percent }
+\newlabel{tab:joint}{{14}{15}{One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget of $12{,}800$ rows and $400$ steps as every single-dataset run. Sports is held out entirely}{table.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet  {petrov2023dross}. \emph  {Our rows are scored on the intent-rule-firing subset ($75.5\%$); published rows are on the full test set.} Full-test-set figures: $0.0755$/$0.1502$ (NDCG@10/HR@10) untrained, $0.1133$/$0.1807$ trained.}}{15}{table.15}\protected@file@percent }
+\newlabel{tab:steam-published}{{15}{15}{Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet {petrov2023dross}. \emph {Our rows are scored on the intent-rule-firing subset ($75.5\%$); published rows are on the full test set.} Full-test-set figures: $0.0755$/$0.1502$ (NDCG@10/HR@10) untrained, $0.1133$/$0.1807$ trained}{table.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.4}Steam vs.\ Published Baselines}{15}{subsection.C.4}\protected@file@percent }
+\newlabel{app:steam}{{C.4}{15}{Steam vs.\ Published Baselines}{subsection.C.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.5}2014 Amazon Benchmarks}{15}{subsection.C.5}\protected@file@percent }
+\newlabel{app:amazon2014}{{C.5}{15}{2014 Amazon Benchmarks}{subsection.C.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces The three 2014 Amazon benchmarks, label-free fused, one ranked list per purchase against the full catalog. \emph  {Rows are scored on the intent-rule-firing subset ($72\%$/$64\%$/$80\%$).} Full-test-set figures: $0.0168$, $0.0091$ and $0.0304$ at NDCG@5.}}{15}{table.16}\protected@file@percent }
+\newlabel{tab:amazon2014}{{16}{15}{The three 2014 Amazon benchmarks, label-free fused, one ranked list per purchase against the full catalog. \emph {Rows are scored on the intent-rule-firing subset ($72\%$/$64\%$/$80\%$).} Full-test-set figures: $0.0168$, $0.0091$ and $0.0304$ at NDCG@5}{table.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Intent-Q (rule-firing subset) vs.\ GLoSS on the 2014 Amazon benchmarks. GLoSS numbers from the original paper; protocol differences are unresolved.}}{16}{table.17}\protected@file@percent }
+\newlabel{tab:gloss-ref}{{17}{16}{Intent-Q (rule-firing subset) vs.\ GLoSS on the 2014 Amazon benchmarks. GLoSS numbers from the original paper; protocol differences are unresolved}{table.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.6}Rec-R1 Comparison}{16}{subsection.C.6}\protected@file@percent }
+\newlabel{app:recr1}{{C.6}{16}{Rec-R1 Comparison}{subsection.C.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally; natural frequency reweights by the intent shares of Table~\ref {tab:intent-dist}.}}{16}{table.18}\protected@file@percent }
+\newlabel{tab:recr1}{{18}{16}{Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally; natural frequency reweights by the intent shares of Table~\ref {tab:intent-dist}}{table.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {D}Serving}{16}{appendix.D}\protected@file@percent }
+\newlabel{app:serving}{{D}{16}{Serving}{appendix.D}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.1}Fusion Strategies}{16}{subsection.D.1}\protected@file@percent }
+\newlabel{app:a1}{{D.1}{16}{Fusion Strategies}{subsection.D.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces MACRO NDCG@10 with no intent label, over six ways of reading the $m$ lists as one. \emph  {Round-robin} is Equation~\ref {eq:roundrobin}. \emph  {Fixed-depth} asks every lane for the item at a common depth. \emph  {Budget split} gives each lane a fixed share of the returned list.}}{16}{table.19}\protected@file@percent }
+\newlabel{tab:fusion-strategies}{{19}{16}{MACRO NDCG@10 with no intent label, over six ways of reading the $m$ lists as one. \emph {Round-robin} is Equation~\ref {eq:roundrobin}. \emph {Fixed-depth} asks every lane for the item at a common depth. \emph {Budget split} gives each lane a fixed share of the returned list}{table.19}{}}
 \citation{hou2024blair}
 \citation{kang2018sasrec}
-\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces MIND with and without the impression's candidate articles in the prompt, base model. Retrieval still ranks inside the impression pool and the ground truth is unchanged, so only the visibility of the answer varies. The no-candidate prompt is stripped by regular expression and verified byte-identical to a prebuilt version on $300$ of $300$ shared rows.}}{19}{table.22}\protected@file@percent }
-\newlabel{tab:mind-cand}{{22}{19}{MIND with and without the impression's candidate articles in the prompt, base model. Retrieval still ranks inside the impression pool and the ground truth is unchanged, so only the visibility of the answer varies. The no-candidate prompt is stripped by regular expression and verified byte-identical to a prebuilt version on $300$ of $300$ shared rows}{table.22}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.16}{\normalfont  \bfseries  [\,!\,]}\xspace  What the external Rec-R1 comparison supports}{19}{subsection.B.16}\protected@file@percent }
-\newlabel{app:recr1}{{B.16}{19}{\rwarn What the external Rec-R1 comparison supports}{subsection.B.16}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally on the balanced sample; natural frequency reweights the same rows by the intent shares of Table~\ref {tab:intent-dist}.}}{19}{table.23}\protected@file@percent }
-\newlabel{tab:recr1}{{23}{19}{Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally on the balanced sample; natural frequency reweights the same rows by the intent shares of Table~\ref {tab:intent-dist}}{table.23}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.17}Recall for Table~\ref {tab:beauty}}{19}{subsection.B.17}\protected@file@percent }
-\newlabel{app:recall}{{B.17}{19}{Recall for Table~\ref {tab:beauty}}{subsection.B.17}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.18}Dataset construction for the generalisation study}{19}{subsection.B.18}\protected@file@percent }
-\newlabel{app:datasets}{{B.18}{19}{Dataset construction for the generalisation study}{subsection.B.18}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {24}{\ignorespaces Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide.}}{20}{table.24}\protected@file@percent }
-\newlabel{tab:recall}{{24}{20}{Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide}{table.24}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {25}{\ignorespaces The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \S  \kern 0.08em\ref {sec:beauty} with no modification. Beauty is shown for reference.}}{20}{table.25}\protected@file@percent }
-\newlabel{tab:newdata}{{25}{20}{The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \msec {sec:beauty} with no modification. Beauty is shown for reference}{table.25}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.19}Reproducibility details}{20}{subsection.B.19}\protected@file@percent }
-\newlabel{app:repro}{{B.19}{20}{Reproducibility details}{subsection.B.19}{}}
-\gdef \@abspage@last{20}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.2}Cost and Lane Budget}{17}{subsection.D.2}\protected@file@percent }
+\newlabel{app:cost}{{D.2}{17}{Cost and Lane Budget}{subsection.D.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion.}}{17}{table.20}\protected@file@percent }
+\newlabel{tab:cost}{{20}{17}{Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion}{table.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.3}Catalog Coverage and Popularity}{17}{subsection.D.3}\protected@file@percent }
+\newlabel{app:g5}{{D.3}{17}{Catalog Coverage and Popularity}{subsection.D.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Exposure over the Beauty catalog, measured against the base single-query arm. Popularity percentile is the mean over returned items.}}{17}{table.21}\protected@file@percent }
+\newlabel{tab:g5}{{21}{17}{Exposure over the Beauty catalog, measured against the base single-query arm. Popularity percentile is the mean over returned items}{table.21}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E}Supplementary Tables and Details}{17}{appendix.E}\protected@file@percent }
+\newlabel{app:supplementary}{{E}{17}{Supplementary Tables and Details}{appendix.E}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.1}Greedy Decoding Reproducibility}{17}{subsection.E.1}\protected@file@percent }
+\newlabel{app:a3}{{E.1}{17}{Greedy Decoding Reproducibility}{subsection.E.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.2}Recall}{17}{subsection.E.2}\protected@file@percent }
+\newlabel{app:recall}{{E.2}{17}{Recall}{subsection.E.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.3}Dataset Construction}{17}{subsection.E.3}\protected@file@percent }
+\newlabel{app:datasets}{{E.3}{17}{Dataset Construction}{subsection.E.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide.}}{18}{table.22}\protected@file@percent }
+\newlabel{tab:recall}{{22}{18}{Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide}{table.22}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \S  \kern 0.08em\ref {sec:beauty} with no modification. Beauty is shown for reference.}}{18}{table.23}\protected@file@percent }
+\newlabel{tab:newdata}{{23}{18}{The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \msec {sec:beauty} with no modification. Beauty is shown for reference}{table.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.4}Reproducibility Details}{18}{subsection.E.4}\protected@file@percent }
+\newlabel{app:repro}{{E.4}{18}{Reproducibility Details}{subsection.E.4}{}}
+\gdef \@abspage@last{18}
