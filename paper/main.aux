@@ -139,10 +139,10 @@
 \newlabel{app:c4}{{B.4}{13}{Per-Lane Reachability}{subsection.B.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows.}}{13}{table.10}\protected@file@percent }
 \newlabel{tab:c4}{{10}{13}{Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows}{table.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.5}Baseline Collapse}{13}{subsection.B.5}\protected@file@percent }
-\newlabel{app:e1}{{B.5}{13}{Baseline Collapse}{subsection.B.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces The trained single-query arm on Beauty, against the no-generation floor on the same rows. The reward has no length term, so an over-long query is clipped and scored normally until the response cap swallows the closing tag and the format term takes the score to zero.}}{13}{table.11}\protected@file@percent }
-\newlabel{tab:e1}{{11}{13}{The trained single-query arm on Beauty, against the no-generation floor on the same rows. The reward has no length term, so an over-long query is clipped and scored normally until the response cap swallows the closing tag and the format term takes the score to zero}{table.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.5}Single-Query Instability}{13}{subsection.B.5}\protected@file@percent }
+\newlabel{app:e1}{{B.5}{13}{Single-Query Instability}{subsection.B.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces The trained single-query arm on Beauty at two checkpoints, against the no-generation floor on the same rows. The per-intent arm is immune to the failure mode.}}{13}{table.11}\protected@file@percent }
+\newlabel{tab:e1}{{11}{13}{The trained single-query arm on Beauty at two checkpoints, against the no-generation floor on the same rows. The per-intent arm is immune to the failure mode}{table.11}{}}
 \citation{petrov2023dross}
 \citation{petrov2023dross}
 \citation{kang2018sasrec}
@@ -161,48 +161,46 @@
 \newlabel{app:joint}{{C.3}{14}{Joint Multi-Catalog Training}{subsection.C.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget of $12{,}800$ rows and $400$ steps as every single-dataset run. Sports is held out entirely.}}{15}{table.14}\protected@file@percent }
 \newlabel{tab:joint}{{14}{15}{One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget of $12{,}800$ rows and $400$ steps as every single-dataset run. Sports is held out entirely}{table.14}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet  {petrov2023dross}. \emph  {Our rows are scored on the intent-rule-firing subset ($75.5\%$); published rows are on the full test set.} Full-test-set figures: $0.0755$/$0.1502$ (NDCG@10/HR@10) untrained, $0.1133$/$0.1807$ trained.}}{15}{table.15}\protected@file@percent }
-\newlabel{tab:steam-published}{{15}{15}{Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet {petrov2023dross}. \emph {Our rows are scored on the intent-rule-firing subset ($75.5\%$); published rows are on the full test set.} Full-test-set figures: $0.0755$/$0.1502$ (NDCG@10/HR@10) untrained, $0.1133$/$0.1807$ trained}{table.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet  {petrov2023dross}. \emph  {Our rows are scored on the intent-rule-firing subset, $75.5\%$; published rows are on the full test set.} Full-test-set NDCG@10/HR@10: $0.0755$/$0.1502$ untrained, $0.1133$/$0.1807$ trained.}}{15}{table.15}\protected@file@percent }
+\newlabel{tab:steam-published}{{15}{15}{Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet {petrov2023dross}. \emph {Our rows are scored on the intent-rule-firing subset, $75.5\%$; published rows are on the full test set.} Full-test-set NDCG@10/HR@10: $0.0755$/$0.1502$ untrained, $0.1133$/$0.1807$ trained}{table.15}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {C.4}Steam vs.\ Published Baselines}{15}{subsection.C.4}\protected@file@percent }
 \newlabel{app:steam}{{C.4}{15}{Steam vs.\ Published Baselines}{subsection.C.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {C.5}2014 Amazon Benchmarks}{15}{subsection.C.5}\protected@file@percent }
 \newlabel{app:amazon2014}{{C.5}{15}{2014 Amazon Benchmarks}{subsection.C.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces The three 2014 Amazon benchmarks, label-free fused, one ranked list per purchase against the full catalog. \emph  {Rows are scored on the intent-rule-firing subset ($72\%$/$64\%$/$80\%$).} Full-test-set figures: $0.0168$, $0.0091$ and $0.0304$ at NDCG@5.}}{15}{table.16}\protected@file@percent }
-\newlabel{tab:amazon2014}{{16}{15}{The three 2014 Amazon benchmarks, label-free fused, one ranked list per purchase against the full catalog. \emph {Rows are scored on the intent-rule-firing subset ($72\%$/$64\%$/$80\%$).} Full-test-set figures: $0.0168$, $0.0091$ and $0.0304$ at NDCG@5}{table.16}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Intent-Q (rule-firing subset) vs.\ GLoSS on the 2014 Amazon benchmarks. GLoSS numbers from the original paper; protocol differences are unresolved.}}{16}{table.17}\protected@file@percent }
-\newlabel{tab:gloss-ref}{{17}{16}{Intent-Q (rule-firing subset) vs.\ GLoSS on the 2014 Amazon benchmarks. GLoSS numbers from the original paper; protocol differences are unresolved}{table.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Intent-Q (rule-firing subset) vs.\ GLoSS on the 2014 Amazon benchmarks. GLoSS numbers from the original paper; protocol differences are unresolved.}}{15}{table.16}\protected@file@percent }
+\newlabel{tab:gloss-ref}{{16}{15}{Intent-Q (rule-firing subset) vs.\ GLoSS on the 2014 Amazon benchmarks. GLoSS numbers from the original paper; protocol differences are unresolved}{table.16}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {C.6}Rec-R1 Comparison}{16}{subsection.C.6}\protected@file@percent }
 \newlabel{app:recr1}{{C.6}{16}{Rec-R1 Comparison}{subsection.C.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally; natural frequency reweights by the intent shares of Table~\ref {tab:intent-dist}.}}{16}{table.18}\protected@file@percent }
-\newlabel{tab:recr1}{{18}{16}{Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally; natural frequency reweights by the intent shares of Table~\ref {tab:intent-dist}}{table.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally; natural frequency reweights by the intent shares of Table~\ref {tab:intent-dist}.}}{16}{table.17}\protected@file@percent }
+\newlabel{tab:recr1}{{17}{16}{Beauty NDCG@10 under both averaging conventions. MACRO weights the four intents equally; natural frequency reweights by the intent shares of Table~\ref {tab:intent-dist}}{table.17}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {D}Serving}{16}{appendix.D}\protected@file@percent }
 \newlabel{app:serving}{{D}{16}{Serving}{appendix.D}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {D.1}Fusion Strategies}{16}{subsection.D.1}\protected@file@percent }
 \newlabel{app:a1}{{D.1}{16}{Fusion Strategies}{subsection.D.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces MACRO NDCG@10 with no intent label, over six ways of reading the $m$ lists as one. \emph  {Round-robin} is Equation~\ref {eq:roundrobin}. \emph  {Fixed-depth} asks every lane for the item at a common depth. \emph  {Budget split} gives each lane a fixed share of the returned list.}}{16}{table.19}\protected@file@percent }
-\newlabel{tab:fusion-strategies}{{19}{16}{MACRO NDCG@10 with no intent label, over six ways of reading the $m$ lists as one. \emph {Round-robin} is Equation~\ref {eq:roundrobin}. \emph {Fixed-depth} asks every lane for the item at a common depth. \emph {Budget split} gives each lane a fixed share of the returned list}{table.19}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces MACRO NDCG@10 with no intent label, over six ways of reading the $m$ lists as one. \emph  {Round-robin} is Equation~\ref {eq:roundrobin}. \emph  {Fixed-depth} asks every lane for the item at a common depth. \emph  {Budget split} gives each lane a fixed share of the returned list.}}{16}{table.18}\protected@file@percent }
+\newlabel{tab:fusion-strategies}{{18}{16}{MACRO NDCG@10 with no intent label, over six ways of reading the $m$ lists as one. \emph {Round-robin} is Equation~\ref {eq:roundrobin}. \emph {Fixed-depth} asks every lane for the item at a common depth. \emph {Budget split} gives each lane a fixed share of the returned list}{table.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.2}Cost and Lane Budget}{16}{subsection.D.2}\protected@file@percent }
+\newlabel{app:cost}{{D.2}{16}{Cost and Lane Budget}{subsection.D.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion.}}{16}{table.19}\protected@file@percent }
+\newlabel{tab:cost}{{19}{16}{Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion}{table.19}{}}
 \citation{hou2024blair}
 \citation{kang2018sasrec}
-\@writefile{toc}{\contentsline {subsection}{\numberline {D.2}Cost and Lane Budget}{17}{subsection.D.2}\protected@file@percent }
-\newlabel{app:cost}{{D.2}{17}{Cost and Lane Budget}{subsection.D.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion.}}{17}{table.20}\protected@file@percent }
-\newlabel{tab:cost}{{20}{17}{Left: single-request latency on one A100 at $m=4$, batch size one, $48$ timed requests. Right: Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full fusion}{table.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Exposure over the Beauty catalog, measured against the base single-query arm. Popularity percentile is the mean over returned items.}}{17}{table.20}\protected@file@percent }
+\newlabel{tab:g5}{{20}{17}{Exposure over the Beauty catalog, measured against the base single-query arm. Popularity percentile is the mean over returned items}{table.20}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {D.3}Catalog Coverage and Popularity}{17}{subsection.D.3}\protected@file@percent }
 \newlabel{app:g5}{{D.3}{17}{Catalog Coverage and Popularity}{subsection.D.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Exposure over the Beauty catalog, measured against the base single-query arm. Popularity percentile is the mean over returned items.}}{17}{table.21}\protected@file@percent }
-\newlabel{tab:g5}{{21}{17}{Exposure over the Beauty catalog, measured against the base single-query arm. Popularity percentile is the mean over returned items}{table.21}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {E}Supplementary Tables and Details}{17}{appendix.E}\protected@file@percent }
 \newlabel{app:supplementary}{{E}{17}{Supplementary Tables and Details}{appendix.E}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {E.1}Greedy Decoding Reproducibility}{17}{subsection.E.1}\protected@file@percent }
 \newlabel{app:a3}{{E.1}{17}{Greedy Decoding Reproducibility}{subsection.E.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {E.2}Recall}{17}{subsection.E.2}\protected@file@percent }
 \newlabel{app:recall}{{E.2}{17}{Recall}{subsection.E.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide.}}{17}{table.21}\protected@file@percent }
+\newlabel{tab:recall}{{21}{17}{Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide}{table.21}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {E.3}Dataset Construction}{17}{subsection.E.3}\protected@file@percent }
 \newlabel{app:datasets}{{E.3}{17}{Dataset Construction}{subsection.E.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide.}}{18}{table.22}\protected@file@percent }
-\newlabel{tab:recall}{{22}{18}{Recall at both cutoffs for the arms of Table~\ref {tab:beauty}, same rows and same protocol. With one target per row, recall and hit rate coincide}{table.22}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \S  \kern 0.08em\ref {sec:beauty} with no modification. Beauty is shown for reference.}}{18}{table.23}\protected@file@percent }
-\newlabel{tab:newdata}{{23}{18}{The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \msec {sec:beauty} with no modification. Beauty is shown for reference}{table.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \S  \kern 0.08em\ref {sec:beauty} with no modification. Beauty is shown for reference.}}{18}{table.22}\protected@file@percent }
+\newlabel{tab:newdata}{{22}{18}{The four replication datasets. Shares are over labelled rows, under the intent rules and thresholds of \msec {sec:beauty} with no modification. Beauty is shown for reference}{table.22}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {E.4}Reproducibility Details}{18}{subsection.E.4}\protected@file@percent }
 \newlabel{app:repro}{{E.4}{18}{Reproducibility Details}{subsection.E.4}{}}
 \gdef \@abspage@last{18}

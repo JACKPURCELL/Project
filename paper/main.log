@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.7.30)  29 AUG 2026 01:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.7.30)  31 AUG 2026 01:12
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -475,7 +475,11 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [7]
-[8] [9] (./main.bbl [10] [11])
+[8]
+Underfull \vbox (badness 2318) has occurred while \output is active []
+
+ [9]
+(./main.bbl [10] [11])
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
@@ -486,35 +490,35 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[14]
+[14] [15]
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[15] [16]
-
-LaTeX Warning: `h' float specifier changed to `ht'.
-
+[16]
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 8
-37.
+09.
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
-) [17] [18]
-(./main.aux)
+)
+Underfull \vbox (badness 1845) has occurred while \output is active []
+
+ [17]
+[18] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: A12F203A70297F60B30210D3B188988F;6825.
+(rerunfilecheck)             Checksum: BAD5F62330D0F9066A6E68E124DB3B4C;6860.
  ) 
 Here is how much of TeX's memory you used:
- 12108 strings out of 467533
- 176043 string characters out of 5422138
- 626241 words of memory out of 5000000
- 40687 multiletter control sequences out of 15000+600000
+ 12106 strings out of 467533
+ 176019 string characters out of 5422138
+ 625861 words of memory out of 5000000
+ 40686 multiletter control sequences out of 15000+600000
  665590 words of font info for 113 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,12n,90p,2164b,615s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -536,10 +540,10 @@ e/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/
 fonts/type1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/
 urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8
 a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (18 pages, 357813 bytes).
+Output written on main.pdf (18 pages, 356775 bytes).
 PDF statistics:
- 703 PDF objects out of 1000 (max. 8388607)
- 541 compressed objects within 6 object streams
- 127 named destinations out of 1000 (max. 500000)
+ 700 PDF objects out of 1000 (max. 8388607)
+ 538 compressed objects within 6 object streams
+ 126 named destinations out of 1000 (max. 500000)
  326 words of extra memory for PDF output out of 10000 (max. 10000000)
 
