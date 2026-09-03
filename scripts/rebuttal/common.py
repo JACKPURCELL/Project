@@ -294,6 +294,48 @@ def build_g4_messages(task: str, row, m: int) -> list[dict[str, str]]:
             {"role": "user", "content": _G4_HEAD.format(m=m) + body + _G4_TAIL.format(m=m, slots=slots)}]
 
 
+def build_multiquery_messages(task: str, row, m: int) -> list[dict[str, str]]:
+    """The G4 prompt with a line-delimited output contract instead of a nested JSON list.
+
+    Same instructions, same taxonomy-free framing, same m — only the output shape changes. Measured
+    on 64 training prompts with the base model, the JSON contract yields four well-formed queries on
+    73% of generations at either temperature, while numbered lines yield 100%. Under GRPO that gap
+    is fatal rather than cosmetic: a rollout that fails to emit m queries scores zero, so at 73% the
+    group advantage is dominated by format noise and the arm would be judged on its JSON rather than
+    on its retrieval.
+    """
+    msgs = build_g4_messages(task, row, m)
+    sysm = msgs[0]["content"].replace(
+        "Return only one valid JSON object inside <answer> tags.",
+        f"Return the {m} descriptions inside <answer> tags, one per numbered line.")
+    usr = msgs[1]["content"]
+    i = usr.find("[OUTPUT]")
+    lines = "\n".join(f"{k+1}. {o} retrieval description"
+                       for k, o in enumerate(["first", "second", "third", "fourth",
+                                              "fifth", "sixth"][:m]))
+    usr = usr[:i] + (f"[OUTPUT]\nWrite exactly {m} descriptions inside <answer> tags, one per "
+                     f"numbered line and nothing else:\n\n<answer>\n{lines}\n</answer>")
+    return [{"role": "system", "content": sysm}, {"role": "user", "content": usr}]
+
+
+def parse_multiquery(text: str, m: int, mx: int = 220) -> list[str]:
+    """Numbered lines inside an <answer> block. Returns what was found, never padded: a caller that
+    needs exactly m has to see a short list as short."""
+    import re
+    raw = text or ""
+    s = raw.find("<answer>")
+    body = raw[s + len("<answer>"):] if s >= 0 else raw
+    e = body.find("</answer>")
+    body = body if e < 0 else body[:e]
+    out = []
+    for ln in body.strip().split("\n"):
+        q = re.sub(r"^\s*\d+[.)]\s*", "", ln).strip()
+        if len(q) > 15:
+            w = re.findall(r"[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)?", q)
+            out.append(" ".join(w[:mx]) if len(w) > mx else q)
+    return out[:m]
+
+
 def parse_query_list(text: str, m: int, mx: int = 220) -> list[str]:
     """Parse `{"queries": [...]}` out of an <answer> block; pad/truncate to exactly m."""
     import re

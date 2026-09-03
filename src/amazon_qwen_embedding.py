@@ -58,6 +58,22 @@ class EmbeddingClient:
         self.timeout = timeout
         self.retries = retries
         self.session = requests.Session()
+        self._tok = None
+
+    def _clip(self, text: str, limit: int = 440) -> str:
+        """Clip to the server's context window instead of letting the request 400 out.
+
+        A word budget is not a safe proxy: degenerate model output tokenises at well under two
+        characters per token, so a 220-word query reached 1052 tokens and killed the whole run.
+        Well-formed queries are far below the limit, so this only fires on pathological text.
+        """
+        if len(text) < limit:            # cheap guard: fewer chars than tokens is impossible
+            return text
+        if self._tok is None:
+            from transformers import AutoTokenizer
+            self._tok = AutoTokenizer.from_pretrained(MODEL_NAME)
+        ids = self._tok(text, add_special_tokens=False)["input_ids"]
+        return text if len(ids) <= limit else self._tok.decode(ids[:limit])
 
     def health(self) -> dict:
         response = self.session.get(f"{self.base_url}/v1/models", timeout=30)
@@ -67,7 +83,8 @@ class EmbeddingClient:
     def embed(self, texts: list[str]) -> np.ndarray:
         if not texts:
             return np.empty((0, 0), dtype=np.float32)
-        payload = {"model": self.model, "input": texts, "encoding_format": "float"}
+        payload = {"model": self.model, "input": [self._clip(t) for t in texts],
+                   "encoding_format": "float"}
         error: Exception | None = None
         for attempt in range(self.retries):
             try:

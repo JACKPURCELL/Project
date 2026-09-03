@@ -123,7 +123,7 @@ def main() -> None:
     ap.add_argument("--arm", required=True, help="arm name recorded in every record")
     ap.add_argument("--mode", required=True,
                     choices=["perintent", "single", "singlemulti", "raw", "concat",
-                             "tempmulti", "decompose", "esci_trivial"])
+                             "tempmulti", "decompose", "multiquery", "esci_trivial"])
     ap.add_argument("--n-lanes", type=int, default=0,
                     help="tempmulti/decompose: how many paths (0 = one per intent)")
     ap.add_argument("--checkpoint", default=C.BASE_MODEL)
@@ -194,6 +194,32 @@ def main() -> None:
         jobs = [(i, f"f{j}", gi * m + j) for (i, gi) in jobs0 for j in range(m)]
         print(f"  {len(order)} decomposition generations -> {m} paths each; "
               f"complete lists {sum(1 for l in lists if all(l))}/{len(lists)}", flush=True)
+    elif args.mode == "multiquery":
+        # MultiQuery-RL — the trained taxonomy-free arm. Same shape as `decompose`, but prompted
+        # and parsed with the line contract the policy was trained on; scoring it with the G4 JSON
+        # contract would measure prompt mismatch instead of the arm.
+        m = args.n_lanes or len(intents)
+        uniq, order, jobs0 = {}, [], []
+        for i in range(len(sample)):
+            msgs_i = C.build_multiquery_messages(args.task, sample.iloc[i], m)
+            key = json.dumps(msgs_i, sort_keys=True)
+            if key not in uniq:
+                uniq[key] = len(order)
+                order.append(msgs_i)
+            jobs0.append((i, uniq[key]))
+        gen = generate(args.checkpoint, order, cfg["max_model_len"], args.gpu_mem,
+                       max(args.max_tokens, 1024), args.temperature, args.seed, tp=args.tp,
+                       max_num_seqs=args.max_num_seqs)
+        # parse_multiquery never pads, so the true completion rate is visible; the flat lane index
+        # below still needs m slots per row, and an unfilled lane stays empty.
+        raw_lists = [C.parse_multiquery(t, m) for t, _ in gen]
+        lists = [lst + [""] * (m - len(lst)) for lst in raw_lists]
+        queries = [q for lst in lists for q in lst]
+        trunc = [tr for (_, tr) in gen for _ in range(m)]
+        jobs = [(i, f"f{j}", gi * m + j) for (i, gi) in jobs0 for j in range(m)]
+        print(f"  {len(order)} multiquery generations -> {m} lanes each; "
+              f"complete lists {sum(1 for l in raw_lists if len(l) == m)}/{len(raw_lists)}",
+              flush=True)
     elif args.mode == "esci_trivial":
         # B5 — no RL at all: Exact and Substitute reuse the raw query verbatim (which is what
         # §8.1 says the trained policy learned to do), Complement is one base-model rewrite.

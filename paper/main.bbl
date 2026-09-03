@@ -1,4 +1,4 @@
-\begin{thebibliography}{37}
+\begin{thebibliography}{39}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -34,6 +34,11 @@ Zhaolin Gao, Joyce Zhou, Yijia Dai, and Thorsten Joachims.
 Shijie Geng, Shuchang Liu, Zuohui Fu, Yingqiang Ge, and Yongfeng Zhang.
 \newblock Recommendation as language processing ({RLP}): A unified pretrain, personalized prompt and predict paradigm ({P5}).
 \newblock In \emph{Proceedings of the 16th ACM Conference on Recommender Systems (RecSys)}, pp.\  299--315, 2022.
+
+\bibitem[Hidasi et~al.(2016)Hidasi, Karatzoglou, Baltrunas, and Tikk]{hidasi2016gru4rec}
+Bal\'{a}zs Hidasi, Alexandros Karatzoglou, Linas Baltrunas, and Domonkos Tikk.
+\newblock Session-based recommendations with recurrent neural networks.
+\newblock In \emph{Proceedings of the 4th International Conference on Learning Representations (ICLR)}, 2016.
 
 \bibitem[Hou et~al.(2024)Hou, Li, He, Yan, Chen, and McAuley]{hou2024blair}
 Yupeng Hou, Jiacheng Li, Zhankui He, An~Yan, Xiusi Chen, and Julian McAuley.
@@ -119,6 +124,11 @@ Aleksandr~V. Petrov and Craig Macdonald.
 Shashank Rajput, Nikhil Mehta, Anima Singh, Raghunandan~H. Keshavan, Trung Vu, Lukasz Heldt, Lichan Hong, Yi~Tay, Vinh~Q. Tran, Jonah Samost, Maciej Kula, Ed~H. Chi, and Maheswaran Sathiamoorthy.
 \newblock Recommender systems with generative retrieval.
 \newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem[Rendle et~al.(2009)Rendle, Freudenthaler, Gantner, and Schmidt-Thieme]{rendle2009bpr}
+Steffen Rendle, Christoph Freudenthaler, Zeno Gantner, and Lars Schmidt-Thieme.
+\newblock {BPR}: {B}ayesian personalized ranking from implicit feedback.
+\newblock In \emph{Proceedings of the Twenty-Fifth Conference on Uncertainty in Artificial Intelligence (UAI)}, pp.\  452--461, 2009.
 
 \bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu, and Guo]{shao2024deepseekmath}
 Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y.~K. Li, Y.~Wu, and Daya Guo.
