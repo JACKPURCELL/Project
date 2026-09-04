@@ -29,6 +29,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from amazon_multi_intent_prompt import build_messages  # noqa: E402
 
 INTENTS = ["personalized", "complementary", "trending", "brand_loyalty"]
+# Opt-in fifth rule. The four published rules fire on only 45.2% of eligible targets (42.95% of the
+# test split); of the 443,156 they drop, 426,421 have a target whose fine category never appears in
+# the history. Adding that as its own intent lifts coverage to 97.9% without touching any existing
+# threshold, so the published arms stay valid and this becomes a superset rather than a revision.
+CATEGORY_SHIFT = "category_shift"
 
 
 def render_items(rows, cap):
@@ -50,6 +55,8 @@ def main():
     ap.add_argument("--trending_window_days", type=int, default=7)
     ap.add_argument("--min_history", type=int, default=3)
     ap.add_argument("--max_rows_per_split", type=int, default=0)
+    ap.add_argument("--with_category_shift", action="store_true",
+                    help="add the fifth intent (target category absent from the whole history)")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -144,6 +151,8 @@ def main():
                 active.append("trending")
             if tgt_brand and str(tgt_brand) != "nan" and tgt_brand in hist_brands:
                 active.append("brand_loyalty")
+            if args.with_category_shift and tgt_cat and tgt_cat not in set(c for c in hist_cats if c):
+                active.append(CATEGORY_SHIFT)
             if not active:
                 continue
 
@@ -173,8 +182,9 @@ def main():
         for si, start in enumerate(range(0, len(split_rows), 20000)):
             pd.DataFrame(split_rows[start:start + 20000]).to_parquet(out_dir / f"{split}-{si:05d}.parquet", index=False)
         print(f"{split}: {len(split_rows)} rows")
+    all_intents = INTENTS + ([CATEGORY_SHIFT] if args.with_category_shift else [])
     stats = {
-        "intent_counts": {f"{s}/{it}": int(counts[(s, it)]) for s in ("train", "valid", "test") for it in INTENTS},
+        "intent_counts": {f"{s}/{it}": int(counts[(s, it)]) for s in ("train", "valid", "test") for it in all_intents},
         "skipped_target_not_in_pool": int(skipped_pool),
         "history_cap": args.history_cap, "personalized_topk": args.personalized_topk,
         "complementary_lift": args.complementary_lift, "trending_window_days": args.trending_window_days,

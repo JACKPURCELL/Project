@@ -88,6 +88,33 @@ TASKS = {
 # which more queries — not more seeds — is the cheap way to resolve.
 TASKS["esci_full"] = dict(TASKS["esci"], per_intent=2723)
 
+# The eligible test targets where no intent rule fires — 57% of the test split, dropped by
+# `prepare_amazon_multi_intent_data.py`'s `if not active: continue` and so absent from every
+# published number. Lanes stay the four real intents (all of them are generated for every row);
+# only the sampling stratum changes, since these rows carry no gold label. Oracle-routed protocols
+# are undefined here — score them label-free.
+# The 5-intent superset: the four published rules plus `category_shift`, covering 97.9% of eligible
+# targets against 45.2%. Both variants sample the *same* rows (same strata, same seed) so the arms
+# stay paired; they differ only in how many lanes each generates — five for the retrained policy,
+# the original four for the published one, which never saw the fifth system prompt.
+_A5_INTENTS = ["personalized", "complementary", "trending", "brand_loyalty", "category_shift"]
+TASKS["amazon5"] = dict(
+    TASKS["amazon"],
+    intents=list(_A5_INTENTS),
+    sample_intents=list(_A5_INTENTS),
+    test_glob="data/processed/amazon_multi_intent_5/test-*.parquet",
+    nat_freq=None,
+)
+TASKS["amazon5_4lane"] = dict(TASKS["amazon5"], intents=list(TASKS["amazon"]["intents"]))
+
+TASKS["amazon_nointent"] = dict(
+    TASKS["amazon"],
+    test_glob="data/processed/amazon_nointent/test-*.parquet",
+    sample_intents=["none"],
+    per_intent=2048,
+    nat_freq=None,
+)
+
 # The first context header of each task's USER_TEMPLATE. Everything from here on is
 # intent-independent, so it can be carried over verbatim from the stored prompt.
 CONTEXT_MARKER = {
@@ -136,7 +163,10 @@ def sample_rows(task: str, per_intent: int | None = None, seed: int = 42,
         sample = df[df["_qid"].isin(pick)].reset_index(drop=True)
     else:
         picks = []
-        for it in cfg["intents"]:
+        # `sample_intents` lets a task stratify on labels that are not its lane set. The no-intent
+        # complement has one stratum ("none") but still generates all four lanes, because
+        # `build_lane_prompts` reads `intents` — without the split these rows would sample empty.
+        for it in cfg.get("sample_intents", cfg["intents"]):
             sub = df[df["_intent"] == it]
             k = min(n, len(sub))
             picks.append(sub.loc[rng.choice(sub.index.to_numpy(), size=k, replace=False)])
@@ -178,7 +208,7 @@ def targets_of(task: str, row) -> list[str]:
 
 def _head(task: str, mode: str, intent: str | None) -> str:
     """The intent-carrying head of the user turn, up to (not including) the context marker."""
-    if task == "amazon":
+    if family(task) == "amazon":
         tpl = AP.USER_TEMPLATE.split(CONTEXT_MARKER["amazon"])[0]
         if mode == "perintent":
             return tpl.format(intent_label=AP.INTENT_LABELS[intent],
@@ -188,7 +218,7 @@ def _head(task: str, mode: str, intent: str | None) -> str:
         if mode == "singlemulti":
             return tpl.format(intent_label="Next-purchase (weigh all intents)",
                               intent_objective=AP.SINGLE_MULTI_OBJECTIVE)
-    if task == "mind":
+    if family(task) == "mind":
         tpl = MP.USER_TEMPLATE_V2.split(CONTEXT_MARKER["mind"])[0]
         if mode == "perintent":
             return tpl.format(intent_label=MP.INTENT_LABELS[intent],
@@ -202,13 +232,13 @@ def _head(task: str, mode: str, intent: str | None) -> str:
 
 
 def _system(task: str, mode: str, intent: str | None) -> str:
-    M = {"amazon": AP, "mind": MP}[task]
+    M = {"amazon": AP, "mind": MP}[family(task)]
     if mode == "perintent":
         return M.SYSTEM_PROMPTS[intent]
     if mode == "single":
-        return M.SINGLE_SYSTEM if task == "amazon" else M.SINGLE_SYSTEM_PROMPT
+        return M.SINGLE_SYSTEM if family(task) == "amazon" else M.SINGLE_SYSTEM_PROMPT
     if mode == "singlemulti":
-        return M.SINGLE_MULTI_SYSTEM if task == "amazon" else M.SINGLE_MULTI_SYSTEM_PROMPT
+        return M.SINGLE_MULTI_SYSTEM if family(task) == "amazon" else M.SINGLE_MULTI_SYSTEM_PROMPT
     raise ValueError(mode)
 
 
@@ -226,7 +256,7 @@ def build_messages(task: str, row, mode: str, intent: str | None) -> list[dict[s
         raise ValueError(f"esci/{mode}")
 
     user = row["prompt"][1]["content"]
-    marker = CONTEXT_MARKER[task]
+    marker = CONTEXT_MARKER[family(task)]
     i = user.find(marker)
     if i < 0:
         raise ValueError(f"context marker {marker!r} not found in stored prompt")
@@ -283,7 +313,7 @@ def build_g4_messages(task: str, row, m: int) -> list[dict[str, str]]:
         body = f"\n[SEARCH QUERY]\n{q}\n"
     else:
         user = row["prompt"][1]["content"]
-        marker = CONTEXT_MARKER[task]
+        marker = CONTEXT_MARKER[family(task)]
         i = user.find(marker)
         j = user.find("[RETRIEVAL DESCRIPTION REQUIREMENTS]")
         body = "\n" + user[i:(j if j > i else len(user))]
@@ -379,7 +409,7 @@ def concat_context(task: str, row, mx: int = 220) -> str:
         return ground_truth(row)["query"]
     user = row["prompt"][1]["content"]
     segs = []
-    for a, b in _CONCAT_SPANS[task]:
+    for a, b in _CONCAT_SPANS[family(task)]:
         i, j = user.find(a), user.find(b)
         if i >= 0 and j >= 0:
             segs.append(user[i + len(a):j].strip())

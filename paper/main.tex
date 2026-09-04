@@ -188,7 +188,7 @@ where $0.6/0.4$ are fixed across all datasets and $\lambda \in [0.01,0.02]$ pena
 \textbf{Task and intent design.} The input is the shopper's purchase history before time $t$; the ground truth is the held-out next purchase, evaluated leave-one-out against the full catalog of $43{,}982$ products~\citep{hou2024blair}. We define four behavioral intents: \emph{Personalized} (target fine category recurs in history), \emph{Complementary} (recent purchases predict the target category with ${\ge}2\times$ transition lift), \emph{Trending} (target fine category is among recent top sellers), and \emph{Brand-loyalty} (target brand appears in history). Complementary and Brand-loyalty replace a generic Exploratory intent that lacked an independent behavioral signal on this domain. At inference, no intent annotation is available; the system runs all four retrievals from the history alone.
 
 \begin{table*}[ht]
-\caption{Main results. Beauty columns give NDCG@10 per intent and natural-frequency-weighted (Eq.~\ref{eq:natfreq}); the last four columns give the same aggregate on replication datasets (\msec{sec:generalisation}). The blended arm folds all intent descriptions into one query and retrieves once. NDCG@100 and Recall in \msec{app:recall}.}
+\caption{Main results. Beauty columns give NDCG@10 per intent and natural-frequency-weighted (Eq.~\ref{eq:natfreq}); the last four columns give the same aggregate on replication datasets (\msec{sec:generalisation}). The blended arm folds all intent descriptions into one query and retrieves once. MultiQuery-RL generates $m$ queries without intent labels, trained with the same model, budget, and fused-list reward. NDCG@100 and Recall in \msec{app:recall}.}
 \label{tab:beauty}
 \resizebox{\textwidth}{!}{%
 \footnotesize
@@ -203,9 +203,10 @@ Concat-ctx (no generation) & 0.0157 & 0.0021 & 0.0050 & 0.0210 & 0.0085 & 0.0198
 Single query, all intents &  0.0132 & 0.0132 & 0.0111 & 0.0532 & 0.0183 & 0.0317 & 0.0083 & 0.0195 & 0.0221 & 0.1259 \\
 \quad the same, trained & 0.0104 & 0.0060 & 0.0060 & 0.0205 & 0.0090 & 0.0204 & 0.0130 & 0.0309 & 0.0305 & 0.4421 \\
 Base, per-intent (0-shot) & 0.0234 & 0.0048 & 0.0084 & 0.0507 & 0.0164 & 0.0309 & 0.0060 & 0.0174 & 0.0184 & 0.1631 \\
+MultiQuery-RL (no intent) & --- & --- & --- & --- & 0.0229 & --- & --- & --- & --- & --- \\
 \midrule
 \rowcolor{hlrow} \sys (trained, per-intent) & \textbf{0.0319} & \textbf{0.0325} & \textbf{0.0195} & \textbf{0.0908} & \textbf{0.0362} & \textbf{0.0561} & \textbf{0.0252} & \textbf{0.0406} & \textbf{0.0479} & \textbf{0.4574} \\
-\rowcolor{hlrow} \quad $\Delta$ over blended & & & & & +0.0272\pct{302} & +0.0357\pct{175} & +0.0122\pct{94} & +0.0097\pct{31} & +0.0174\pct{57} & +0.0153\pct{3} \\
+\rowcolor{hlrow} \quad $\Delta$ over MQ-RL & & & & & +0.0133\pct{58} & & & & & \\
 \bottomrule
 \end{tabular}%
 }
@@ -224,7 +225,7 @@ Base, per-intent (0-shot) & 0.0234 & 0.0048 & 0.0084 & 0.0507 & 0.0164 & 0.0309 
 \textbf{Task and intent design.} The input is the reader's click history together with an impression of ${\sim}23$ candidate articles; the ground truth is the clicked article(s) inside that pool~\citep{wu2020mind}. Four intents: \emph{Personalized} (target sub-category appears ${\ge}3$ times in history), \emph{Exploratory} (target category outside history top-5 but in the current session), \emph{Trending} (target in top 5\% globally clicked in the prior hour), and \emph{Zeitgeist} (target under 24 hours old with ${\ge}3\times$ entity burst). Personalized keys on sub-category rather than broad category, reducing same-class competition from $8.9$ to $2.8$ articles per pool; Trending and Zeitgeist both consume time-varying signals but answer different questions: accumulated popularity versus sudden entity burst. The policy receives up to 100 history items.
 
 \begin{table}[ht]
-\caption{MIND, NDCG@10 per intent. Single-query arms emit one query per impression. N@10 is natural-frequency-weighted (Eq.~\ref{eq:natfreq}).}
+\caption{MIND, NDCG@10 per intent. Single-query arms emit one query per impression. MultiQuery-RL generates $m$ queries without intent labels, trained with the same model, budget, and fused-list reward. N@10 is natural-frequency-weighted (Eq.~\ref{eq:natfreq}).}
 \label{tab:mind}
 \begin{center}
 \footnotesize
@@ -237,8 +238,10 @@ Concat-ctx (no generation)   & 0.360 & 0.295 & 0.412 & 0.333 & 0.379 \\
 Base single-query            & 0.379 & 0.319 & 0.434 & 0.396 & 0.406 \\
 Trained single-query         & 0.433 & 0.317 & 0.462 & 0.425 & 0.438 \\
 Base, per-intent (zero-shot) & 0.422 & 0.347 & 0.459 & 0.378 & 0.430 \\
+MultiQuery-RL (no intent) & --- & --- & --- & --- & 0.409 \\
 \midrule
 \rowcolor{hlrow} \sys (trained, per-intent) & 0.425 & 0.447 & 0.502 & 0.479 & 0.476 \\
+\rowcolor{hlrow} \quad $\Delta$ over MQ-RL & & & & & +0.067\pct{16} \\
 \bottomrule
 \end{tabular}
 \end{center}

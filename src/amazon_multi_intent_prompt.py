@@ -20,6 +20,7 @@ INTENT_LABELS = {
     "complementary": "Complementary",
     "trending": "Trending",
     "brand_loyalty": "Brand-Loyal",
+    "category_shift": "Category-Shift",
 }
 
 # Per-intent system prompts. All share the same retriever/format tail.
@@ -65,6 +66,16 @@ SYSTEM_PROMPTS = {
         "they would buy next, naming the brand and the product type concretely.\n\n"
         + _RETRIEVER_TAIL
     ),
+    "category_shift": (
+        "You generate an internal product-retrieval description for category-shift recommendation.\n\n"
+        "The shopper is stepping OUTSIDE every product category in their PURCHASE HISTORY — the next purchase is in "
+        "a fine category they have never bought from before. Do not continue any existing category interest and do "
+        "not repeat a trusted brand's usual aisle. Instead read the history for what it says about the shopper "
+        "themselves — price tier, quality expectations, skin/hair type and concerns, aesthetic, routine complexity, "
+        "the life stage or use cases implied — and describe the specific product in a NEW category that this "
+        "particular shopper would plausibly try next.\n\n"
+        + _RETRIEVER_TAIL
+    ),
 }
 
 INTENT_OBJECTIVES = {
@@ -87,6 +98,12 @@ INTENT_OBJECTIVES = {
         "Read the PURCHASE HISTORY and identify the brand the shopper is most loyal to. Describe the specific product "
         "from that brand the shopper would buy next — it may be a new category for them, but keep it under that trusted "
         "brand. Name the brand and product type concretely."
+    ),
+    "category_shift": (
+        "Read the PURCHASE HISTORY for the shopper's profile rather than their categories: price tier, quality bar, "
+        "concerns and attributes they favour, and the routine their purchases imply. Then describe one concrete "
+        "product in a category they have NEVER bought from, chosen to fit that profile. The category must be new to "
+        "this shopper; the taste must not be."
     ),
 }
 
