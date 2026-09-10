@@ -1,4 +1,4 @@
-\begin{thebibliography}{39}
+\begin{thebibliography}{47}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -15,10 +15,25 @@ Krishna Acharya, Aleksandr~V. Petrov, and Juba Ziani.
 \newblock {GLoSS}: Generative language models with semantic search for sequential recommendation.
 \newblock \emph{arXiv preprint arXiv:2506.01910}, 2025.
 
+\bibitem[B{\'e}n{\'e}dict et~al.(2023)B{\'e}n{\'e}dict, Odijk, and De~Rijke]{benedict2023intent}
+Gabriel B{\'e}n{\'e}dict, Daan Odijk, and Maarten De~Rijke.
+\newblock Intent-satisfaction modeling: From music to video streaming.
+\newblock \emph{ACM Transactions on Recommender Systems}, 1\penalty0 (3):\penalty0 1--23, 2023.
+
 \bibitem[Cen et~al.(2020)Cen, Zhang, Zou, Zhou, Yang, and Tang]{cen2020comirec}
 Yukuo Cen, Jianwei Zhang, Xu~Zou, Chang Zhou, Hongxia Yang, and Jie Tang.
 \newblock Controllable multi-interest framework for recommendation.
 \newblock In \emph{Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, pp.\  2942--2951, 2020.
+
+\bibitem[Choi et~al.(2024)Choi, Kim, Cho, and Lee]{choi2024miasrec}
+Minjin Choi, Hye-young Kim, Hyunsouk Cho, and Jongwuk Lee.
+\newblock Multi-intent-aware session-based recommendation.
+\newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval}, pp.\  2454--2458, 2024.
+
+\bibitem[Desai et~al.(2026)Desai, Yao, Porwal, and Lee]{desai2026inspire}
+Shasvat Desai, Hong Yao, Utkarsh Porwal, and Kuang-chih Lee.
+\newblock {INSPIRE}: Intent-aware neural sponsored product retrieval for e-commerce.
+\newblock In \emph{SIGIR Workshop on eCommerce (eCom)}, 2026.
 
 \bibitem[El-Kishky et~al.(2023)El-Kishky, Markovich, Leung, Portman, Haghighi, and Xiao]{elkishky2023knnembed}
 Ahmed El-Kishky, Thomas Markovich, Kenny Leung, Frank Portman, Aria Haghighi, and Ying Xiao.
@@ -50,6 +65,11 @@ Yupeng Hou, Jianmo Ni, Zhankui He, Noveen Sachdeva, Wang-Cheng Kang, Ed~H. Chi, 
 \newblock {ActionPiece}: Contextually tokenizing action sequences for generative recommendation.
 \newblock In \emph{Proceedings of the 42nd International Conference on Machine Learning (ICML)}, 2025.
 
+\bibitem[Jannach \& Zanker(2024)Jannach and Zanker]{jannach2024intentsurvey}
+Dietmar Jannach and Markus Zanker.
+\newblock Intent-aware recommender systems: A systematic literature review.
+\newblock \emph{ACM Transactions on Recommender Systems}, 2024.
+
 \bibitem[J{\"a}rvelin \& Kek{\"a}l{\"a}inen(2002)J{\"a}rvelin and Kek{\"a}l{\"a}inen]{jarvelin2002cumulated}
 Kalervo J{\"a}rvelin and Jaana Kek{\"a}l{\"a}inen.
 \newblock Cumulated gain-based evaluation of {IR} techniques.
@@ -64,6 +84,11 @@ Junguang Jiang, Yanwen Huang, Bin Liu, Xiaoyu Kong, Xinhang Li, Ziru Xu, Han Zhu
 Wang-Cheng Kang and Julian McAuley.
 \newblock Self-attentive sequential recommendation.
 \newblock In \emph{IEEE International Conference on Data Mining (ICDM)}, pp.\  197--206, 2018.
+
+\bibitem[Kapoor et~al.(2015)Kapoor, Kumar, Terveen, Konstan, and Schrater]{kapoor2015novelty}
+Komal Kapoor, Vikas Kumar, Loren Terveen, Joseph~A. Konstan, and Paul Schrater.
+\newblock ``{I} like to explore sometimes'': Adapting to dynamic user novelty preferences.
+\newblock In \emph{Proceedings of the 9th ACM Conference on Recommender Systems}, pp.\  19--26, 2015.
 
 \bibitem[Kieu et~al.(2025)Kieu, Zhang, Nguyen, Xu, Wu, and Le]{kieu2025pnrllm}
 Hai-Dang Kieu, Delvin~Ce Zhang, Minh~Duc Nguyen, Min Xu, Qiang Wu, and Dung~D. Le.
@@ -100,6 +125,11 @@ Qijiong Liu, Nuo Chen, Tetsuya Sakai, and Xiao-Ming Wu.
 \newblock {ONCE}: Boosting content-based recommendation with both open- and closed-source large language models.
 \newblock In \emph{Proceedings of the 17th ACM International Conference on Web Search and Data Mining (WSDM)}, pp.\  452--461, 2024.
 
+\bibitem[Loyola et~al.(2017)Loyola, Liu, and Hirate]{loyola2017session}
+Pablo Loyola, Chen Liu, and Yu~Hirate.
+\newblock Modeling user session and intent with an attention-based encoder-decoder architecture.
+\newblock In \emph{Proceedings of the Eleventh ACM Conference on Recommender Systems}, pp.\  147--151, 2017.
+
 \bibitem[Lyu et~al.(2024)Lyu, Jiang, Zeng, Xia, Wang, Zhang, Chen, Leung, Tang, and Luo]{lyu2024llmrec}
 Hanjia Lyu, Song Jiang, Hanqing Zeng, Yinglong Xia, Qifan Wang, Si~Zhang, Ren Chen, Chris Leung, Jiajie Tang, and Jiebo Luo.
 \newblock {LLM-Rec}: Personalized recommendation via prompting large language models.
@@ -109,6 +139,11 @@ Hanjia Lyu, Song Jiang, Hanqing Zeng, Yinglong Xia, Qifan Wang, Si~Zhang, Ren Ch
 Yu~Mao, Junichiro Nakano, Wei-Te Chen, and Tetsuya Sakai.
 \newblock Multi-aspect reviewed-item retrieval via {LLM} query decomposition and aspect fusion.
 \newblock \emph{arXiv preprint arXiv:2408.00878}, 2024.
+
+\bibitem[Mehrotra et~al.(2019)Mehrotra, Lalmas, Kenney, Lim-Meng, and Hashemian]{mehrotra2019intent}
+Rishabh Mehrotra, Mounia Lalmas, Doug Kenney, Thomas Lim-Meng, and Golli Hashemian.
+\newblock Jointly leveraging intent and interaction signals to predict user satisfaction with slate recommendations.
+\newblock In \emph{The World Wide Web Conference}, pp.\  1256--1267, 2019.
 
 \bibitem[Nguyen et~al.(2026)Nguyen, Albert, Vuong, Le, and Monteil]{nguyen2026bach}
 Quoc~Phong Nguyen, Paul Albert, Long Vuong, Vuong Le, and Julien Monteil.
@@ -134,6 +169,11 @@ Steffen Rendle, Christoph Freudenthaler, Zeno Gantner, and Lars Schmidt-Thieme.
 Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y.~K. Li, Y.~Wu, and Daya Guo.
 \newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open language models.
 \newblock \emph{arXiv preprint arXiv:2402.03300}, 2024.
+
+\bibitem[Shi \& Ghedira(2017)Shi and Ghedira]{shi2017intent}
+Fanjuan Shi and Chirine Ghedira.
+\newblock Improving recommender systems with an intention-based algorithm switching strategy.
+\newblock In \emph{Proceedings of the Symposium on Applied Computing}, pp.\  1668--1673, 2017.
 
 \bibitem[Shi et~al.(2023)Shi, Gu, Zhou, Zhao, Gao, and Zhao]{shi2023mip}
 Hui Shi, Yupeng Gu, Yitong Zhou, Bo~Zhao, Sicun Gao, and Jishen Zhao.

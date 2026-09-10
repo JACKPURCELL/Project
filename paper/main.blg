@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: iclr2027_conference.bst
 Database file #1: main.bib
-You've used 39 entries,
+You've used 47 entries,
             2773 wiz_defined-function locations,
-            771 strings with 14754 characters,
-and the built_in function-call counts, 25980 in all, are:
-= -- 2077
-> -- 2339
-< -- 16
-+ -- 781
-- -- 741
-* -- 2291
-:= -- 4032
-add.period$ -- 117
-call.type$ -- 39
-change.case$ -- 363
-chr.to.int$ -- 38
-cite$ -- 78
-duplicate$ -- 997
-empty$ -- 1627
-format.name$ -- 786
-if$ -- 5369
+            809 strings with 16311 characters,
+and the built_in function-call counts, 30701 in all, are:
+= -- 2502
+> -- 2615
+< -- 23
++ -- 873
+- -- 825
+* -- 2655
+:= -- 4697
+add.period$ -- 141
+call.type$ -- 47
+change.case$ -- 415
+chr.to.int$ -- 46
+cite$ -- 94
+duplicate$ -- 1229
+empty$ -- 2011
+format.name$ -- 882
+if$ -- 6408
 int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 39
-newline$ -- 203
-num.names$ -- 156
-pop$ -- 796
+missing$ -- 47
+newline$ -- 243
+num.names$ -- 188
+pop$ -- 915
 preamble$ -- 1
-purify$ -- 324
+purify$ -- 368
 quote$ -- 0
-skip$ -- 909
+skip$ -- 1108
 stack$ -- 0
-substring$ -- 575
-swap$ -- 194
-text.length$ -- 13
+substring$ -- 783
+swap$ -- 257
+text.length$ -- 18
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 429
+type$ -- 517
 warning$ -- 0
-while$ -- 158
+while$ -- 199
 width$ -- 0
-write$ -- 489
+write$ -- 591
