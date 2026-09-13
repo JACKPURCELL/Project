@@ -156,3 +156,13 @@ z^{\star} = \mathop{\arg\max}_{z\in\mathbb{S}^{d-1}} \sum_j w_j\langle z,u_j\ran
 检查正文全部图表 caption，保留已精简的 Figure 1 和简短的 transfer caption，其余七处调整为适量的读表说明。Beauty、MIND 和 multiplicity 表删除正文已说明的生成、训练细节，同时保留 oracle routing 与 fused-list evaluation 的区别；serving 表保留列定义、外部基线来源和协议差异；coverage 表压缩措辞但保留指标定义及 RRF 口径；reward 表明确最后两列为目标进入相应 top-k 的比例。Intent distribution caption 删除与表中合计 100% 不符的“shares sum to more than 100%”，保留每条命中规则产生一行的说明。
 
 常规 caption 总词数从约 379 缩减至 239，未修改附录 caption 或实验数值。编译通过，无未定义引用或新增表格溢出。
+
+## 篇幅压缩：保留全部正文实验
+
+按用户确认的方案，压缩 Introduction 中重复 Related Work 的背景段；将 Per-Intent Behavior 两段合并，保留 query distance、42% 长度变化及附录引用，删除已在 Beauty/MIND 段落说明的重复案例；Conclusion 保留核心发现、任务差异、迁移边界和未来方向，删除流程复述。
+
+编译后 Conclusion 已在第 9 页结束，无需移动 Reward Composition 实验。所有表格和实验数值保留，附录未改。第 10 页从尚未填写的 AI use statement、Reproducibility statement 标题及参考文献开始；这些声明未来补写后的篇幅需要再检查。
+
+## 恢复部分叙述
+
+按用户要求，在前一轮删去约 405 词的基础上恢复约 205 词，主要补回两条相关工作路线的定位、per-intent 行为与一个具体例子，以及结论中的方法总结和关键对照结果。仍比压缩前少约 200 词。实验与表格未移动。编译通过；恢复后结论回到第 10 页上部。
