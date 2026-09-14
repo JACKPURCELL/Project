@@ -35,8 +35,8 @@
 \citation{zhang2025qwen3emb}
 \citation{shao2024deepseekmath}
 \newlabel{eq:rank}{{1}{4}{Setup and independent retrieval}{equation.1}{}}
-\newlabel{prop:dilution}{{1}{4}{Structural dilution}{proposition.1}{}}
-\newlabel{eq:deficit}{{4}{4}{Structural dilution}{equation.4}{}}
+\newlabel{prop:compromise}{{1}{4}{Single-embedding compromise}{proposition.1}{}}
+\newlabel{eq:deficit}{{4}{4}{Single-embedding compromise}{equation.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Offline intent construction and inference}{4}{subsection.3.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Intent distribution. Each sample contributes one row per rule that fires.}}{4}{table.caption.2}\protected@file@percent }
 \newlabel{tab:intent-dist}{{1}{4}{Intent distribution. Each sample contributes one row per rule that fires}{table.caption.2}{}}
@@ -148,9 +148,9 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Intent Structure vs.\ Multi-Path Retrieval}{13}{subsection.A.1}\protected@file@percent }
 \newlabel{app:b2}{{A.1}{13}{Intent Structure vs.\ Multi-Path Retrieval}{subsection.A.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Lane Geometry}{13}{subsection.A.2}\protected@file@percent }
-\newlabel{app:dilution}{{A.2}{13}{Lane Geometry}{subsection.A.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; attraction is how often the single query's embedding lands nearest a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order.}}{13}{table.caption.12}\protected@file@percent }
-\newlabel{tab:dilution}{{9}{13}{What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; attraction is how often the single query's embedding lands nearest a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order}{table.caption.12}{}}
+\newlabel{app:geometry}{{A.2}{13}{Lane Geometry}{subsection.A.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; nearest-lane frequency records how often the single-query embedding is closest to a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order.}}{13}{table.caption.12}\protected@file@percent }
+\newlabel{tab:geometry}{{9}{13}{What training changes in the generated lanes. Distance is the mean pairwise cosine distance between the $m$ lane queries; nearest-lane frequency records how often the single-query embedding is closest to a given lane, against $25\%$ uniform; layout is the share of queries that adopt the catalog's own field order}{table.caption.12}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {A.3}Per-Lane Reachability}{14}{subsection.A.3}\protected@file@percent }
 \newlabel{app:c4}{{A.3}{14}{Per-Lane Reachability}{subsection.A.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows.}}{14}{table.caption.13}\protected@file@percent }
