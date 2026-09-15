@@ -1,4 +1,4 @@
-\begin{thebibliography}{47}
+\begin{thebibliography}{52}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -28,6 +28,14 @@ Gabriel B{\'e}n{\'e}dict, Daan Odijk, and Maarten De~Rijke.
 \newblock \emph{ACM Transactions on Recommender Systems}, 1\penalty0
   (3):\penalty0 1--23, 2023.
 
+\bibitem[Carbonell \& Goldstein(1998)Carbonell and Goldstein]{carbonell1998mmr}
+Jaime Carbonell and Jade Goldstein.
+\newblock The use of mmr, diversity-based reranking for reordering documents
+  and producing summaries.
+\newblock In \emph{Proceedings of the 21st Annual International ACM SIGIR
+  Conference on Research and Development in Information Retrieval}, pp.\
+  335--336, 1998.
+
 \bibitem[Cen et~al.(2020)Cen, Zhang, Zou, Zhou, Yang, and Tang]{cen2020comirec}
 Yukuo Cen, Jianwei Zhang, Xu~Zou, Chang Zhou, Hongxia Yang, and Jie Tang.
 \newblock Controllable multi-interest framework for recommendation.
@@ -40,6 +48,13 @@ Minjin Choi, Hye-young Kim, Hyunsouk Cho, and Jongwuk Lee.
 \newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference
   on Research and Development in Information Retrieval}, pp.\  2454--2458,
   2024.
+
+\bibitem[Cormack et~al.(2009)Cormack, Clarke, and Buettcher]{cormack2009rrf}
+Gordon~V Cormack, Charles~LA Clarke, and Stefan Buettcher.
+\newblock Reciprocal rank fusion outperforms condorcet and individual rank
+  learning methods.
+\newblock In \emph{Proceedings of the 32nd International ACM SIGIR Conference
+  on Research and Development in Information Retrieval}, pp.\  758--759, 2009.
 
 \bibitem[Desai et~al.(2026)Desai, Yao, Porwal, and Lee]{desai2026inspire}
 Shasvat Desai, Hong Yao, Utkarsh Porwal, and Kuang-chih Lee.
@@ -55,6 +70,12 @@ Ahmed El-Kishky, Thomas Markovich, Kenny Leung, Frank Portman, Aria Haghighi,
   candidate retrieval.
 \newblock In \emph{Pacific-Asia Conference on Knowledge Discovery and Data
   Mining (PAKDD)}, 2023.
+
+\bibitem[Gao et~al.(2023)Gao, Ma, Lin, and Callan]{gao2023hyde}
+Luyu Gao, Xueguang Ma, Jimmy Lin, and Jamie Callan.
+\newblock Precise zero-shot dense retrieval without relevance labels.
+\newblock In \emph{Proceedings of the 61st Annual Meeting of the Association
+  for Computational Linguistics}, pp.\  1762--1777, 2023.
 
 \bibitem[Gao et~al.(2024)Gao, Zhou, Dai, and Joachims]{gao2024langptune}
 Zhaolin Gao, Joyce Zhou, Yijia Dai, and Thorsten Joachims.
@@ -234,6 +255,13 @@ Steffen Rendle, Christoph Freudenthaler, Zeno Gantner, and Lars Schmidt-Thieme.
 \newblock In \emph{Proceedings of the Twenty-Fifth Conference on Uncertainty in
   Artificial Intelligence (UAI)}, pp.\  452--461, 2009.
 
+\bibitem[Santos et~al.(2010)Santos, Macdonald, and Ounis]{santos2010xquad}
+Rodrygo~LT Santos, Craig Macdonald, and Iadh Ounis.
+\newblock Exploiting query reformulations for web search result
+  diversification.
+\newblock In \emph{Proceedings of the 19th International Conference on World
+  Wide Web}, pp.\  881--890, 2010.
+
 \bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu,
   and Guo]{shao2024deepseekmath}
 Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei
@@ -270,6 +298,12 @@ Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Rangan
   Majumder, and Furu Wei.
 \newblock Text embeddings by weakly-supervised contrastive pre-training.
 \newblock \emph{arXiv preprint arXiv:2212.03533}, 2022.
+
+\bibitem[Wang et~al.(2023)Wang, Yang, and Wei]{wang2023query2doc}
+Liang Wang, Nan Yang, and Furu Wei.
+\newblock Query2doc: Query expansion with large language models.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}, pp.\  9414--9423, 2023.
 
 \bibitem[Wang et~al.(2025)Wang, Zhang, Yang, Zhao, Liu, Zhan, Sun, Lin, Deng,
   Zhang, Sun, and Zhang]{wang2025lettingo}
