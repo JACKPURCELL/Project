@@ -5,11 +5,15 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Abbasiantaeb et~al.(2024)Abbasiantaeb, Lupart, and
-  Aliannejadi]{abbasiantaeb2024mq4cs}
+\bibitem[Abbasiantaeb et~al.(2026)Abbasiantaeb, Lupart, and
+  Aliannejadi]{abbasiantaeb2026mq4cs}
 Zahra Abbasiantaeb, Simon Lupart, and Mohammad Aliannejadi.
 \newblock Generating multi-aspect queries for conversational search.
-\newblock \emph{arXiv preprint arXiv:2403.19302}, 2024.
+\newblock In \emph{Proceedings of the 19th Conference of the European Chapter
+  of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pp.\  8201--8217, 2026.
+\newblock \doi{10.18653/v1/2026.eacl-long.383}.
+\newblock URL \url{https://aclanthology.org/2026.eacl-long.383/}.
 
 \bibitem[Acharya et~al.(2025)Acharya, Petrov, and Ziani]{acharya2025gloss}
 Krishna Acharya, Aleksandr~V. Petrov, and Juba Ziani.
@@ -126,6 +130,14 @@ Hai-Dang Kieu, Delvin~Ce Zhang, Minh~Duc Nguyen, Min Xu, Qiang Wu, and Dung~D.
 \newblock Enhancing news recommendation with hierarchical {LLM} prompting.
 \newblock \emph{arXiv preprint arXiv:2504.20452}, 2025.
 
+\bibitem[Korikov et~al.(2024)Korikov, Saad, Baron, Khan, Shah, and
+  Sanner]{korikov2024multiaspect}
+Anton Korikov, George Saad, Ethan Baron, Mustafa Khan, Manav Shah, and Scott
+  Sanner.
+\newblock Multi-aspect reviewed-item retrieval via {LLM} query decomposition
+  and aspect fusion.
+\newblock \emph{arXiv preprint arXiv:2408.00878}, 2024.
+
 \bibitem[Li et~al.(2019)Li, Liu, Wu, Xu, Zhao, Huang, Kang, Chen, Li, and
   Lee]{li2019mind}
 Chao Li, Zhiyuan Liu, Mengmeng Wu, Yuchi Xu, Huan Zhao, Pipei Huang, Guoliang
@@ -183,12 +195,6 @@ Hanjia Lyu, Song Jiang, Hanqing Zeng, Yinglong Xia, Qifan Wang, Si~Zhang, Ren
   models.
 \newblock In \emph{Findings of the Association for Computational Linguistics:
   NAACL 2024}, pp.\  583--612, 2024.
-
-\bibitem[Mao et~al.(2024)Mao, Nakano, Chen, and Sakai]{mao2024multiaspect}
-Yu~Mao, Junichiro Nakano, Wei-Te Chen, and Tetsuya Sakai.
-\newblock Multi-aspect reviewed-item retrieval via {LLM} query decomposition
-  and aspect fusion.
-\newblock \emph{arXiv preprint arXiv:2408.00878}, 2024.
 
 \bibitem[Mehrotra et~al.(2019)Mehrotra, Lalmas, Kenney, Lim-Meng, and
   Hashemian]{mehrotra2019intent}

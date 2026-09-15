@@ -71,15 +71,15 @@ Our main contributions are:
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Text-based retrieval for recommendation.} Prompting approaches~\citep{lyu2024llmrec,liu2024once} expand item descriptions or summarize histories but never optimize the text against retrieval quality; supervised fine-tuning~\citep{wongso2025genup} improves consistency yet presupposes target text. Retrieval-grounded RL closes this gap: GPT4Rec~\citep{li2023gpt4rec} generates hypothetical item titles and retrieves with BM25; GLoSS~\citep{acharya2025gloss} replaces BM25 with a dense retriever and trains via LoRA on semantic-search feedback; Rec-R1~\citep{lin2025recr1} trains the generator end-to-end with GRPO against NDCG. Other methods optimize user profiles rather than queries~\citep{gao2024langptune,wang2025lettingo}. This line establishes that ranking feedback is a workable training signal, yet every method commits one query or one profile to one retrieval pass.
+\textbf{Text-based retrieval for recommendation.} Prompting methods~\citep{lyu2024llmrec,liu2024once} expand item descriptions or summarize histories, while supervised fine-tuning~\citep{wongso2025genup} learns from target text. GPT4Rec~\citep{li2023gpt4rec} generates hypothetical item titles for BM25 retrieval; GLoSS~\citep{acharya2025gloss} adapts generation using semantic-search feedback. Rec-R1~\citep{lin2025recr1} establishes a general framework for optimizing LLM outputs with GRPO using ranking feedback from a fixed black-box recommender. Its sequential-recommendation formulation generates one next-item description from history. \sys assigns separate retrieval objectives to multiple behavioral intents within the same context. Other methods optimize textual user profiles~\citep{gao2024langptune,wang2025lettingo}, aggregating preferences in one profile for downstream ranking or item-preference prediction, without assigning individual intents separate retrieval paths.
 
 \textbf{Multi-interest representation.} In the ID-based paradigm, multi-interest methods~\citep{li2019mind,cen2020comirec,shi2023mip,nguyen2026bach,elkishky2023knnembed,wu2024gpr4dur,choi2024miasrec} learn multiple latent user embeddings, each retrieving candidates independently; a recent survey~\citep{li2025multiinterest} catalogues the growing line. This body of work shows the value of serving distinct interests through independent retrievals and is the structural inspiration for \sys. However, these representations are implicit and typically learned over a fixed set of item IDs, limiting direct transfer across catalogs.
 
 \textbf{Intent-aware retrieval.} Modelling why a user visits a service is a well-established concern~\citep{jannach2024intentsurvey}. Explicit session-level intent taxonomies have been constructed from surveys or clickstreams for music~\citep{mehrotra2019intent,kapoor2015novelty}, video streaming~\citep{benedict2023intent}, and e-commerce~\citep{shi2017intent,loyola2017session}; the detected intent then serves as a context signal for satisfaction prediction or algorithm selection, a task distinct from retrieval. All these approaches identify a single active intent per session and use it to modulate one scoring function rather than generating queries or spawning separate retrieval paths. In e-commerce search, INSPIRE~\citep{desai2026inspire} augments queries with structured intent attributes extracted by an LLM and distilled into a lightweight student, yet retrieval still issues a single embedding per request.
 
-\textbf{Multi-query decomposition for retrieval.} Multi-query retrieval has been explored for industrial candidate generation~\citep{jiang2025urm}, conversational passage retrieval~\citep{abbasiantaeb2024mq4cs}, and product-review search~\citep{mao2024multiaspect}. These confirm that multiple queries retrieve more than one, but none trains the decomposition end-to-end against retrieval reward or routes per-intent feedback to a shared policy.
+\textbf{Multi-query decomposition for retrieval.} MQ4CS~\citep{abbasiantaeb2026mq4cs} decomposes a conversational request into aspect queries and retrieves evidence to answer that request. Aspect Fusion~\citep{korikov2024multiaspect} extracts conjunctive requirements from a query and aggregates review evidence to find items satisfying them jointly. Both start from an expressed information need and divide it into aspects. \sys addresses next-item recommendation from behavioral context: its decomposition represents different possible motivations for the next interaction, each defining an independent retrieval objective. The intents may overlap, but an item need not satisfy them all. Independent retrieval and list fusion are shared components; the object and purpose of decomposition differ. Multi-path retrieval also appears in industrial candidate generation~\citep{jiang2025urm}.
 
-\sys sits at the intersection: it brings the multi-path structure validated by multi-interest methods into text-based retrieval, decomposes the request along multiple coexisting intents rather than a single detected one, and trains the decomposition end-to-end with per-intent retrieval reward.
+\sys interprets the same history through predefined behavioral intents: Complementary seeks items that extend recent purchases, while Brand-loyalty seeks items from familiar brands. Each intent has its own text query and retrieval path. Rule-derived labels route ranking rewards to train these queries within a shared policy. Compute-matched multi-query controls test the value of this intent structure beyond path count alone (\msec{sec:multiplicity}).
 
 
 \section{Intent-Q}
@@ -838,32 +838,6 @@ Total             & 854 ms & 4{,}292 ms & \textbf{1{,}060 ms} \\
 \end{table}
 
 Generation dominates (Table~\ref{tab:latency}): retrieval and fusion together add negligible time, so issuing lanes concurrently returns total latency to $1.24\times$ single-query.
-
-\subsection{Lane Selection}
-\label{app:lane-selection}
-
-If two of the four intents carry most of the signal, running fewer lanes could halve generation cost with little quality loss. For each evaluation sample on Beauty, we select $k \in \{1, 2, 3\}$ of the four lanes under four strategies: oracle best-$k$ (selects with hindsight, upper bound), $k$ most frequent intents, top-$k$ by retriever score, and random $k$. Performance is reported as a fraction of full four-lane fusion NDCG@10.
-
-\begin{table}[h]
-\caption{Beauty NDCG@10 retained by running only $k$ of the four lanes, as a fraction of full four-lane fusion. Oracle best-$k$ selects lanes with hindsight and exceeds $100\%$ because fusion interleaves items from weaker lanes that push the target down.}
-\label{tab:lane-selection}
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccc}
-\toprule
-Selection strategy & $k{=}1$ & $k{=}2$ & $k{=}3$ \\
-\midrule
-Oracle best-$k$    & 176.3\% & 166.4\% & 139.0\% \\
-$k$ most frequent  & 92.3\% & \textbf{102.8\%} & 98.7\% \\
-Top-$k$ by score   & 95.7\% & 101.7\% & 101.2\% \\
-Random $k$         & 98.1\% & 92.9\% & 100.1\% \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{table}
-
-Two lanes suffice: the most-frequent strategy at $k{=}2$ retains full performance (Table~\ref{tab:lane-selection}). The oracle upper bound exceeds $100\%$ because full fusion interleaves items from weaker lanes that push the target down; this gap quantifies uncaptured headroom.
 
 \section{Supplementary Tables and Details}
 \label{app:supplementary}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.7.30)  15 SEP 2026 00:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.7.30)  15 SEP 2026 01:22
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1057,7 +1057,7 @@ LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 4
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 )
-<figs/overview.pdf, id=183, 704.6325pt x 610.28pt>
+<figs/overview.pdf, id=179, 704.6325pt x 610.28pt>
 File: figs/overview.pdf Graphic file (type pdf)
 <use figs/overview.pdf>
 Package pdftex.def Info: figs/overview.pdf  used on input line 52.
@@ -1068,21 +1068,34 @@ Package pdftex.def Info: figs/overview.pdf  used on input line 52.
 ]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [2 <./figs/overview.pdf>] [3] [4] [5] [6]
+ [2 <./figs/overview.pdf>] [3] [4] [5]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [6]
 
 Package caption Warning: The option `hypcap=true' will be ignored for this
 (caption)                particular \caption on input line 265.
 See the caption package documentation for explanation.
 
 
-Underfull \vbox (badness 1622) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [7]
 [8]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [9]
-(./main.bbl [10] [11] [12]) [13]
+(./main.bbl
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 1
+6.
+ (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+) [10]
+[11] [12])
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+[13]
 Underfull \hbox (badness 3281) in paragraph at lines 520--520
 []|\OT1/ptm/m/n/9 Hair Ex-ten-sions Hair Wigs Ex-ten-sion Kit for Women
  []
@@ -1098,54 +1111,75 @@ Underfull \hbox (badness 2142) in paragraph at lines 523--523
 MS/cmsy/m/n/9 j$ \OT1/ptm/m/n/9 30-Count Set, Lightweight,
  []
 
-[14]
+
 Overfull \hbox (1.3806pt too wide) in paragraph at lines 562--562
 []|\OT1/ptm/m/n/9 Trending|  
  []
 
+[14]
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+LaTeX Warning: `h' float specifier changed to `ht'.
 
- [15]
+[15]
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 
-Underfull \vbox (badness 3343) has occurred while \output is active []
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [16]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [17]
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[18] [19]
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 9
-29.
- (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
-File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
-)
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+Underfull \vbox (badness 1005) has occurred while \output is active []
+
+ [18]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
 
 Package caption Warning: Unused \captionsetup[algorithm] on input line 40.
 See the caption package documentation for explanation.
 
-[20] (./main.aux)
+[19] [20] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: B504A6AF6A3BFC880754342B008DAFDF;6620.
+(rerunfilecheck)             Checksum: FD7296AA7A7B15EE2461C6CEA1A32519;6488.
  ) 
 Here is how much of TeX's memory you used:
- 30229 strings out of 467533
- 561003 string characters out of 5422138
- 1004099 words of memory out of 5000000
- 58464 multiletter control sequences out of 15000+600000
+ 30224 strings out of 467533
+ 560933 string characters out of 5422138
+ 1008801 words of memory out of 5000000
+ 58461 multiletter control sequences out of 15000+600000
  657999 words of font info for 99 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 103i,13n,111p,1542b,698s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 103i,13n,111p,1542b,692s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texli
@@ -1165,10 +1199,10 @@ exmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fon
 ts/type1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
 /times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.p
 fb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (20 pages, 545827 bytes).
+Output written on main.pdf (20 pages, 548469 bytes).
 PDF statistics:
- 920 PDF objects out of 1000 (max. 8388607)
- 662 compressed objects within 7 object streams
- 144 named destinations out of 1000 (max. 500000)
- 330 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 921 PDF objects out of 1000 (max. 8388607)
+ 663 compressed objects within 7 object streams
+ 142 named destinations out of 1000 (max. 500000)
+ 322 words of extra memory for PDF output out of 10000 (max. 10000000)
 
