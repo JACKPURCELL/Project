@@ -76,14 +76,14 @@
 \newlabel{sec:analysis}{{5}{8}{Ablation and Analysis}{section.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Intent Structure vs.\ Multi-Path Retrieval}{8}{subsection.5.1}\protected@file@percent }
 \newlabel{sec:multiplicity}{{5.1}{8}{Intent Structure vs.\ Multi-Path Retrieval}{subsection.5.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Intent structure versus path multiplicity, measured by natural-frequency-weighted NDCG@10. All arms use $m$ paths. Decomposition uses oracle routing; unlabeled arms use fusion. Multiplicity averages three seeds. The zero-shot columns differ only in whether intent names are supplied.}}{9}{table.caption.5}\protected@file@percent }
-\newlabel{tab:multi}{{4}{9}{Intent structure versus path multiplicity, measured by natural-frequency-weighted NDCG@10. All arms use $m$ paths. Decomposition uses oracle routing; unlabeled arms use fusion. Multiplicity averages three seeds. The zero-shot columns differ only in whether intent names are supplied}{table.caption.5}{}}
+\bibdata{main}
+\bibcite{abbasiantaeb2026mq4cs}{{1}{2026}{{Abbasiantaeb et~al.}}{{Abbasiantaeb, Lupart, and Aliannejadi}}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Intent naming crossed with training, in natural-frequency-weighted NDCG@10. All four arms issue $m$ queries and $m$ retrievals from the same base model; the two trained arms share one GRPO budget. Labeled arms condition each path on a predefined intent, unlabeled arms ask for four different aspects. Decomposition uses oracle routing; unlabeled arms use fusion.}}{9}{table.caption.5}\protected@file@percent }
+\newlabel{tab:multi}{{4}{9}{Intent naming crossed with training, in natural-frequency-weighted NDCG@10. All four arms issue $m$ queries and $m$ retrievals from the same base model; the two trained arms share one GRPO budget. Labeled arms condition each path on a predefined intent, unlabeled arms ask for four different aspects. Decomposition uses oracle routing; unlabeled arms use fusion}{table.caption.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Where the Gain Comes From}{9}{subsection.5.2}\protected@file@percent }
 \newlabel{sec:headroom}{{5.2}{9}{Where the Gain Comes From}{subsection.5.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{9}{section.6}\protected@file@percent }
 \newlabel{sec:conclusion}{{6}{9}{Conclusion}{section.6}{}}
-\bibdata{main}
-\bibcite{abbasiantaeb2026mq4cs}{{1}{2026}{{Abbasiantaeb et~al.}}{{Abbasiantaeb, Lupart, and Aliannejadi}}}
 \bibcite{acharya2025gloss}{{2}{2025}{{Acharya et~al.}}{{Acharya, Petrov, and Ziani}}}
 \bibcite{benedict2023intent}{{3}{2023}{{B{\'e}n{\'e}dict et~al.}}{{B{\'e}n{\'e}dict, Odijk, and De~Rijke}}}
 \bibcite{carbonell1998mmr}{{4}{1998}{{Carbonell \& Goldstein}}{{Carbonell and Goldstein}}}
@@ -158,16 +158,20 @@
 \newlabel{sec:reward-analysis}{{B.4}{14}{Reward Composition}{subsection.B.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {B.5}Per-Lane Rank Distributions}{14}{subsection.B.5}\protected@file@percent }
 \newlabel{app:c4}{{B.5}{14}{Per-Lane Rank Distributions}{subsection.B.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.6}Qualitative Case Studies}{14}{subsection.B.6}\protected@file@percent }
+\newlabel{app:cases}{{B.6}{14}{Qualitative Case Studies}{subsection.B.6}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows. Quartiles and the top-100 share are reported for Complementary only.}}{15}{table.caption.12}\protected@file@percent }
 \newlabel{tab:c4}{{8}{15}{Global rank of the target inside its own lane on Beauty, base against trained. Reachability is what moves; the shift is distributional rather than a few rows. Quartiles and the top-100 share are reported for Complementary only}{table.caption.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.6}Qualitative Case Studies}{15}{subsection.B.6}\protected@file@percent }
-\newlabel{app:cases}{{B.6}{15}{Qualitative Case Studies}{subsection.B.6}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Beauty case studies. Target rank under each arm (lower is better, catalog size $\approx 44$k). For MQ-RL the best-ranked of four queries is shown. Each case is a different user.}}{15}{table.caption.13}\protected@file@percent }
 \newlabel{tab:case-beauty}{{9}{15}{Beauty case studies. Target rank under each arm (lower is better, catalog size $\approx 44$k). For MQ-RL the best-ranked of four queries is shown. Each case is a different user}{table.caption.13}{}}
 \citation{hou2024blair}
 \citation{kang2018sasrec}
 \@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces MIND case studies. Target rank under each arm (lower is better, impression pool 47--152 articles in these examples). For MQ-RL the best-ranked of four queries is shown. Each case is a different user.}}{16}{table.caption.14}\protected@file@percent }
 \newlabel{tab:case-mind}{{10}{16}{MIND case studies. Target rank under each arm (lower is better, impression pool 47--152 articles in these examples). For MQ-RL the best-ranked of four queries is shown. Each case is a different user}{table.caption.14}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Generalization Evidence}{16}{appendix.C}\protected@file@percent }
+\newlabel{app:generalization}{{C}{16}{Generalization Evidence}{appendix.C}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Cross-Dataset Generalization}{16}{subsection.C.1}\protected@file@percent }
+\newlabel{sec:generalisation}{{C.1}{16}{Cross-Dataset Generalization}{subsection.C.1}{}}
 \citation{hou2024blair}
 \citation{lin2025recr1}
 \citation{acharya2025gloss}
@@ -184,45 +188,41 @@
 \citation{yue2023llamarec}
 \citation{li2023e4srec}
 \citation{acharya2025gloss}
-\citation{lin2025recr1}
-\citation{petrov2023dross}
-\@writefile{toc}{\contentsline {section}{\numberline {C}Generalization Evidence}{17}{appendix.C}\protected@file@percent }
-\newlabel{app:generalization}{{C}{17}{Generalization Evidence}{appendix.C}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Cross-Dataset Generalization}{17}{subsection.C.1}\protected@file@percent }
-\newlabel{sec:generalisation}{{C.1}{17}{Cross-Dataset Generalization}{subsection.C.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Retraining vs.\ transfer on three unseen Amazon categories.}}{17}{table.11}\protected@file@percent }
 \newlabel{tab:transfer}{{11}{17}{Retraining vs.\ transfer on three unseen Amazon categories}{table.11}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {C.2}2014 Amazon Benchmarks}{17}{subsection.C.2}\protected@file@percent }
 \newlabel{app:amazon2014}{{C.2}{17}{2014 Amazon Benchmarks}{subsection.C.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}Rec-R1 Comparison}{17}{subsection.C.3}\protected@file@percent }
-\newlabel{app:recr1}{{C.3}{17}{Rec-R1 Comparison}{subsection.C.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces The 2014 Amazon benchmarks against published sequential recommenders. Baseline numbers are as reported by \citet  {acharya2025gloss}, whose Table~1 covers ID-based models and Table~2 LLM-based ones; GLoSS rows are their own. {\sc  Intent-Q}\xspace  \ is the label-free fused arm (all $m$ lanes generated from one context and read in the per-intent round-robin of Eq.~\ref {eq:roundrobin}, no observed-intent annotation used). Bold marks the cells where {\sc  Intent-Q}\xspace  \ exceeds GLoSS-3B, the size-matched model, by more than the $\pm 0.002$ tie band of \S  \kern 0.08em\ref {app:a3}; GLoSS-8B is twice the parameters and is listed for reference.}}{17}{table.caption.15}\protected@file@percent }
+\newlabel{tab:gloss-ref}{{12}{17}{The 2014 Amazon benchmarks against published sequential recommenders. Baseline numbers are as reported by \citet {acharya2025gloss}, whose Table~1 covers ID-based models and Table~2 LLM-based ones; GLoSS rows are their own. \sys \ is the label-free fused arm (all $m$ lanes generated from one context and read in the per-intent round-robin of Eq.~\ref {eq:roundrobin}, no observed-intent annotation used). Bold marks the cells where \sys \ exceeds GLoSS-3B, the size-matched model, by more than the $\pm 0.002$ tie band of \msec {app:a3}; GLoSS-8B is twice the parameters and is listed for reference}{table.caption.15}{}}
+\citation{lin2025recr1}
+\citation{petrov2023dross}
 \citation{petrov2023dross}
 \citation{petrov2023dross}
 \citation{rendle2009bpr}
 \citation{kang2018sasrec}
 \citation{hidasi2016gru4rec}
 \citation{sun2019bert4rec}
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces The 2014 Amazon benchmarks against published sequential recommenders. Baseline numbers are as reported by \citet  {acharya2025gloss}, whose Table~1 covers ID-based models and Table~2 LLM-based ones; GLoSS rows are their own. {\sc  Intent-Q}\xspace  \ is the label-free fused arm (all $m$ lanes generated from one context and read in the per-intent round-robin of Eq.~\ref {eq:roundrobin}, no observed-intent annotation used). Bold marks the cells where {\sc  Intent-Q}\xspace  \ exceeds GLoSS-3B, the size-matched model, by more than the $\pm 0.002$ tie band of \S  \kern 0.08em\ref {app:a3}; GLoSS-8B is twice the parameters and is listed for reference.}}{18}{table.caption.15}\protected@file@percent }
-\newlabel{tab:gloss-ref}{{12}{18}{The 2014 Amazon benchmarks against published sequential recommenders. Baseline numbers are as reported by \citet {acharya2025gloss}, whose Table~1 covers ID-based models and Table~2 LLM-based ones; GLoSS rows are their own. \sys \ is the label-free fused arm (all $m$ lanes generated from one context and read in the per-intent round-robin of Eq.~\ref {eq:roundrobin}, no observed-intent annotation used). Bold marks the cells where \sys \ exceeds GLoSS-3B, the size-matched model, by more than the $\pm 0.002$ tie band of \msec {app:a3}; GLoSS-8B is twice the parameters and is listed for reference}{table.caption.15}{}}
+\citation{xiao2024bge}
+\citation{wang2022e5}
+\citation{hou2024blair}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}Rec-R1 Comparison}{18}{subsection.C.3}\protected@file@percent }
+\newlabel{app:recr1}{{C.3}{18}{Rec-R1 Comparison}{subsection.C.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Beauty NDCG@10.}}{18}{table.caption.16}\protected@file@percent }
 \newlabel{tab:recr1}{{13}{18}{Beauty NDCG@10}{table.caption.16}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {C.4}Steam vs.\ Published Baselines}{18}{subsection.C.4}\protected@file@percent }
 \newlabel{app:steam}{{C.4}{18}{Steam vs.\ Published Baselines}{subsection.C.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet  {petrov2023dross}. }}{18}{table.caption.17}\protected@file@percent }
 \newlabel{tab:steam-published}{{14}{18}{Steam, full-catalog ranking over all $459{,}249$ test purchases, four lanes fused. Published numbers from \citet {petrov2023dross}}{table.caption.17}{}}
-\citation{xiao2024bge}
-\citation{wang2022e5}
-\citation{hou2024blair}
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.5}Cross-Retriever Robustness}{19}{subsection.C.5}\protected@file@percent }
-\newlabel{app:g2}{{C.5}{19}{Cross-Retriever Robustness}{subsection.C.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.5}Cross-Retriever Robustness}{18}{subsection.C.5}\protected@file@percent }
+\newlabel{app:g2}{{C.5}{18}{Cross-Retriever Robustness}{subsection.C.5}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces The same generated queries re-encoded by other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable. The single-query column is the trained single-query policy, as elsewhere in the paper.}}{19}{table.caption.18}\protected@file@percent }
 \newlabel{tab:g2}{{15}{19}{The same generated queries re-encoded by other retrievers, with the catalog re-indexed by the same encoder and identical rows scored, so the retriever is the only variable. The single-query column is the trained single-query policy, as elsewhere in the paper}{table.caption.18}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {C.6}History Length}{19}{subsection.C.6}\protected@file@percent }
 \newlabel{app:history-slice}{{C.6}{19}{History Length}{subsection.C.6}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Decomposition margin by the length of the user's visible history, {\sc  Intent-Q}\xspace  against the matched single-query arm. Buckets with fewer than $100$ paired samples are omitted.}}{19}{table.caption.19}\protected@file@percent }
 \newlabel{tab:history-slice}{{16}{19}{Decomposition margin by the length of the user's visible history, \sys against the matched single-query arm. Buckets with fewer than $100$ paired samples are omitted}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.7}Joint Multi-Catalog Training}{20}{subsection.C.7}\protected@file@percent }
-\newlabel{app:joint}{{C.7}{20}{Joint Multi-Catalog Training}{subsection.C.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.7}Joint Multi-Catalog Training}{19}{subsection.C.7}\protected@file@percent }
+\newlabel{app:joint}{{C.7}{19}{Joint Multi-Catalog Training}{subsection.C.7}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget as every single-dataset run. Sports is held out entirely.}}{20}{table.caption.20}\protected@file@percent }
 \newlabel{tab:joint}{{17}{20}{One policy trained on Beauty, Video Games, and Clothing mixed, at the same budget as every single-dataset run. Sports is held out entirely}{table.caption.20}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {D}Serving}{20}{appendix.D}\protected@file@percent }
