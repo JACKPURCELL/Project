@@ -1,4 +1,4 @@
-\begin{thebibliography}{52}
+\begin{thebibliography}{51}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -36,11 +36,6 @@ Yukuo Cen, Jianwei Zhang, Xu~Zou, Chang Zhou, Hongxia Yang, and Jie Tang.
 Minjin Choi, Hye-young Kim, Hyunsouk Cho, and Jongwuk Lee.
 \newblock Multi-intent-aware session-based recommendation.
 \newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval}, pp.\  2454--2458, 2024.
-
-\bibitem[Cormack et~al.(2009)Cormack, Clarke, and Buettcher]{cormack2009rrf}
-Gordon~V Cormack, Charles~LA Clarke, and Stefan Buettcher.
-\newblock Reciprocal rank fusion outperforms condorcet and individual rank learning methods.
-\newblock In \emph{Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval}, pp.\  758--759, 2009.
 
 \bibitem[Desai et~al.(2026)Desai, Yao, Porwal, and Lee]{desai2026inspire}
 Shasvat Desai, Hong Yao, Utkarsh Porwal, and Kuang-chih Lee.
