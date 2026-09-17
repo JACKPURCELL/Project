@@ -18,7 +18,7 @@
         "Single query (zero-shot)",
         0.0183,
         0.0317,
-        null
+        0.4256
       ],
       [
         "Trained single query",

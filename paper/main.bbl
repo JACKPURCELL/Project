@@ -15,17 +15,19 @@ Zahra Abbasiantaeb, Simon Lupart, and Mohammad Aliannejadi.
 
 \bibitem[Acharya et~al.(2025)Acharya, Petrov, and Ziani]{acharya2025gloss}
 Krishna Acharya, Aleksandr~V. Petrov, and Juba Ziani.
-\newblock Gloss: Generative language models with semantic search for sequential recommendation, 2025.
+\newblock {GLoSS}: Generative language models with semantic search for sequential recommendation, 2025.
 \newblock URL \url{https://arxiv.org/abs/2506.01910}.
 
-\bibitem[B{\'e}n{\'e}dict et~al.(2023)B{\'e}n{\'e}dict, Odijk, and De~Rijke]{benedict2023intent}
-Gabriel B{\'e}n{\'e}dict, Daan Odijk, and Maarten De~Rijke.
+\bibitem[B{\'e}n{\'e}dict et~al.(2023)B{\'e}n{\'e}dict, Odijk, and de~Rijke]{benedict2023intent}
+Gabriel B{\'e}n{\'e}dict, Daan Odijk, and Maarten de~Rijke.
 \newblock Intent-satisfaction modeling: From music to video streaming.
-\newblock \emph{ACM Transactions on Recommender Systems}, 1\penalty0 (3):\penalty0 1--23, 2023.
+\newblock \emph{ACM Trans. Recomm. Syst.}, 1\penalty0 (3), August 2023.
+\newblock \doi{10.1145/3606375}.
+\newblock URL \url{https://doi.org/10.1145/3606375}.
 
 \bibitem[Carbonell \& Goldstein(1998)Carbonell and Goldstein]{carbonell1998mmr}
 Jaime Carbonell and Jade Goldstein.
-\newblock The use of mmr, diversity-based reranking for reordering documents and producing summaries.
+\newblock The use of {MMR}, diversity-based reranking for reordering documents and producing summaries.
 \newblock In \emph{Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval}, pp.\  335--336, 1998.
 
 \bibitem[Cen et~al.(2020)Cen, Zhang, Zou, Zhou, Yang, and Tang]{cen2020comirec}
@@ -40,13 +42,16 @@ Minjin Choi, Hye-young Kim, Hyunsouk Cho, and Jongwuk Lee.
 
 \bibitem[Desai et~al.(2026)Desai, Yao, Porwal, and Lee]{desai2026inspire}
 Shasvat Desai, Hong Yao, Utkarsh Porwal, and Kuang-chih Lee.
-\newblock Inspire: Intent-aware neural sponsored product retrieval for e-commerce, 2026.
+\newblock {INSPIRE}: Intent-aware neural sponsored product retrieval for {E-commerce}, 2026.
 \newblock URL \url{https://arxiv.org/abs/2606.23889}.
 
 \bibitem[El-Kishky et~al.(2023)El-Kishky, Markovich, Leung, Portman, Haghighi, and Xiao]{elkishky2023knnembed}
 Ahmed El-Kishky, Thomas Markovich, Kenny Leung, Frank Portman, Aria Haghighi, and Ying Xiao.
-\newblock knn-embed: Locally smoothed embedding mixtures for multi-interest candidate retrieval, 2023.
-\newblock URL \url{https://arxiv.org/abs/2205.06205}.
+\newblock \emph{{kNN-Embed}: Locally Smoothed Embedding Mixtures for Multi-interest Candidate Retrieval}, pp.\  374--386.
+\newblock Springer Nature Switzerland, 2023.
+\newblock ISBN 9783031333804.
+\newblock \doi{10.1007/978-3-031-33380-4_29}.
+\newblock URL \url{http://dx.doi.org/10.1007/978-3-031-33380-4_29}.
 
 \bibitem[Gao et~al.(2023)Gao, Ma, Lin, and Callan]{gao2023hyde}
 Luyu Gao, Xueguang Ma, Jimmy Lin, and Jamie Callan.
@@ -57,13 +62,17 @@ Luyu Gao, Xueguang Ma, Jimmy Lin, and Jamie Callan.
 
 \bibitem[Gao et~al.(2025)Gao, Zhou, Dai, and Joachims]{gao2024langptune}
 Zhaolin Gao, Joyce Zhou, Yijia Dai, and Thorsten Joachims.
-\newblock End-to-end training for recommendation with language-based user profiles, 2025.
-\newblock URL \url{https://arxiv.org/abs/2410.18870}.
+\newblock {LangPTune}: Optimizing language-based user profiles for recommendation.
+\newblock In \emph{Proceedings of the 34th ACM International Conference on Information and Knowledge Management}, CIKM '25, pp.\  707--717. ACM, November 2025.
+\newblock \doi{10.1145/3746252.3761369}.
+\newblock URL \url{http://dx.doi.org/10.1145/3746252.3761369}.
 
-\bibitem[Geng et~al.(2023)Geng, Liu, Fu, Ge, and Zhang]{geng2022p5}
+\bibitem[Geng et~al.(2022)Geng, Liu, Fu, Ge, and Zhang]{geng2022p5}
 Shijie Geng, Shuchang Liu, Zuohui Fu, Yingqiang Ge, and Yongfeng Zhang.
-\newblock Recommendation as language processing (rlp): A unified pretrain, personalized prompt \& predict paradigm (p5), 2023.
-\newblock URL \url{https://arxiv.org/abs/2203.13366}.
+\newblock Recommendation as language processing ({RLP}): A unified pretrain, personalized prompt \& predict paradigm ({P5}).
+\newblock In \emph{Proceedings of the 16th ACM Conference on Recommender Systems}, RecSys '22, pp.\  299--315. ACM, September 2022.
+\newblock \doi{10.1145/3523227.3546767}.
+\newblock URL \url{http://dx.doi.org/10.1145/3523227.3546767}.
 
 \bibitem[Hidasi et~al.(2016)Hidasi, Karatzoglou, Baltrunas, and Tikk]{hidasi2016gru4rec}
 Balázs Hidasi, Alexandros Karatzoglou, Linas Baltrunas, and Domonkos Tikk.
@@ -86,8 +95,11 @@ Yupeng Hou, Jiacheng Li, Xiangjun Fu, Zhankui He, An~Yan, Xiusi Chen, and Julian
 
 \bibitem[Jannach \& Zanker(2024)Jannach and Zanker]{jannach2024intentsurvey}
 Dietmar Jannach and Markus Zanker.
-\newblock A survey on intent-aware recommender systems, 2024.
-\newblock URL \url{https://arxiv.org/abs/2406.16350}.
+\newblock A survey on intent-aware recommender systems.
+\newblock \emph{ACM Transactions on Recommender Systems}, 3\penalty0 (2):\penalty0 1--32, December 2024.
+\newblock ISSN 2770-6699.
+\newblock \doi{10.1145/3700890}.
+\newblock URL \url{http://dx.doi.org/10.1145/3700890}.
 
 \bibitem[J{\"a}rvelin \& Kek{\"a}l{\"a}inen(2002)J{\"a}rvelin and Kek{\"a}l{\"a}inen]{jarvelin2002cumulated}
 Kalervo J{\"a}rvelin and Jaana Kek{\"a}l{\"a}inen.
@@ -116,43 +128,50 @@ Hai-Dang Kieu, Delvin~Ce Zhang, Minh~Duc Nguyen, Min Xu, Qiang Wu, and Dung~D. L
 
 \bibitem[Klenitskiy \& Vasilev(2023)Klenitskiy and Vasilev]{klenitskiy2023dross}
 Anton Klenitskiy and Alexey Vasilev.
-\newblock Turning dross into gold loss: is bert4rec really better than sasrec?, 2023.
+\newblock Turning dross into gold loss: is {BERT4Rec} really better than {SASRec}?, 2023.
 \newblock URL \url{https://arxiv.org/abs/2309.07602}.
 
 \bibitem[Korikov et~al.(2024)Korikov, Saad, Baron, Khan, Shah, and Sanner]{korikov2024multiaspect}
 Anton Korikov, George Saad, Ethan Baron, Mustafa Khan, Manav Shah, and Scott Sanner.
-\newblock Multi-aspect reviewed-item retrieval via llm query decomposition and aspect fusion, 2024.
+\newblock Multi-aspect reviewed-item retrieval via {LLM} query decomposition and aspect fusion, 2024.
 \newblock URL \url{https://arxiv.org/abs/2408.00878}.
 
 \bibitem[Li et~al.(2019)Li, Liu, Wu, Xu, Huang, Zhao, Kang, Chen, Li, and Lee]{li2019mind}
 Chao Li, Zhiyuan Liu, Mengmeng Wu, Yuchi Xu, Pipei Huang, Huan Zhao, Guoliang Kang, Qiwei Chen, Wei Li, and Dik~Lun Lee.
-\newblock Multi-interest network with dynamic routing for recommendation at tmall, 2019.
+\newblock Multi-interest network with dynamic routing for recommendation at {Tmall}, 2019.
 \newblock URL \url{https://arxiv.org/abs/1904.08030}.
 
 \bibitem[Li et~al.(2023{\natexlab{a}})Li, Zhang, Wang, Xiong, Lu, and Medioni]{li2023gpt4rec}
 Jinming Li, Wentao Zhang, Tian Wang, Guanglei Xiong, Alan Lu, and Gerard Medioni.
-\newblock Gpt4rec: A generative framework for personalized recommendation and user interests interpretation, 2023{\natexlab{a}}.
+\newblock {GPT4Rec}: A generative framework for personalized recommendation and user interests interpretation, 2023{\natexlab{a}}.
 \newblock URL \url{https://arxiv.org/abs/2304.03879}.
 
 \bibitem[Li et~al.(2023{\natexlab{b}})Li, Chen, Zhao, Zhang, and Xing]{li2023e4srec}
 Xinhang Li, Chong Chen, Xiangyu Zhao, Yong Zhang, and Chunxiao Xing.
-\newblock E4srec: An elegant effective efficient extensible solution of large language models for sequential recommendation, 2023{\natexlab{b}}.
+\newblock {E4SRec}: An elegant effective efficient extensible solution of large language models for sequential recommendation, 2023{\natexlab{b}}.
 \newblock URL \url{https://arxiv.org/abs/2312.02443}.
 
-\bibitem[Li et~al.(2025)Li, Chen, Zou, Sun, and Li]{li2025multiinterest}
+\bibitem[Li et~al.(2026)Li, Chen, Zou, Sun, and Li]{li2025multiinterest}
 Zihao Li, Qiang Chen, Lixin Zou, Aixin Sun, and Chenliang Li.
-\newblock Multi-interest recommendation: A survey, 2025.
-\newblock URL \url{https://arxiv.org/abs/2506.15284}.
+\newblock Multi-interest recommendation: A survey.
+\newblock \emph{ACM Transactions on Information Systems}, 44\penalty0 (4):\penalty0 1--38, April 2026.
+\newblock ISSN 1558-2868.
+\newblock \doi{10.1145/3789510}.
+\newblock URL \url{http://dx.doi.org/10.1145/3789510}.
 
-\bibitem[Lin et~al.(2026)Lin, Wang, and Qian]{lin2025recr1}
+\bibitem[Lin et~al.(2025)Lin, Wang, and Qian]{lin2025recr1}
 Jiacheng Lin, Tian Wang, and Kun Qian.
-\newblock Rec-r1: Bridging generative large language models and user-centric recommendation systems via reinforcement learning, 2026.
-\newblock URL \url{https://arxiv.org/abs/2503.24289}.
+\newblock {Rec-R1}: Bridging generative large language models and user-centric recommendation systems via reinforcement learning.
+\newblock \emph{Transactions on Machine Learning Research}, 2025.
+\newblock ISSN 2835-8856.
+\newblock URL \url{https://openreview.net/forum?id=YBRU9MV2vE}.
 
-\bibitem[Liu et~al.(2023)Liu, Chen, Sakai, and Wu]{liu2024once}
+\bibitem[Liu et~al.(2024)Liu, Chen, Sakai, and Wu]{liu2024once}
 Qijiong Liu, Nuo Chen, Tetsuya Sakai, and Xiao-Ming Wu.
-\newblock Once: Boosting content-based recommendation with both open- and closed-source large language models, 2023.
-\newblock URL \url{https://arxiv.org/abs/2305.06566}.
+\newblock {ONCE}: Boosting content-based recommendation with both open- and closed-source large language models.
+\newblock In \emph{Proceedings of the 17th ACM International Conference on Web Search and Data Mining}, WSDM '24, pp.\  452--461. ACM, March 2024.
+\newblock \doi{10.1145/3616855.3635845}.
+\newblock URL \url{http://dx.doi.org/10.1145/3616855.3635845}.
 
 \bibitem[Loyola et~al.(2017)Loyola, Liu, and Hirate]{loyola2017session}
 Pablo Loyola, Chen Liu, and Yu~Hirate.
@@ -173,7 +192,7 @@ Rishabh Mehrotra, Mounia Lalmas, Doug Kenney, Thomas Lim-Meng, and Golli Hashemi
 
 \bibitem[Nguyen et~al.(2026)Nguyen, Albert, Vuong, Le, and Monteil]{nguyen2026bach}
 Quoc~Phong Nguyen, Paul Albert, Long Vuong, Vuong Le, and Julien Monteil.
-\newblock Bach: A bayesian admixture of contrastive heads for multi-interest two-tower retrieval, 2026.
+\newblock {BACH}: A {Bayesian} admixture of contrastive heads for multi-interest two-tower retrieval, 2026.
 \newblock URL \url{https://arxiv.org/abs/2607.08107}.
 
 \bibitem[Rajput et~al.(2023)Rajput, Mehta, Singh, Hulikal~Keshavan, Vu, Heldt, Hong, Tay, Tran, Samost, Kula, Chi, and Sathiamoorthy]{rajput2023tiger}
@@ -185,7 +204,7 @@ Shashank Rajput, Nikhil Mehta, Anima Singh, Raghunandan Hulikal~Keshavan, Trung 
 
 \bibitem[Rendle et~al.(2012)Rendle, Freudenthaler, Gantner, and Schmidt-Thieme]{rendle2009bpr}
 Steffen Rendle, Christoph Freudenthaler, Zeno Gantner, and Lars Schmidt-Thieme.
-\newblock Bpr: Bayesian personalized ranking from implicit feedback, 2012.
+\newblock {BPR}: {Bayesian} personalized ranking from implicit feedback, 2012.
 \newblock URL \url{https://arxiv.org/abs/1205.2618}.
 
 \bibitem[Santos et~al.(2010)Santos, Macdonald, and Ounis]{santos2010xquad}
@@ -195,7 +214,7 @@ Rodrygo~LT Santos, Craig Macdonald, and Iadh Ounis.
 
 \bibitem[Shao et~al.(2024)Shao, Wang, Zhu, Xu, Song, Bi, Zhang, Zhang, Li, Wu, and Guo]{shao2024deepseekmath}
 Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y.~K. Li, Y.~Wu, and Daya Guo.
-\newblock Deepseekmath: Pushing the limits of mathematical reasoning in open language models, 2024.
+\newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open language models, 2024.
 \newblock URL \url{https://arxiv.org/abs/2402.03300}.
 
 \bibitem[Shi \& Ghedira(2017)Shi and Ghedira]{shi2017intent}
@@ -211,7 +230,7 @@ Hui Shi, Yupeng Gu, Yitong Zhou, Bo~Zhao, Sicun Gao, and Jishen Zhao.
 
 \bibitem[Sun et~al.(2019)Sun, Liu, Wu, Pei, Lin, Ou, and Jiang]{sun2019bert4rec}
 Fei Sun, Jun Liu, Jian Wu, Changhua Pei, Xiao Lin, Wenwu Ou, and Peng Jiang.
-\newblock Bert4rec: Sequential recommendation with bidirectional encoder representations from transformer, 2019.
+\newblock {BERT4Rec}: Sequential recommendation with bidirectional encoder representations from {Transformer}, 2019.
 \newblock URL \url{https://arxiv.org/abs/1904.06690}.
 
 \bibitem[Wang et~al.(2023)Wang, Yang, and Wei]{wang2023query2doc}
@@ -228,13 +247,17 @@ Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Daxin Jiang, Ra
 
 \bibitem[Wang et~al.(2025)Wang, Zhang, Yang, Zhao, Liu, Zhan, Sun, Lin, Deng, Zhang, Sun, and Zhang]{wang2025lettingo}
 Lu~Wang, Di~Zhang, Fangkai Yang, Pu~Zhao, Jianfeng Liu, Yuefeng Zhan, Hao Sun, Qingwei Lin, Weiwei Deng, Dongmei Zhang, Feng Sun, and Qi~Zhang.
-\newblock Lettingo: Explore user profile generation for recommendation system, 2025.
-\newblock URL \url{https://arxiv.org/abs/2506.18309}.
+\newblock {LettinGo}: Explore user profile generation for recommendation system.
+\newblock In \emph{Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2}, KDD '25, pp.\  2985--2995. ACM, August 2025.
+\newblock \doi{10.1145/3711896.3737024}.
+\newblock URL \url{http://dx.doi.org/10.1145/3711896.3737024}.
 
 \bibitem[Wongso et~al.(2025)Wongso, Xue, and Salim]{wongso2025genup}
-Wilson Wongso, Hao Xue, and Flora~D. Salim.
-\newblock Genup: Generative user profilers as in-context learners for next poi recommender systems, 2025.
-\newblock URL \url{https://arxiv.org/abs/2410.20643}.
+Wilson Wongso, Hao Xue, and Flora Salim.
+\newblock {GenUP}: Generative user profilers as in-context learners for next {POI} recommender systems.
+\newblock In \emph{Proceedings of the 33rd ACM International Conference on Advances in Geographic Information Systems}, SIGSPATIAL '25, pp.\  436--439. ACM, November 2025.
+\newblock \doi{10.1145/3748636.3762754}.
+\newblock URL \url{http://dx.doi.org/10.1145/3748636.3762754}.
 
 \bibitem[Wu et~al.(2020)Wu, Qiao, Chen, Wu, Qi, Lian, Liu, Xie, Gao, Wu, and Zhou]{wu2020mind}
 Fangzhao Wu, Ying Qiao, Jiun-Hung Chen, Chuhan Wu, Tao Qi, Jianxun Lian, Danyang Liu, Xing Xie, Jianfeng Gao, Winnie Wu, and Ming Zhou.
@@ -245,24 +268,26 @@ Fangzhao Wu, Ying Qiao, Jiun-Hung Chen, Chuhan Wu, Tao Qi, Jianxun Lian, Danyang
 
 \bibitem[Wu et~al.(2024)Wu, Meshi, Zoghi, Diaz, Liu, Boutilier, and Karimzadehgan]{wu2024gpr4dur}
 Haolun Wu, Ofer Meshi, Masrour Zoghi, Fernando Diaz, Xue Liu, Craig Boutilier, and Maryam Karimzadehgan.
-\newblock Density-based user representation using gaussian process regression for multi-interest personalized retrieval.
+\newblock Density-based user representation using {Gaussian} process regression for multi-interest personalized retrieval.
 \newblock In A.~Globerson, L.~Mackey, D.~Belgrave, A.~Fan, U.~Paquet, J.~Tomczak, and C.~Zhang (eds.), \emph{Advances in Neural Information Processing Systems}, volume~37, pp.\  52568--52594. Curran Associates, Inc., 2024.
 \newblock \doi{10.52202/079017-1666}.
 \newblock URL \url{https://proceedings.neurips.cc/paper_files/paper/2024/file/5e28c085a8cd881a4c7e5cf13391aac5-Paper-Conference.pdf}.
 
 \bibitem[Xiao et~al.(2024)Xiao, Liu, Zhang, Muennighoff, Lian, and Nie]{xiao2024bge}
 Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muennighoff, Defu Lian, and Jian-Yun Nie.
-\newblock C-pack: Packed resources for general chinese embeddings, 2024.
-\newblock URL \url{https://arxiv.org/abs/2309.07597}.
+\newblock {C-Pack}: Packed resources for general {Chinese} embeddings.
+\newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval}, SIGIR 2024, pp.\  641--649. ACM, July 2024.
+\newblock \doi{10.1145/3626772.3657878}.
+\newblock URL \url{http://dx.doi.org/10.1145/3626772.3657878}.
 
 \bibitem[Yang et~al.(2025)Yang, Li, Yang, Zhang, Hui, Zheng, Yu, Gao, Huang, Lv, Zheng, Liu, Zhou, Huang, Hu, Ge, Wei, Lin, Tang, Yang, Tu, Zhang, Yang, Yang, Zhou, Zhou, Lin, Dang, Bao, Yang, Yu, Deng, Li, Xue, Li, Zhang, Wang, Zhu, Men, Gao, Liu, Luo, Li, Tang, Yin, Ren, Wang, Zhang, Ren, Fan, Su, Zhang, Zhang, Wan, Liu, Wang, Cui, Zhang, Zhou, and Qiu]{yang2025qwen3}
 An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen Yu, Chang Gao, Chengen Huang, Chenxu Lv, Chujie Zheng, Dayiheng Liu, Fan Zhou, Fei Huang, Feng Hu, Hao Ge, Haoran Wei, Huan Lin, Jialong Tang, Jian Yang, Jianhong Tu, Jianwei Zhang, Jianxin Yang, Jiaxi Yang, Jing Zhou, Jingren Zhou, Junyang Lin, Kai Dang, Keqin Bao, Kexin Yang, Le~Yu, Lianghao Deng, Mei Li, Mingfeng Xue, Mingze Li, Pei Zhang, Peng Wang, Qin Zhu, Rui Men, Ruize Gao, Shixuan Liu, Shuang Luo, Tianhao Li, Tianyi Tang, Wenbiao Yin, Xingzhang Ren, Xinyu Wang, Xinyu Zhang, Xuancheng Ren, Yang Fan, Yang Su, Yichang Zhang, Yinger Zhang, Yu~Wan, Yuqiong Liu, Zekun Wang, Zeyu Cui, Zhenru Zhang, Zhipeng Zhou, and Zihan Qiu.
-\newblock Qwen3 technical report, 2025.
+\newblock {Qwen3} technical report, 2025.
 \newblock URL \url{https://arxiv.org/abs/2505.09388}.
 
 \bibitem[Yue et~al.(2023)Yue, Rabhi, de~Souza Pereira~Moreira, Wang, and Oldridge]{yue2023llamarec}
 Zhenrui Yue, Sara Rabhi, Gabriel de~Souza Pereira~Moreira, Dong Wang, and Even Oldridge.
-\newblock Llamarec: Two-stage recommendation using large language models for ranking, 2023.
+\newblock {LlamaRec}: Two-stage recommendation using large language models for ranking, 2023.
 \newblock URL \url{https://arxiv.org/abs/2311.02089}.
 
 \bibitem[Zhang et~al.(2019)Zhang, Zhao, Liu, Sheng, Xu, Wang, Liu, and Zhou]{zhang2019fdsa}
@@ -274,12 +299,12 @@ Tingting Zhang, Pengpeng Zhao, Yanchi Liu, Victor~S. Sheng, Jiajie Xu, Deqing Wa
 
 \bibitem[Zhang et~al.(2025)Zhang, Li, Long, Zhang, Lin, Yang, Xie, Yang, Liu, Lin, Huang, and Zhou]{zhang2025qwen3emb}
 Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang, Pengjun Xie, An~Yang, Dayiheng Liu, Junyang Lin, Fei Huang, and Jingren Zhou.
-\newblock Qwen3 embedding: Advancing text embedding and reranking through foundation models, 2025.
+\newblock {Qwen3} embedding: Advancing text embedding and reranking through foundation models, 2025.
 \newblock URL \url{https://arxiv.org/abs/2506.05176}.
 
 \bibitem[Zhou et~al.(2020)Zhou, Wang, Zhao, Zhu, Wang, Zhang, Wang, and Wen]{zhou2020s3rec}
 Kun Zhou, Hui Wang, Wayne~Xin Zhao, Yutao Zhu, Sirui Wang, Fuzheng Zhang, Zhongyuan Wang, and Ji-Rong Wen.
-\newblock S$^3$-rec: Self-supervised learning for sequential recommendation with mutual information maximization, 2020.
+\newblock {S$^3$-Rec}: Self-supervised learning for sequential recommendation with mutual information maximization, 2020.
 \newblock URL \url{https://arxiv.org/abs/2008.07873}.
 
 \end{thebibliography}
