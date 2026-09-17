@@ -1,0 +1,6 @@
+{
+  "model": "Qwen/Qwen3-Embedding-4B",
+  "items": 43982,
+  "dimension": 2560,
+  "normalized": true
+}

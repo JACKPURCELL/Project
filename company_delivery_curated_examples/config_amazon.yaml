@@ -1,0 +1,27 @@
+seed: 42
+paths:
+  data_dir: data/amazon_beauty
+  train_csv: data/amazon_beauty/Beauty_and_Personal_Care.train.csv
+  valid_csv: data/amazon_beauty/Beauty_and_Personal_Care.valid.csv
+  test_csv: data/amazon_beauty/Beauty_and_Personal_Care.test.csv
+  meta_jsonl: data/amazon_beauty/meta_Beauty_and_Personal_Care.jsonl
+  processed_dir: data/processed
+  reports_dir: reports
+  interactions_parquet: data/processed/amazon_interactions.parquet
+  item_meta_parquet: data/processed/amazon_item_meta.parquet
+  targets_pe_parquet: data/processed/amazon_targets_pe.parquet
+  targets_trending_parquet: data/processed/amazon_targets_trending.parquet
+sources:
+  personalized_top_k_cat: 5
+  exploratory_novelty_threshold: 0.5
+trending:
+  window_a_days: 7
+  window_b_days: 30
+  quantile: 0.95
+  popularity_topx_pct: 0.05
+  chosen_window: A
+session:
+  last_k: 3
+  within_days: 30
+  profile_max_items: 50
+paths_merged: data/processed/amazon_dataset.parquet

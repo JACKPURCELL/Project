@@ -1,0 +1,16 @@
+{
+  "model": "Qwen/Qwen3-Embedding-4B",
+  "rows": 65238,
+  "dimension": 2560,
+  "dtype": "float16",
+  "normalized": true,
+  "document_fields": [
+    "category",
+    "subcategory",
+    "title",
+    "abstract",
+    "entity_labels"
+  ],
+  "max_abstract_chars": 1200,
+  "query_instruction_only": true
+}

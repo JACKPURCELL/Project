@@ -1,0 +1,112 @@
+{
+  "table_1_main_label_free": {
+    "paper_label": "tab:labelfree",
+    "columns": [
+      "method",
+      "beauty_ndcg10",
+      "beauty_ndcg100",
+      "mind_ndcg10"
+    ],
+    "rows": [
+      [
+        "No generation (concat-ctx)",
+        0.0085,
+        0.0198,
+        0.4135
+      ],
+      [
+        "Single query (zero-shot)",
+        0.0183,
+        0.0317,
+        null
+      ],
+      [
+        "Trained single query",
+        0.0204,
+        0.0334,
+        0.4371
+      ],
+      [
+        "INTENT-Q (label-free fused)",
+        0.0361,
+        0.058,
+        0.4596
+      ],
+      [
+        "Rec-R1",
+        0.0338,
+        null,
+        null
+      ],
+      [
+        "PNR-LLM",
+        null,
+        null,
+        0.435
+      ]
+    ]
+  },
+  "table_2_matched_structural_control": {
+    "paper_label": "tab:matched-control",
+    "columns": [
+      "method",
+      "beauty_ndcg10",
+      "beauty_ndcg100",
+      "mind_ndcg10"
+    ],
+    "rows": [
+      [
+        "MultiQuery-RL",
+        0.02,
+        0.0473,
+        0.409
+      ],
+      [
+        "INTENT-Q (label-free fused)",
+        0.0361,
+        0.058,
+        0.4596
+      ]
+    ]
+  },
+  "table_3_beauty_oracle_routed_diagnostic": {
+    "paper_label": "tab:beauty",
+    "columns": [
+      "method",
+      "personalized",
+      "complementary",
+      "trending",
+      "brand_loyalty"
+    ],
+    "rows": [
+      [
+        "Trained single query",
+        0.0134,
+        0.016,
+        0.013,
+        0.0565
+      ],
+      [
+        "Base per-intent (zero-shot)",
+        0.0234,
+        0.0048,
+        0.0084,
+        0.0507
+      ],
+      [
+        "Sonnet per-intent (zero-shot)",
+        0.0306,
+        0.0105,
+        0.0091,
+        0.046
+      ],
+      [
+        "INTENT-Q (trained per-intent)",
+        0.0319,
+        0.0325,
+        0.0195,
+        0.0908
+      ]
+    ]
+  }
+}

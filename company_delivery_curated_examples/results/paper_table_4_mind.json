@@ -1,0 +1,42 @@
+{
+  "table_4_mind_oracle_routed_diagnostic": {
+    "paper_label": "tab:mind",
+    "columns": [
+      "method",
+      "personalized",
+      "exploratory",
+      "trending",
+      "zeitgeist"
+    ],
+    "rows": [
+      [
+        "Trained single query",
+        0.433,
+        0.317,
+        0.462,
+        0.425
+      ],
+      [
+        "Base per-intent (zero-shot)",
+        0.422,
+        0.347,
+        0.459,
+        0.378
+      ],
+      [
+        "Sonnet per-intent (zero-shot)",
+        0.41,
+        0.466,
+        0.49,
+        0.476
+      ],
+      [
+        "INTENT-Q (trained per-intent)",
+        0.425,
+        0.447,
+        0.502,
+        0.479
+      ]
+    ]
+  }
+}

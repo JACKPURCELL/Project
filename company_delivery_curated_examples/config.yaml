@@ -1,0 +1,45 @@
+seed: 42
+paths:
+  data_root: data
+  train_dir: data/MINDsmall_train
+  dev_dir: data/MINDsmall_dev
+  processed_dir: data/processed
+  reports_dir: reports
+  news_meta_parquet: data/processed/news_meta.parquet
+  news_first_seen_parquet: data/processed/news_first_seen.parquet
+  behaviors_parquet: data/processed/behaviors.parquet
+  entity_vocab_parquet: data/processed/entity_vocab.parquet
+  targets_parquet: data/processed/targets.parquet
+  trending_context_parquet: data/processed/trending_context.parquet
+  zeitgeist_context_parquet: data/processed/zeitgeist_context.parquet
+  baseline_results_json: data/processed/baseline_results.json
+targets:
+  trending_window_hours: 1
+  trending_quantile: 0.95
+  personalized_top_k_cat: 3
+  exploratory_top_k_cat: 5
+  zeitgeist_news_age_hours: 24
+  zeitgeist_burst_ratio: 3.0
+  zeitgeist_baseline_window_days: 3
+  zeitgeist_min_today_count: 2
+  threshold_avg_targets_per_source: 5.0
+  acceptance:
+    trending:
+      min_avg: 0.5
+      min_hit_rate: 0.5
+    personalized:
+      min_avg: 0.5
+      min_hit_rate: 0.5
+    exploratory:
+      min_avg: 0.2
+      min_hit_rate: 0.3
+    zeitgeist:
+      min_avg: 0.15
+      min_hit_rate: 0.2
+use_splits:
+- train
+context:
+  trending_bucket: 1h
+  zeitgeist_bucket: 1d
+  trending_topn_for_text: 10
+  zeitgeist_topn_entities: 15

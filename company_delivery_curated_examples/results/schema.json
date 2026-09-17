@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "artifact_type": "inference_examples",
+    "description": "storage the inference examples"
+  },
+  "record": {
+    "example_id": "unique exported example id",
+    "source_row_id": "source request/sample id",
+    "intent_outputs": [
+      {
+        "intent": "intent lane name",
+        "query_text": "generated dense-retrieval query",
+        "parsed": "whether generation passed the output parser",
+        "truncated": "whether generation reached its token limit",
+        "retrieved_ids": "ranked item/news ids"
+      }
+    ],
+    "fusion_output": {
+      "strategy": "round_robin",
+      "retrieved_ids": "one fused ranking"
+    }
+  }
+}

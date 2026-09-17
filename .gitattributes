@@ -1,0 +1,2 @@
+company_delivery_curated_examples/artifacts/catalog_indexes/amazon/item_embeddings.npy filter=lfs diff=lfs merge=lfs -text
+company_delivery_curated_examples/artifacts/catalog_indexes/mind/news_embeddings.npy filter=lfs diff=lfs merge=lfs -text
