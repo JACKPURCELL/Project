@@ -1,0 +1,28 @@
+seed: 42
+paths:
+  processed_dir: data/processed
+  targets_parquet: data/processed/targets.parquet
+  news_meta_parquet: data/processed/news_meta.parquet
+  entity_vocab_parquet: data/processed/entity_vocab.parquet
+  news_first_seen_parquet: data/processed/news_first_seen.parquet
+  behaviors_parquet: data/processed/behaviors.parquet
+  trending_context_parquet: data/processed/trending_context.parquet
+  zeitgeist_context_parquet: data/processed/zeitgeist_context.parquet
+  user_profiles_parquet: data/processed/user_profiles.parquet
+  sft_inputs_parquet: data/processed/sft_inputs.parquet
+  sft_conflict_samples_parquet: data/processed/sft_conflict_samples.parquet
+  sft_pseudo_queries_parquet: data/processed/sft_pseudo_queries.parquet
+  sft_filtered_parquet: data/processed/sft_filtered.parquet
+  sft_train_jsonl: data/processed/sft_train.jsonl
+sources:
+- personalized
+- exploratory
+- trending
+- zeitgeist
+profile:
+  render: nl
+session:
+  max_clicks: 3
+  apply_window: false
+  window_hours: 72
+  include_missing_first_seen: true

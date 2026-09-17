@@ -222,7 +222,8 @@ def main() -> None:
         if not (root / "data" / "requests" / f"{task}_example.jsonl").exists():
             raise SystemExit(f"missing request example: {task}")
     documents = sorted(str(path.relative_to(root)) for path in root.rglob("*.md"))
-    if documents != ["README_zh.md"]:
+    allowed_documents = {"README.md", "README_zh.md"}
+    if "README_zh.md" not in documents or not set(documents).issubset(allowed_documents):
         raise SystemExit(f"unexpected document layout: {documents}")
     inference_files = {path.name for path in (root / "code" / "research_pipeline" / "inference").glob("*.py")}
     if inference_files != {"run_pipeline.py", "fusion.py"}:
