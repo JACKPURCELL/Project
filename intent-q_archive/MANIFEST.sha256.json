@@ -1,8 +1,8 @@
 [
   {
     "path": "README_zh.md",
-    "bytes": 10478,
-    "sha256": "6d78ec9abaf506615bcedb78ca8fea836b6d563823df1582a93d0ebfa155eb9e"
+    "bytes": 3104,
+    "sha256": "b730b8450019bf3cbc98c116bdd7b186d2a1d1e3c25babcd69e4935747727274"
   },
   {
     "path": "artifacts/catalog_indexes/amazon/item_embeddings.npy",
@@ -306,8 +306,8 @@
   },
   {
     "path": "code/verify_delivery.py",
-    "bytes": 4260,
-    "sha256": "723c7ca7428bc64f2796b422c891fb8827e53fa03f9912d85efd875d22c42abb"
+    "bytes": 13648,
+    "sha256": "9ca6303e5b225a246df3df28d275be9a7312743680edd472fb19ea428b22d332"
   },
   {
     "path": "config.yaml",
@@ -323,6 +323,16 @@
     "path": "config_sft.yaml",
     "bytes": 1030,
     "sha256": "76d01bad9738dca0eaf7bc7a8d95c6c96d1e8d7b6601e5172ab48446272c6d66"
+  },
+  {
+    "path": "data/evaluation/amazon_labels.json",
+    "bytes": 564851,
+    "sha256": "1a5067789eefb80354e39f15da8224005b374e166c632a73e7929a5ae51094f3"
+  },
+  {
+    "path": "data/evaluation/mind_labels.json",
+    "bytes": 508298,
+    "sha256": "40e2d1be81b529bdd0307621ab4f4293150d2d6d7af221b81927183999a57778"
   },
   {
     "path": "data/processed/amazon_multi_intent_balanced_400/train-00000.parquet",
@@ -355,14 +365,19 @@
     "sha256": "de048c5579e67e047e73286ae8cd778c8a4138cb25d5452a1624aa815f048de0"
   },
   {
+    "path": "results/evaluation_metrics.json",
+    "bytes": 8567,
+    "sha256": "dae705e5763fe953768973d63b693c570a820b6b4054ab62a2c87ad7adbc3171"
+  },
+  {
     "path": "results/inference/amazon.json",
-    "bytes": 15765885,
-    "sha256": "edc630e6e44758bd8d456b641671c66c655905c1e2e074f69d2a503807d93090"
+    "bytes": 15765832,
+    "sha256": "c1bdc6befcfd86514c5fba66b352ef69db4eb01566919540146f1b42c65cfb5f"
   },
   {
     "path": "results/inference/mind.json",
-    "bytes": 7300562,
-    "sha256": "e888120ca07b1b40c12937f26e5398f12d0c096e997301cab7aafc7b8ccc8546"
+    "bytes": 7300509,
+    "sha256": "c5e06ba8d8618633c07411173632bd09cef92d0a6aa13cc7fb52d9f876ccdd28"
   },
   {
     "path": "results/paper_table_4_mind.json",
@@ -376,8 +391,8 @@
   },
   {
     "path": "results/schema.json",
-    "bytes": 710,
-    "sha256": "832a92b4f2b630fa12eaad36d73d4b296de95a60dfaec61b1e59768624ce0622"
+    "bytes": 662,
+    "sha256": "483c7a7b3d8c450d20d08fe75ac3cef1480754573abab2a6a2fd46c639ef630c"
   },
   {
     "path": "results/training_logs/amazon_multi_intent_400step.jsonl",

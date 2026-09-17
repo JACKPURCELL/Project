@@ -1,0 +1,362 @@
+{
+  "lyu2024llmrec": {
+    "url": "https://aclanthology.org/2024.findings-naacl.39.bib",
+    "resolved_url": "https://aclanthology.org/2024.findings-naacl.39.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.818606+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{lyu-etal-2024-llm,\n    title = \"{LLM}-Rec: Personalized Recommendation via Prompting Large Language Models\",\n    author = \"Lyu, Hanjia  and\n      Jiang, Song  and\n      Zeng, Hanqing  and\n      Xia, Yinglong  and\n      Wang, Qifan  and\n      Zhang, Si  and\n      Chen, Ren  and\n      Leung, Chris  and\n      Tang, Jiajie  and\n      Luo, Jiebo\",\n    editor = \"Duh, Kevin  and\n      Gomez, Helena  and\n      Bethard, Steven\",\n    booktitle = \"Findings of the Association for Computational Linguistics: NAACL 2024\",\n    month = jun,\n    year = \"2024\",\n    address = \"Mexico City, Mexico\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/2024.findings-naacl.39/\",\n    doi = \"10.18653/v1/2024.findings-naacl.39\",\n    pages = \"583--612\"\n}\n\n"
+  },
+  "li2023gpt4rec": {
+    "url": "https://arxiv.org/bibtex/2304.03879",
+    "resolved_url": "https://arxiv.org/bibtex/2304.03879",
+    "retrieved_utc": "2026-09-17T21:38:44.792837+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{li2023gpt4recgenerativeframeworkpersonalized,\n      title={GPT4Rec: A Generative Framework for Personalized Recommendation and User Interests Interpretation}, \n      author={Jinming Li and Wentao Zhang and Tian Wang and Guanglei Xiong and Alan Lu and Gerard Medioni},\n      year={2023},\n      eprint={2304.03879},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2304.03879}, \n}"
+  },
+  "acharya2025gloss": {
+    "url": "https://arxiv.org/bibtex/2506.01910",
+    "resolved_url": "https://arxiv.org/bibtex/2506.01910",
+    "retrieved_utc": "2026-09-17T21:38:44.783871+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{acharya2025glossgenerativelanguagemodels,\n      title={GLoSS: Generative Language Models with Semantic Search for Sequential Recommendation}, \n      author={Krishna Acharya and Aleksandr V. Petrov and Juba Ziani},\n      year={2025},\n      eprint={2506.01910},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2506.01910}, \n}"
+  },
+  "gao2024langptune": {
+    "url": "https://arxiv.org/bibtex/2410.18870",
+    "resolved_url": "https://arxiv.org/bibtex/2410.18870",
+    "retrieved_utc": "2026-09-17T21:38:44.779828+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{gao2025endtoendtrainingrecommendationlanguagebased,\n      title={End-to-end Training for Recommendation with Language-based User Profiles}, \n      author={Zhaolin Gao and Joyce Zhou and Yijia Dai and Thorsten Joachims},\n      year={2025},\n      eprint={2410.18870},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2410.18870}, \n}"
+  },
+  "kieu2025pnrllm": {
+    "url": "https://arxiv.org/bibtex/2504.20452",
+    "resolved_url": "https://arxiv.org/bibtex/2504.20452",
+    "retrieved_utc": "2026-09-17T21:38:44.789366+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{kieu2025enhancingnewsrecommendationhierarchical,\n      title={Enhancing News Recommendation with Hierarchical LLM Prompting}, \n      author={Hai-Dang Kieu and Delvin Ce Zhang and Minh Duc Nguyen and Min Xu and Qiang Wu and Dung D. Le},\n      year={2025},\n      eprint={2504.20452},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2504.20452}, \n}"
+  },
+  "shao2024deepseekmath": {
+    "url": "https://arxiv.org/bibtex/2402.03300",
+    "resolved_url": "https://arxiv.org/bibtex/2402.03300",
+    "retrieved_utc": "2026-09-17T21:38:44.782653+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{shao2024deepseekmathpushinglimitsmathematical,\n      title={DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models}, \n      author={Zhihong Shao and Peiyi Wang and Qihao Zhu and Runxin Xu and Junxiao Song and Xiao Bi and Haowei Zhang and Mingchuan Zhang and Y. K. Li and Y. Wu and Daya Guo},\n      year={2024},\n      eprint={2402.03300},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2402.03300}, \n}"
+  },
+  "yang2025qwen3": {
+    "url": "https://arxiv.org/bibtex/2505.09388",
+    "resolved_url": "https://arxiv.org/bibtex/2505.09388",
+    "retrieved_utc": "2026-09-17T21:38:44.781272+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{yang2025qwen3technicalreport,\n      title={Qwen3 Technical Report}, \n      author={An Yang and Anfeng Li and Baosong Yang and Beichen Zhang and Binyuan Hui and Bo Zheng and Bowen Yu and Chang Gao and Chengen Huang and Chenxu Lv and Chujie Zheng and Dayiheng Liu and Fan Zhou and Fei Huang and Feng Hu and Hao Ge and Haoran Wei and Huan Lin and Jialong Tang and Jian Yang and Jianhong Tu and Jianwei Zhang and Jianxin Yang and Jiaxi Yang and Jing Zhou and Jingren Zhou and Junyang Lin and Kai Dang and Keqin Bao and Kexin Yang and Le Yu and Lianghao Deng and Mei Li and Mingfeng Xue and Mingze Li and Pei Zhang and Peng Wang and Qin Zhu and Rui Men and Ruize Gao and Shixuan Liu and Shuang Luo and Tianhao Li and Tianyi Tang and Wenbiao Yin and Xingzhang Ren and Xinyu Wang and Xinyu Zhang and Xuancheng Ren and Yang Fan and Yang Su and Yichang Zhang and Yinger Zhang and Yu Wan and Yuqiong Liu and Zekun Wang and Zeyu Cui and Zhenru Zhang and Zhipeng Zhou and Zihan Qiu},\n      year={2025},\n      eprint={2505.09388},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2505.09388}, \n}"
+  },
+  "zhang2025qwen3emb": {
+    "url": "https://arxiv.org/bibtex/2506.05176",
+    "resolved_url": "https://arxiv.org/bibtex/2506.05176",
+    "retrieved_utc": "2026-09-17T21:38:44.786464+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{zhang2025qwen3embeddingadvancingtext,\n      title={Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models}, \n      author={Yanzhao Zhang and Mingxin Li and Dingkun Long and Xin Zhang and Huan Lin and Baosong Yang and Pengjun Xie and An Yang and Dayiheng Liu and Junyang Lin and Fei Huang and Jingren Zhou},\n      year={2025},\n      eprint={2506.05176},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2506.05176}, \n}"
+  },
+  "wu2020mind": {
+    "url": "https://aclanthology.org/2020.acl-main.331.bib",
+    "resolved_url": "https://aclanthology.org/2020.acl-main.331.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.843839+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{wu-etal-2020-mind,\n    title = \"{MIND}: A Large-scale Dataset for News Recommendation\",\n    author = \"Wu, Fangzhao  and\n      Qiao, Ying  and\n      Chen, Jiun-Hung  and\n      Wu, Chuhan  and\n      Qi, Tao  and\n      Lian, Jianxun  and\n      Liu, Danyang  and\n      Xie, Xing  and\n      Gao, Jianfeng  and\n      Wu, Winnie  and\n      Zhou, Ming\",\n    editor = \"Jurafsky, Dan  and\n      Chai, Joyce  and\n      Schluter, Natalie  and\n      Tetreault, Joel\",\n    booktitle = \"Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics\",\n    month = jul,\n    year = \"2020\",\n    address = \"Online\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/2020.acl-main.331/\",\n    doi = \"10.18653/v1/2020.acl-main.331\",\n    pages = \"3597--3606\"\n}\n\n"
+  },
+  "reddy2022esci": {
+    "url": "https://arxiv.org/bibtex/2206.06588",
+    "resolved_url": "https://arxiv.org/bibtex/2206.06588",
+    "retrieved_utc": "2026-09-17T21:38:44.799194+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{reddy2022shoppingqueriesdatasetlargescale,\n      title={Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search}, \n      author={Chandan K. Reddy and Lluís Màrquez and Fran Valero and Nikhil Rao and Hugo Zaragoza and Sambaran Bandyopadhyay and Arnab Biswas and Anlu Xing and Karthik Subbian},\n      year={2022},\n      eprint={2206.06588},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2206.06588}, \n}"
+  },
+  "ni2019justifying": {
+    "url": "https://aclanthology.org/D19-1018.bib",
+    "resolved_url": "https://aclanthology.org/D19-1018.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.844710+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{ni-etal-2019-justifying,\n    title = \"Justifying Recommendations using Distantly-Labeled Reviews and Fine-Grained Aspects\",\n    author = \"Ni, Jianmo  and\n      Li, Jiacheng  and\n      McAuley, Julian\",\n    editor = \"Inui, Kentaro  and\n      Jiang, Jing  and\n      Ng, Vincent  and\n      Wan, Xiaojun\",\n    booktitle = \"Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)\",\n    month = nov,\n    year = \"2019\",\n    address = \"Hong Kong, China\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/D19-1018/\",\n    doi = \"10.18653/v1/D19-1018\",\n    pages = \"188--197\"\n}\n\n"
+  },
+  "hou2024blair": {
+    "url": "https://aclanthology.org/2026.acl-long.147.bib",
+    "resolved_url": "https://aclanthology.org/2026.acl-long.147.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.845810+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{hou-etal-2026-bridging,\n    title = \"Bridging Language and Items for Retrieval and Recommendation: Benchmarking {LLM}s as Semantic Encoders\",\n    author = \"Hou, Yupeng  and\n      Li, Jiacheng  and\n      Fu, Xiangjun  and\n      He, Zhankui  and\n      Yan, An  and\n      Chen, Xiusi  and\n      McAuley, Julian\",\n    editor = \"Liakata, Maria  and\n      Moreira, Viviane P.  and\n      Zhang, Jiajun  and\n      Jurgens, David\",\n    booktitle = \"Proceedings of the 64th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)\",\n    month = jul,\n    year = \"2026\",\n    address = \"San Diego, California, United States\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/2026.acl-long.147/\",\n    doi = \"10.18653/v1/2026.acl-long.147\",\n    pages = \"3251--3265\",\n    ISBN = \"979-8-89176-390-6\"\n}\n\n"
+  },
+  "wang2022e5": {
+    "url": "https://arxiv.org/bibtex/2212.03533",
+    "resolved_url": "https://arxiv.org/bibtex/2212.03533",
+    "retrieved_utc": "2026-09-17T21:38:44.805468+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{wang2024textembeddingsweaklysupervisedcontrastive,\n      title={Text Embeddings by Weakly-Supervised Contrastive Pre-training}, \n      author={Liang Wang and Nan Yang and Xiaolong Huang and Binxing Jiao and Linjun Yang and Daxin Jiang and Rangan Majumder and Furu Wei},\n      year={2024},\n      eprint={2212.03533},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2212.03533}, \n}"
+  },
+  "nguyen2026bach": {
+    "url": "https://arxiv.org/bibtex/2607.08107",
+    "resolved_url": "https://arxiv.org/bibtex/2607.08107",
+    "retrieved_utc": "2026-09-17T21:38:44.815179+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{nguyen2026bachbayesianadmixturecontrastive,\n      title={BACH: A Bayesian Admixture of Contrastive Heads for Multi-Interest Two-Tower Retrieval}, \n      author={Quoc Phong Nguyen and Paul Albert and Long Vuong and Vuong Le and Julien Monteil},\n      year={2026},\n      eprint={2607.08107},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2607.08107}, \n}"
+  },
+  "li2025multiinterest": {
+    "url": "https://arxiv.org/bibtex/2506.15284",
+    "resolved_url": "https://arxiv.org/bibtex/2506.15284",
+    "retrieved_utc": "2026-09-17T21:38:44.808068+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{li2025multiinterestrecommendationsurvey,\n      title={Multi-Interest Recommendation: A Survey}, \n      author={Zihao Li and Qiang Chen and Lixin Zou and Aixin Sun and Chenliang Li},\n      year={2025},\n      eprint={2506.15284},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2506.15284}, \n}"
+  },
+  "jiang2025urm": {
+    "url": "https://arxiv.org/bibtex/2502.03041",
+    "resolved_url": "https://arxiv.org/bibtex/2502.03041",
+    "retrieved_utc": "2026-09-17T21:38:44.817264+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{jiang2025largelanguagemodeluniversal,\n      title={Large Language Model as Universal Retriever in Industrial-Scale Recommender System}, \n      author={Junguang Jiang and Yanwen Huang and Bin Liu and Xiaoyu Kong and Xinhang Li and Ziru Xu and Han Zhu and Jian Xu and Bo Zheng},\n      year={2025},\n      eprint={2502.03041},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2502.03041}, \n}"
+  },
+  "abbasiantaeb2026mq4cs": {
+    "url": "https://aclanthology.org/2026.eacl-long.383.bib",
+    "resolved_url": "https://aclanthology.org/2026.eacl-long.383.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.867946+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{abbasiantaeb-etal-2026-generating,\n    title = \"Generating Multi-Aspect Queries for Conversational Search\",\n    author = \"Abbasiantaeb, Zahra  and\n      Lupart, Simon  and\n      Aliannejadi, Mohammad\",\n    editor = \"Demberg, Vera  and\n      Inui, Kentaro  and\n      Marquez, Llu{\\'i}s\",\n    booktitle = \"Proceedings of the 19th Conference of the {E}uropean Chapter of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)\",\n    month = mar,\n    year = \"2026\",\n    address = \"Rabat, Morocco\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/2026.eacl-long.383/\",\n    doi = \"10.18653/v1/2026.eacl-long.383\",\n    pages = \"8201--8217\",\n    ISBN = \"979-8-89176-380-7\"\n}\n\n"
+  },
+  "korikov2024multiaspect": {
+    "url": "https://arxiv.org/bibtex/2408.00878",
+    "resolved_url": "https://arxiv.org/bibtex/2408.00878",
+    "retrieved_utc": "2026-09-17T21:38:44.825647+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{korikov2024multiaspectrevieweditemretrievalllm,\n      title={Multi-Aspect Reviewed-Item Retrieval via LLM Query Decomposition and Aspect Fusion}, \n      author={Anton Korikov and George Saad and Ethan Baron and Mustafa Khan and Manav Shah and Scott Sanner},\n      year={2024},\n      eprint={2408.00878},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2408.00878}, \n}"
+  },
+  "yue2023llamarec": {
+    "url": "https://arxiv.org/bibtex/2311.02089",
+    "resolved_url": "https://arxiv.org/bibtex/2311.02089",
+    "retrieved_utc": "2026-09-17T21:38:44.836373+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{yue2023llamarectwostagerecommendationusing,\n      title={LlamaRec: Two-Stage Recommendation using Large Language Models for Ranking}, \n      author={Zhenrui Yue and Sara Rabhi and Gabriel de Souza Pereira Moreira and Dong Wang and Even Oldridge},\n      year={2023},\n      eprint={2311.02089},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2311.02089}, \n}"
+  },
+  "li2023e4srec": {
+    "url": "https://arxiv.org/bibtex/2312.02443",
+    "resolved_url": "https://arxiv.org/bibtex/2312.02443",
+    "retrieved_utc": "2026-09-17T21:38:44.835135+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{li2023e4sreceleganteffectiveefficient,\n      title={E4SRec: An Elegant Effective Efficient Extensible Solution of Large Language Models for Sequential Recommendation}, \n      author={Xinhang Li and Chong Chen and Xiangyu Zhao and Yong Zhang and Chunxiao Xing},\n      year={2023},\n      eprint={2312.02443},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2312.02443}, \n}"
+  },
+  "desai2026inspire": {
+    "url": "https://arxiv.org/bibtex/2606.23889",
+    "resolved_url": "https://arxiv.org/bibtex/2606.23889",
+    "retrieved_utc": "2026-09-17T21:38:44.840096+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{desai2026inspireintentawareneuralsponsored,\n      title={INSPIRE: Intent-aware Neural Sponsored Product Retrieval for E-commerce}, \n      author={Shasvat Desai and Hong Yao and Utkarsh Porwal and Kuang-chih Lee},\n      year={2026},\n      eprint={2606.23889},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2606.23889}, \n}"
+  },
+  "gao2023hyde": {
+    "url": "https://aclanthology.org/2023.acl-long.99.bib",
+    "resolved_url": "https://aclanthology.org/2023.acl-long.99.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.883894+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{gao-etal-2023-precise,\n    title = \"Precise Zero-Shot Dense Retrieval without Relevance Labels\",\n    author = \"Gao, Luyu  and\n      Ma, Xueguang  and\n      Lin, Jimmy  and\n      Callan, Jamie\",\n    editor = \"Rogers, Anna  and\n      Boyd-Graber, Jordan  and\n      Okazaki, Naoaki\",\n    booktitle = \"Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)\",\n    month = jul,\n    year = \"2023\",\n    address = \"Toronto, Canada\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/2023.acl-long.99/\",\n    doi = \"10.18653/v1/2023.acl-long.99\",\n    pages = \"1762--1777\"\n}\n\n"
+  },
+  "wang2023query2doc": {
+    "url": "https://aclanthology.org/2023.emnlp-main.585.bib",
+    "resolved_url": "https://aclanthology.org/2023.emnlp-main.585.bib",
+    "retrieved_utc": "2026-09-17T21:38:44.900590+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{wang-etal-2023-query2doc,\n    title = \"Query2doc: Query Expansion with Large Language Models\",\n    author = \"Wang, Liang  and\n      Yang, Nan  and\n      Wei, Furu\",\n    editor = \"Bouamor, Houda  and\n      Pino, Juan  and\n      Bali, Kalika\",\n    booktitle = \"Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing\",\n    month = dec,\n    year = \"2023\",\n    address = \"Singapore\",\n    publisher = \"Association for Computational Linguistics\",\n    url = \"https://aclanthology.org/2023.emnlp-main.585/\",\n    doi = \"10.18653/v1/2023.emnlp-main.585\",\n    pages = \"9414--9423\"\n}\n\n"
+  },
+  "liu2024once": {
+    "url": "https://arxiv.org/bibtex/2305.06566",
+    "resolved_url": "https://arxiv.org/bibtex/2305.06566",
+    "retrieved_utc": "2026-09-17T21:42:48.344712+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{liu2023onceboostingcontentbasedrecommendation,\n      title={ONCE: Boosting Content-based Recommendation with Both Open- and Closed-source Large Language Models}, \n      author={Qijiong Liu and Nuo Chen and Tetsuya Sakai and Xiao-Ming Wu},\n      year={2023},\n      eprint={2305.06566},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2305.06566}, \n}"
+  },
+  "wongso2025genup": {
+    "url": "https://arxiv.org/bibtex/2410.20643",
+    "resolved_url": "https://arxiv.org/bibtex/2410.20643",
+    "retrieved_utc": "2026-09-17T21:42:48.340269+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{wongso2025genupgenerativeuserprofilers,\n      title={GenUP: Generative User Profilers as In-Context Learners for Next POI Recommender Systems}, \n      author={Wilson Wongso and Hao Xue and Flora D. Salim},\n      year={2025},\n      eprint={2410.20643},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2410.20643}, \n}"
+  },
+  "lin2025recr1": {
+    "url": "https://arxiv.org/bibtex/2503.24289",
+    "resolved_url": "https://arxiv.org/bibtex/2503.24289",
+    "retrieved_utc": "2026-09-17T21:42:48.484286+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{lin2026recr1bridginggenerativelarge,\n      title={Rec-R1: Bridging Generative Large Language Models and User-Centric Recommendation Systems via Reinforcement Learning}, \n      author={Jiacheng Lin and Tian Wang and Kun Qian},\n      year={2026},\n      eprint={2503.24289},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2503.24289}, \n}"
+  },
+  "wang2025lettingo": {
+    "url": "https://arxiv.org/bibtex/2506.18309",
+    "resolved_url": "https://arxiv.org/bibtex/2506.18309",
+    "retrieved_utc": "2026-09-17T21:42:48.342297+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{wang2025lettingoexploreuserprofile,\n      title={LettinGo: Explore User Profile Generation for Recommendation System}, \n      author={Lu Wang and Di Zhang and Fangkai Yang and Pu Zhao and Jianfeng Liu and Yuefeng Zhan and Hao Sun and Qingwei Lin and Weiwei Deng and Dongmei Zhang and Feng Sun and Qi Zhang},\n      year={2025},\n      eprint={2506.18309},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2506.18309}, \n}"
+  },
+  "elkishky2023knnembed": {
+    "url": "https://arxiv.org/bibtex/2205.06205",
+    "resolved_url": "https://arxiv.org/bibtex/2205.06205",
+    "retrieved_utc": "2026-09-17T21:42:48.344580+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{elkishky2023knnembedlocallysmoothedembedding,\n      title={kNN-Embed: Locally Smoothed Embedding Mixtures For Multi-interest Candidate Retrieval}, \n      author={Ahmed El-Kishky and Thomas Markovich and Kenny Leung and Frank Portman and Aria Haghighi and Ying Xiao},\n      year={2023},\n      eprint={2205.06205},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      doi={https://doi.org/10.1007/978-3-031-33380-4_29},\n      url={https://arxiv.org/abs/2205.06205}, \n}"
+  },
+  "wu2024gpr4dur": {
+    "url": "https://proceedings.neurips.cc/paper_files/paper/25967-/bibtex",
+    "resolved_url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/5e28c085a8cd881a4c7e5cf13391aac5-Bibtex-Conference.bib",
+    "retrieved_utc": "2026-09-17T21:42:48.798169+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{NEURIPS2024_5e28c085,\n author = {Wu, Haolun and Meshi, Ofer and Zoghi, Masrour and Diaz, Fernando and Liu, Xue and Boutilier, Craig and Karimzadehgan, Maryam},\n booktitle = {Advances in Neural Information Processing Systems},\n doi = {10.52202/079017-1666},\n editor = {A. Globerson and L. Mackey and D. Belgrave and A. Fan and U. Paquet and J. Tomczak and C. Zhang},\n pages = {52568--52594},\n publisher = {Curran Associates, Inc.},\n title = {Density-based User Representation using Gaussian Process Regression for Multi-interest Personalized Retrieval},\n url = {https://proceedings.neurips.cc/paper_files/paper/2024/file/5e28c085a8cd881a4c7e5cf13391aac5-Paper-Conference.pdf},\n volume = {37},\n year = {2024}\n}\n"
+  },
+  "kang2018sasrec": {
+    "url": "https://arxiv.org/bibtex/1808.09781",
+    "resolved_url": "https://arxiv.org/bibtex/1808.09781",
+    "retrieved_utc": "2026-09-17T21:42:48.348878+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{kang2018selfattentivesequentialrecommendation,\n      title={Self-Attentive Sequential Recommendation}, \n      author={Wang-Cheng Kang and Julian McAuley},\n      year={2018},\n      eprint={1808.09781},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/1808.09781}, \n}"
+  },
+  "sun2019bert4rec": {
+    "url": "https://arxiv.org/bibtex/1904.06690",
+    "resolved_url": "https://arxiv.org/bibtex/1904.06690",
+    "retrieved_utc": "2026-09-17T21:42:48.344436+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{sun2019bert4recsequentialrecommendationbidirectional,\n      title={BERT4Rec: Sequential Recommendation with Bidirectional Encoder Representations from Transformer}, \n      author={Fei Sun and Jun Liu and Jian Wu and Changhua Pei and Xiao Lin and Wenwu Ou and Peng Jiang},\n      year={2019},\n      eprint={1904.06690},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/1904.06690}, \n}"
+  },
+  "klenitskiy2023dross": {
+    "url": "https://arxiv.org/bibtex/2309.07602",
+    "resolved_url": "https://arxiv.org/bibtex/2309.07602",
+    "retrieved_utc": "2026-09-17T21:42:48.358272+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{klenitskiy2023turningdrossgoldloss,\n      title={Turning Dross Into Gold Loss: is BERT4Rec really better than SASRec?}, \n      author={Anton Klenitskiy and Alexey Vasilev},\n      year={2023},\n      eprint={2309.07602},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      doi={https://doi.org/10.1145/3604915.3610644},\n      url={https://arxiv.org/abs/2309.07602}, \n}"
+  },
+  "xiao2024bge": {
+    "url": "https://arxiv.org/bibtex/2309.07597",
+    "resolved_url": "https://arxiv.org/bibtex/2309.07597",
+    "retrieved_utc": "2026-09-17T21:42:48.362931+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{xiao2024cpackpackedresourcesgeneral,\n      title={C-Pack: Packed Resources For General Chinese Embeddings}, \n      author={Shitao Xiao and Zheng Liu and Peitian Zhang and Niklas Muennighoff and Defu Lian and Jian-Yun Nie},\n      year={2024},\n      eprint={2309.07597},\n      archivePrefix={arXiv},\n      primaryClass={cs.CL},\n      url={https://arxiv.org/abs/2309.07597}, \n}"
+  },
+  "cen2020comirec": {
+    "url": "https://arxiv.org/bibtex/2005.09347",
+    "resolved_url": "https://arxiv.org/bibtex/2005.09347",
+    "retrieved_utc": "2026-09-17T21:42:48.370839+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{cen2020controllablemultiinterestframeworkrecommendation,\n      title={Controllable Multi-Interest Framework for Recommendation}, \n      author={Yukuo Cen and Jianwei Zhang and Xu Zou and Chang Zhou and Hongxia Yang and Jie Tang},\n      year={2020},\n      eprint={2005.09347},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2005.09347}, \n}"
+  },
+  "li2019mind": {
+    "url": "https://arxiv.org/bibtex/1904.08030",
+    "resolved_url": "https://arxiv.org/bibtex/1904.08030",
+    "retrieved_utc": "2026-09-17T21:42:48.369507+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{li2019multiinterestnetworkdynamicrouting,\n      title={Multi-Interest Network with Dynamic Routing for Recommendation at Tmall}, \n      author={Chao Li and Zhiyuan Liu and Mengmeng Wu and Yuchi Xu and Pipei Huang and Huan Zhao and Guoliang Kang and Qiwei Chen and Wei Li and Dik Lun Lee},\n      year={2019},\n      eprint={1904.08030},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/1904.08030}, \n}"
+  },
+  "zhang2019fdsa": {
+    "url": "https://www.ijcai.org/proceedings/2019/bibtex/600",
+    "resolved_url": "https://www.ijcai.org/proceedings/2019/bibtex/600",
+    "retrieved_utc": "2026-09-17T21:42:48.765829+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{ijcai2019p600,\n  title     = {Feature-level Deeper Self-Attention Network for Sequential Recommendation},\n  author    = {Zhang, Tingting and Zhao, Pengpeng and Liu, Yanchi and Sheng, Victor S. and Xu, Jiajie and Wang, Deqing and Liu, Guanfeng and Zhou, Xiaofang},\n  booktitle = {Proceedings of the Twenty-Eighth International Joint Conference on\n               Artificial Intelligence, {IJCAI-19}},\n  publisher = {International Joint Conferences on Artificial Intelligence Organization},\n  pages     = {4320--4326},\n  year      = {2019},\n  month     = {7},\n  doi       = {10.24963/ijcai.2019/600},\n  url       = {https://doi.org/10.24963/ijcai.2019/600},\n}\n"
+  },
+  "zhou2020s3rec": {
+    "url": "https://arxiv.org/bibtex/2008.07873",
+    "resolved_url": "https://arxiv.org/bibtex/2008.07873",
+    "retrieved_utc": "2026-09-17T21:42:48.365564+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{zhou2020s3recselfsupervisedlearningsequential,\n      title={S^3-Rec: Self-Supervised Learning for Sequential Recommendation with Mutual Information Maximization}, \n      author={Kun Zhou and Hui Wang and Wayne Xin Zhao and Yutao Zhu and Sirui Wang and Fuzheng Zhang and Zhongyuan Wang and Ji-Rong Wen},\n      year={2020},\n      eprint={2008.07873},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      doi={https://doi.org/10.1145/3340531.3411954},\n      url={https://arxiv.org/abs/2008.07873}, \n}"
+  },
+  "rajput2023tiger": {
+    "url": "https://proceedings.neurips.cc/paper_files/paper/22551-/bibtex",
+    "resolved_url": "https://proceedings.neurips.cc/paper_files/paper/2023/file/20dcab0f14046a5c6b02b61da9f13229-Bibtex-Conference.bib",
+    "retrieved_utc": "2026-09-17T21:42:48.791892+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@inproceedings{NEURIPS2023_20dcab0f,\n author = {Rajput, Shashank and Mehta, Nikhil and Singh, Anima and Hulikal Keshavan, Raghunandan and Vu, Trung and Heldt, Lukasz and Hong, Lichan and Tay, Yi and Tran, Vinh and Samost, Jonah and Kula, Maciej and Chi, Ed and Sathiamoorthy, Maheswaran},\n booktitle = {Advances in Neural Information Processing Systems},\n doi = {10.52202/075280-0452},\n editor = {A. Oh and T. Naumann and A. Globerson and K. Saenko and M. Hardt and S. Levine},\n pages = {10299--10315},\n publisher = {Curran Associates, Inc.},\n title = {Recommender Systems with Generative Retrieval},\n url = {https://proceedings.neurips.cc/paper_files/paper/2023/file/20dcab0f14046a5c6b02b61da9f13229-Paper-Conference.pdf},\n volume = {36},\n year = {2023}\n}\n"
+  },
+  "geng2022p5": {
+    "url": "https://arxiv.org/bibtex/2203.13366",
+    "resolved_url": "https://arxiv.org/bibtex/2203.13366",
+    "retrieved_utc": "2026-09-17T21:42:48.431126+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{geng2023recommendationlanguageprocessingrlp,\n      title={Recommendation as Language Processing (RLP): A Unified Pretrain, Personalized Prompt & Predict Paradigm (P5)}, \n      author={Shijie Geng and Shuchang Liu and Zuohui Fu and Yingqiang Ge and Yongfeng Zhang},\n      year={2023},\n      eprint={2203.13366},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/2203.13366}, \n}"
+  },
+  "rendle2009bpr": {
+    "url": "https://arxiv.org/bibtex/1205.2618",
+    "resolved_url": "https://arxiv.org/bibtex/1205.2618",
+    "retrieved_utc": "2026-09-17T21:42:48.388157+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{rendle2012bprbayesianpersonalizedranking,\n      title={BPR: Bayesian Personalized Ranking from Implicit Feedback}, \n      author={Steffen Rendle and Christoph Freudenthaler and Zeno Gantner and Lars Schmidt-Thieme},\n      year={2012},\n      eprint={1205.2618},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      url={https://arxiv.org/abs/1205.2618}, \n}"
+  },
+  "hidasi2016gru4rec": {
+    "url": "https://arxiv.org/bibtex/1511.06939",
+    "resolved_url": "https://arxiv.org/bibtex/1511.06939",
+    "retrieved_utc": "2026-09-17T21:42:48.385769+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{hidasi2016sessionbasedrecommendationsrecurrentneural,\n      title={Session-based Recommendations with Recurrent Neural Networks}, \n      author={Balázs Hidasi and Alexandros Karatzoglou and Linas Baltrunas and Domonkos Tikk},\n      year={2016},\n      eprint={1511.06939},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/1511.06939}, \n}"
+  },
+  "jannach2024intentsurvey": {
+    "url": "https://arxiv.org/bibtex/2406.16350",
+    "resolved_url": "https://arxiv.org/bibtex/2406.16350",
+    "retrieved_utc": "2026-09-17T21:42:48.409220+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{jannach2024surveyintentawarerecommendersystems,\n      title={A Survey on Intent-aware Recommender Systems}, \n      author={Dietmar Jannach and Markus Zanker},\n      year={2024},\n      eprint={2406.16350},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      doi={https://doi.org/10.1145/3700890},\n      url={https://arxiv.org/abs/2406.16350}, \n}"
+  },
+  "choi2024miasrec": {
+    "url": "https://arxiv.org/bibtex/2405.00986",
+    "resolved_url": "https://arxiv.org/bibtex/2405.00986",
+    "retrieved_utc": "2026-09-17T21:42:48.401648+00:00",
+    "http_status": 200,
+    "ok": true,
+    "bibtex": "@misc{choi2024multiintentawaresessionbasedrecommendation,\n      title={Multi-intent-aware Session-based Recommendation}, \n      author={Minjin Choi and Hye-young Kim and Hyunsouk Cho and Jongwuk Lee},\n      year={2024},\n      eprint={2405.00986},\n      archivePrefix={arXiv},\n      primaryClass={cs.IR},\n      doi={https://doi.org/10.1145/3626772.3657928},\n      url={https://arxiv.org/abs/2405.00986}, \n}"
+  },
+  "shi2023mip": {
+    "url": "https://proceedings.mlr.press/v202/shi23b.html",
+    "retrieved_utc": "2026-09-17T21:44:04.850673+00:00",
+    "http_status": 200,
+    "ok": true,
+    "extraction": "Official page: code#bibtex, HTML entities decoded",
+    "bibtex": "@InProceedings{pmlr-v202-shi23b,\n  title = \t {Everyone’s Preference Changes Differently: A Weighted Multi-Interest Model For Retrieval},\n  author =       {Shi, Hui and Gu, Yupeng and Zhou, Yitong and Zhao, Bo and Gao, Sicun and Zhao, Jishen},\n  booktitle = \t {Proceedings of the 40th International Conference on Machine Learning},\n  pages = \t {31228--31242},\n  year = \t {2023},\n  editor = \t {Krause, Andreas and Brunskill, Emma and Cho, Kyunghyun and Engelhardt, Barbara and Sabato, Sivan and Scarlett, Jonathan},\n  volume = \t {202},\n  series = \t {Proceedings of Machine Learning Research},\n  month = \t {23--29 Jul},\n  publisher =    {PMLR},\n  pdf = \t {https://proceedings.mlr.press/v202/shi23b/shi23b.pdf},\n  url = \t {https://proceedings.mlr.press/v202/shi23b.html},\n  abstract = \t {User embeddings (vectorized representations of a user) are essential in recommendation systems. Numerous approaches have been proposed to construct a representation for the user in order to find similar items for retrieval tasks, and they have been proven effective in industrial recommendation systems. Recently people have discovered the power of using multiple embeddings to represent a user, with the hope that each embedding represents the user’s interest in a certain topic. With multi-interest representation, it’s important to model the user’s preference over the different topics and how the preference changes with time. However, existing approaches either fail to estimate the user’s affinity to each interest or unreasonably assume every interest of every user fades at an equal rate with time, thus hurting the performance of candidate retrieval. In this paper, we propose the Multi-Interest Preference (MIP) model, an approach that not only produces multi-interest for users by using the user’s sequential engagement more effectively but also automatically learns a set of weights to represent the preference over each embedding so that the candidates can be retrieved from each interest proportionally. Extensive experiments have been done on various industrial-scale datasets to demonstrate the effectiveness of our approach.}\n}\n"
+  },
+  "hou2025actionpiece": {
+    "url": "https://proceedings.mlr.press/v267/hou25f.html",
+    "retrieved_utc": "2026-09-17T21:44:04.850782+00:00",
+    "http_status": 200,
+    "ok": true,
+    "extraction": "Official page: code#bibtex, HTML entities decoded",
+    "bibtex": "@InProceedings{pmlr-v267-hou25f,\n  title = \t {{A}ction{P}iece: Contextually Tokenizing Action Sequences for Generative Recommendation},\n  author =       {Hou, Yupeng and Ni, Jianmo and He, Zhankui and Sachdeva, Noveen and Kang, Wang-Cheng and Chi, Ed H. and Mcauley, Julian and Cheng, Derek Zhiyuan},\n  booktitle = \t {Proceedings of the 42nd International Conference on Machine Learning},\n  pages = \t {24004--24024},\n  year = \t {2025},\n  editor = \t {Singh, Aarti and Fazel, Maryam and Hsu, Daniel and Lacoste-Julien, Simon and Berkenkamp, Felix and Maharaj, Tegan and Wagstaff, Kiri and Zhu, Jerry},\n  volume = \t {267},\n  series = \t {Proceedings of Machine Learning Research},\n  month = \t {13--19 Jul},\n  publisher =    {PMLR},\n  pdf = \t {https://raw.githubusercontent.com/mlresearch/v267/main/assets/hou25f/hou25f.pdf},\n  url = \t {https://proceedings.mlr.press/v267/hou25f.html},\n  abstract = \t {Generative recommendation (GR) is an emerging paradigm where user actions are tokenized into discrete token patterns and autoregressively generated as predictions. However, existing GR models tokenize each action independently, assigning the same fixed tokens to identical actions across all sequences without considering contextual relationships. This lack of context-awareness can lead to suboptimal performance, as the same action may hold different meanings depending on its surrounding context. To address this issue, we propose ActionPiece to explicitly incorporate context when tokenizing action sequences. In ActionPiece, each action is represented as a <em>set</em> of item features. Given the action sequence corpora, we construct the vocabulary by merging feature patterns as new tokens, based on their co-occurrence frequency both within individual sets and across adjacent sets. Considering the unordered nature of feature sets, we further introduce set permutation regularization, which produces multiple segmentations of action sequences with the same semantics. Our code is available at: https://github.com/google-deepmind/action_piece.}\n}\n"
+  }
+}

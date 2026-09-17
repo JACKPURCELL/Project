@@ -1,0 +1,250 @@
+{
+  "evaluation_type": "saved_ranking_metrics",
+  "description": "Scores the packaged precomputed rankings; does not run checkpoints or measure single-run model inference.",
+  "cutoffs": [
+    10,
+    100
+  ],
+  "relevance": "binary",
+  "aggregation": {
+    "macro": "Unweighted mean of the four evaluation-intent group means.",
+    "sample_mean": "Mean over all 2048 packaged examples, retaining distinct example IDs with repeated source rows.",
+    "natural_frequency_weighted": "Group means weighted by the fixed natural-frequency weights in the packaged labels."
+  },
+  "tasks": {
+    "amazon": {
+      "record_count": 2048,
+      "unique_source_row_count": 2039,
+      "labels_path": "data/evaluation/amazon_labels.json",
+      "labels_sha256": "1a5067789eefb80354e39f15da8224005b374e166c632a73e7929a5ae51094f3",
+      "inference_sha256": "c1bdc6befcfd86514c5fba66b352ef69db4eb01566919540146f1b42c65cfb5f",
+      "natural_frequency_weights": {
+        "personalized": 0.18899999999999997,
+        "complementary": 0.29600000000000004,
+        "trending": 0.36700000000000005,
+        "brand_loyalty": 0.14800000000000002
+      },
+      "intent_outputs": {
+        "target_scope": "matched_intent_targets",
+        "record_count": 2048,
+        "per_intent": {
+          "personalized": {
+            "record_count": 512,
+            "ndcg@10": 0.03192133491501747,
+            "recall@10": 0.064453125,
+            "ndcg@100": 0.05657402949690888,
+            "recall@100": 0.1953125
+          },
+          "complementary": {
+            "record_count": 512,
+            "ndcg@10": 0.03247348354766858,
+            "recall@10": 0.0625,
+            "ndcg@100": 0.05450198624768462,
+            "recall@100": 0.181640625
+          },
+          "trending": {
+            "record_count": 512,
+            "ndcg@10": 0.019519693252910045,
+            "recall@10": 0.03515625,
+            "ndcg@100": 0.03211581469182931,
+            "recall@100": 0.1015625
+          },
+          "brand_loyalty": {
+            "record_count": 512,
+            "ndcg@10": 0.09080949924698203,
+            "recall@10": 0.150390625,
+            "ndcg@100": 0.1179674976996563,
+            "recall@100": 0.28515625
+          }
+        },
+        "macro": {
+          "ndcg@10": 0.04368100274064453,
+          "recall@10": 0.078125,
+          "ndcg@100": 0.06528983203401978,
+          "recall@100": 0.19091796875
+        },
+        "sample_mean": {
+          "ndcg@10": 0.04368100274064453,
+          "recall@10": 0.078125,
+          "ndcg@100": 0.06528983203401978,
+          "recall@100": 0.19091796875
+        },
+        "natural_frequency_weighted": {
+          "ndcg@10": 0.03624881674141953,
+          "recall@10": 0.065841796875,
+          "ndcg@100": 0.05607077315568092,
+          "recall@100": 0.17015625
+        }
+      },
+      "fusion_output": {
+        "target_scope": "observed_targets",
+        "record_count": 2048,
+        "per_intent": {
+          "personalized": {
+            "record_count": 512,
+            "ndcg@10": 0.03180396805113504,
+            "recall@10": 0.068359375,
+            "ndcg@100": 0.05953233154979541,
+            "recall@100": 0.216796875
+          },
+          "complementary": {
+            "record_count": 512,
+            "ndcg@10": 0.023435573384167154,
+            "recall@10": 0.052734375,
+            "ndcg@100": 0.04161946182595638,
+            "recall@100": 0.146484375
+          },
+          "trending": {
+            "record_count": 512,
+            "ndcg@10": 0.01790647384283021,
+            "recall@10": 0.033203125,
+            "ndcg@100": 0.03330387636561265,
+            "recall@100": 0.109375
+          },
+          "brand_loyalty": {
+            "record_count": 512,
+            "ndcg@10": 0.09574567043533848,
+            "recall@10": 0.1875,
+            "ndcg@100": 0.1352996649356618,
+            "recall@100": 0.3828125
+          }
+        },
+        "macro": {
+          "ndcg@10": 0.04222292142836772,
+          "recall@10": 0.08544921875,
+          "ndcg@100": 0.06743883366925657,
+          "recall@100": 0.2138671875
+        },
+        "sample_mean": {
+          "ndcg@10": 0.04222292142836772,
+          "recall@10": 0.08544921875,
+          "ndcg@100": 0.06743883366925657,
+          "recall@100": 0.2138671875
+        },
+        "natural_frequency_weighted": {
+          "ndcg@10": 0.03368991480812679,
+          "recall@10": 0.06846484375,
+          "ndcg@100": 0.05581784440005222,
+          "recall@100": 0.181130859375
+        }
+      }
+    },
+    "mind": {
+      "record_count": 2048,
+      "unique_source_row_count": 1951,
+      "labels_path": "data/evaluation/mind_labels.json",
+      "labels_sha256": "40e2d1be81b529bdd0307621ab4f4293150d2d6d7af221b81927183999a57778",
+      "inference_sha256": "c5e06ba8d8618633c07411173632bd09cef92d0a6aa13cc7fb52d9f876ccdd28",
+      "natural_frequency_weights": {
+        "personalized": 0.24090311266988162,
+        "exploratory": 0.07655633494081543,
+        "trending": 0.5381959666812801,
+        "zeitgeist": 0.1443445857080228
+      },
+      "intent_outputs": {
+        "target_scope": "matched_intent_targets",
+        "record_count": 2048,
+        "per_intent": {
+          "personalized": {
+            "record_count": 512,
+            "ndcg@10": 0.424976200350173,
+            "recall@10": 0.6457635788690477,
+            "ndcg@100": 0.5059715099910634,
+            "recall@100": 0.9823846726190476
+          },
+          "exploratory": {
+            "record_count": 512,
+            "ndcg@10": 0.44678565067755716,
+            "recall@10": 0.6764322916666666,
+            "ndcg@100": 0.5174115948379259,
+            "recall@100": 0.9892578125
+          },
+          "trending": {
+            "record_count": 512,
+            "ndcg@10": 0.5017178773781428,
+            "recall@10": 0.7410807291666667,
+            "ndcg@100": 0.5628926620269338,
+            "recall@100": 0.9985677083333333
+          },
+          "zeitgeist": {
+            "record_count": 512,
+            "ndcg@10": 0.47905333965958563,
+            "recall@10": 0.7224934895833334,
+            "ndcg@100": 0.5391688140418948,
+            "recall@100": 0.9921875
+          }
+        },
+        "macro": {
+          "ndcg@10": 0.46313326701636465,
+          "recall@10": 0.6964425223214286,
+          "ndcg@100": 0.5313611452244544,
+          "recall@100": 0.9905994233630953
+        },
+        "sample_mean": {
+          "ndcg@10": 0.46313326701636465,
+          "recall@10": 0.6964425223214286,
+          "ndcg@100": 0.5313611452244544,
+          "recall@100": 0.9905994233630953
+        },
+        "natural_frequency_weighted": {
+          "ndcg@10": 0.4757536552570143,
+          "recall@10": 0.7104863161373849,
+          "ndcg@100": 0.542273906502749,
+          "recall@100": 0.9930354846250273
+        }
+      },
+      "fusion_output": {
+        "target_scope": "observed_targets",
+        "record_count": 2048,
+        "per_intent": {
+          "personalized": {
+            "record_count": 512,
+            "ndcg@10": 0.4365284886534953,
+            "recall@10": 0.637247333829365,
+            "ndcg@100": 0.5298094020209008,
+            "recall@100": 0.9768980964781746
+          },
+          "exploratory": {
+            "record_count": 512,
+            "ndcg@10": 0.42396227469319864,
+            "recall@10": 0.6227709573412699,
+            "ndcg@100": 0.5231908228665445,
+            "recall@100": 0.989546130952381
+          },
+          "trending": {
+            "record_count": 512,
+            "ndcg@10": 0.47326989036334904,
+            "recall@10": 0.7275546339511183,
+            "ndcg@100": 0.5455461414403093,
+            "recall@100": 0.9916673007981601
+          },
+          "zeitgeist": {
+            "record_count": 512,
+            "ndcg@10": 0.4654729609095719,
+            "recall@10": 0.6982987661210317,
+            "ndcg@100": 0.54679963614878,
+            "recall@100": 0.9901746961805555
+          }
+        },
+        "macro": {
+          "ndcg@10": 0.4498084036549037,
+          "recall@10": 0.6714679228106962,
+          "ndcg@100": 0.5363365006191336,
+          "recall@100": 0.9870715561023178
+        },
+        "sample_mean": {
+          "ndcg@10": 0.4498084036549037,
+          "recall@10": 0.6714679228106962,
+          "ndcg@100": 0.5363365006191336,
+          "recall@100": 0.9870715561023178
+        },
+        "natural_frequency_weighted": {
+          "ndcg@10": 0.4595185174354136,
+          "recall@10": 0.6935545438906386,
+          "ndcg@100": 0.5402246058488386,
+          "recall@100": 0.9877315151214843
+        }
+      }
+    }
+  }
+}

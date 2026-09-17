@@ -1,0 +1,1887 @@
+{
+  "checked_utc": "2026-09-17T21:49:30.697681+00:00",
+  "main_tex_sha256": "1cde6a49d416da1b6a59d1ae82f5f191be1a3711848f04e30f2ad9cb8317d37d",
+  "entries": {
+    "mehrotra2019intent": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/3308558.3313613",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "benedict2023intent": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/3606375",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "shi2017intent": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/3019612.3019761",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "kapoor2015novelty": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/2792838.2800172",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "loyola2017session": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/3109859.3109917",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "lyu2024llmrec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/2024.findings-naacl.39.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "Mexico City, Mexico"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.18653/v1/2024.findings-naacl.39"
+        },
+        "editor": {
+          "original": null,
+          "official": "Duh, Kevin and Gomez, Helena and Bethard, Steven"
+        },
+        "month": {
+          "original": null,
+          "official": "jun"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        },
+        "title": {
+          "original": "{LLM-Rec}: Personalized Recommendation via Prompting Large Language Models",
+          "official": "{LLM}-Rec: Personalized Recommendation via Prompting Large Language Models"
+        },
+        "url": {
+          "original": null,
+          "official": "https://aclanthology.org/2024.findings-naacl.39/"
+        }
+      }
+    },
+    "liu2024once": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2305.06566",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Liu, Qijiong and Chen, Nuo and Sakai, Tetsuya and Wu, Xiao-Ming",
+          "official": "Qijiong Liu and Nuo Chen and Tetsuya Sakai and Xiao-Ming Wu"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 17th ACM International Conference on Web Search and Data Mining (WSDM)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "2305.06566"
+        },
+        "pages": {
+          "original": "452--461",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{ONCE}: Boosting Content-based Recommendation with Both Open- and Closed-source Large Language Models",
+          "official": "ONCE: Boosting Content-based Recommendation with Both Open- and Closed-source Large Language Models"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2305.06566"
+        },
+        "year": {
+          "original": "2024",
+          "official": "2023"
+        }
+      }
+    },
+    "wongso2025genup": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2410.20643",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Wongso, Wilson and Xue, Hao and Salim, Flora D.",
+          "official": "Wilson Wongso and Hao Xue and Flora D. Salim"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 33rd ACM International Conference on Advances in Geographic Information Systems (SIGSPATIAL)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "2410.20643"
+        },
+        "pages": {
+          "original": "436--439",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{GenUP}: Generative User Profilers as In-Context Learners for Next {POI} Recommender Systems",
+          "official": "GenUP: Generative User Profilers as In-Context Learners for Next POI Recommender Systems"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2410.20643"
+        }
+      }
+    },
+    "li2023gpt4rec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2304.03879",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Li, Jinming and Zhang, Wentao and Wang, Tian and Xiong, Guanglei and Lu, Alan and Medioni, Gerard",
+          "official": "Jinming Li and Wentao Zhang and Tian Wang and Guanglei Xiong and Alan Lu and Gerard Medioni"
+        },
+        "booktitle": {
+          "original": "ACM SIGIR Workshop on eCommerce (eCom)",
+          "official": null
+        },
+        "eprint": {
+          "original": "arXiv:2304.03879",
+          "official": "2304.03879"
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{GPT4Rec}: A Generative Framework for Personalized Recommendation and User Interests Interpretation",
+          "official": "GPT4Rec: A Generative Framework for Personalized Recommendation and User Interests Interpretation"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2304.03879"
+        }
+      }
+    },
+    "acharya2025gloss": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2506.01910",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Acharya, Krishna and Petrov, Aleksandr V. and Ziani, Juba",
+          "official": "Krishna Acharya and Aleksandr V. Petrov and Juba Ziani"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2506.01910"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2506.01910",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{GLoSS}: Generative Language Models with Semantic Search for Sequential Recommendation",
+          "official": "GLoSS: Generative Language Models with Semantic Search for Sequential Recommendation"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2506.01910"
+        }
+      }
+    },
+    "lin2025recr1": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2503.24289",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Lin, Jiacheng and Wang, Tian and Qian, Kun",
+          "official": "Jiacheng Lin and Tian Wang and Kun Qian"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2503.24289"
+        },
+        "journal": {
+          "original": "Transactions on Machine Learning Research",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{Rec-R1}: Bridging Generative Large Language Models and User-Centric Recommendation Systems via Reinforcement Learning",
+          "official": "Rec-R1: Bridging Generative Large Language Models and User-Centric Recommendation Systems via Reinforcement Learning"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2503.24289"
+        },
+        "year": {
+          "original": "2025",
+          "official": "2026"
+        }
+      }
+    },
+    "gao2024langptune": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2410.18870",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Gao, Zhaolin and Zhou, Joyce and Dai, Yijia and Joachims, Thorsten",
+          "official": "Zhaolin Gao and Joyce Zhou and Yijia Dai and Thorsten Joachims"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2410.18870"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2410.18870",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2410.18870"
+        },
+        "year": {
+          "original": "2024",
+          "official": "2025"
+        }
+      }
+    },
+    "wang2025lettingo": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2506.18309",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Wang, Lu and Zhang, Di and Yang, Fangkai and Zhao, Pu and Liu, Jianfeng and Zhan, Yuefeng and Sun, Hao and Lin, Qingwei and Deng, Weiwei and Zhang, Dongmei and Sun, Feng and Zhang, Qi",
+          "official": "Lu Wang and Di Zhang and Fangkai Yang and Pu Zhao and Jianfeng Liu and Yuefeng Zhan and Hao Sun and Qingwei Lin and Weiwei Deng and Dongmei Zhang and Feng Sun and Qi Zhang"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2 (KDD)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "2506.18309"
+        },
+        "pages": {
+          "original": "2985--2995",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{LettinGo}: Explore User Profile Generation for Recommendation System",
+          "official": "LettinGo: Explore User Profile Generation for Recommendation System"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2506.18309"
+        }
+      }
+    },
+    "elkishky2023knnembed": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2205.06205",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "El-Kishky, Ahmed and Markovich, Thomas and Leung, Kenny and Portman, Frank and Haghighi, Aria and Xiao, Ying",
+          "official": "Ahmed El-Kishky and Thomas Markovich and Kenny Leung and Frank Portman and Aria Haghighi and Ying Xiao"
+        },
+        "booktitle": {
+          "original": "Pacific-Asia Conference on Knowledge Discovery and Data Mining (PAKDD)",
+          "official": null
+        },
+        "doi": {
+          "original": null,
+          "official": "https://doi.org/10.1007/978-3-031-33380-4_29"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2205.06205"
+        },
+        "pages": {
+          "original": "374--386",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{kNN-Embed}: Locally Smoothed Embedding Mixtures for Multi-interest Candidate Retrieval",
+          "official": "kNN-Embed: Locally Smoothed Embedding Mixtures For Multi-interest Candidate Retrieval"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2205.06205"
+        }
+      }
+    },
+    "wu2024gpr4dur": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://proceedings.neurips.cc/paper_files/paper/25967-/bibtex",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "booktitle": {
+          "original": "Advances in Neural Information Processing Systems (NeurIPS)",
+          "official": "Advances in Neural Information Processing Systems"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.52202/079017-1666"
+        },
+        "editor": {
+          "original": null,
+          "official": "A. Globerson and L. Mackey and D. Belgrave and A. Fan and U. Paquet and J. Tomczak and C. Zhang"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Curran Associates, Inc."
+        },
+        "title": {
+          "original": "Density-based User Representation using {G}aussian Process Regression for Multi-interest Personalized Retrieval",
+          "official": "Density-based User Representation using Gaussian Process Regression for Multi-interest Personalized Retrieval"
+        },
+        "url": {
+          "original": null,
+          "official": "https://proceedings.neurips.cc/paper_files/paper/2024/file/5e28c085a8cd881a4c7e5cf13391aac5-Paper-Conference.pdf"
+        },
+        "volume": {
+          "original": null,
+          "official": "37"
+        }
+      }
+    },
+    "kieu2025pnrllm": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2504.20452",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Kieu, Hai-Dang and Zhang, Delvin Ce and Nguyen, Minh Duc and Xu, Min and Wu, Qiang and Le, Dung D.",
+          "official": "Hai-Dang Kieu and Delvin Ce Zhang and Minh Duc Nguyen and Min Xu and Qiang Wu and Dung D. Le"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2504.20452"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2504.20452",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "Enhancing News Recommendation with Hierarchical {LLM} Prompting",
+          "official": "Enhancing News Recommendation with Hierarchical LLM Prompting"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2504.20452"
+        }
+      }
+    },
+    "shao2024deepseekmath": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2402.03300",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and Xu, Runxin and Song, Junxiao and Bi, Xiao and Zhang, Haowei and Zhang, Mingchuan and Li, Y. K. and Wu, Y. and Guo, Daya",
+          "official": "Zhihong Shao and Peiyi Wang and Qihao Zhu and Runxin Xu and Junxiao Song and Xiao Bi and Haowei Zhang and Mingchuan Zhang and Y. K. Li and Y. Wu and Daya Guo"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2402.03300"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2402.03300",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.CL"
+        },
+        "title": {
+          "original": "{DeepSeekMath}: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+          "official": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2402.03300"
+        }
+      }
+    },
+    "yang2025qwen3": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2505.09388",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Yang, An and Li, Anfeng and Yang, Baosong and Zhang, Beichen and Hui, Binyuan and Zheng, Bo and Yu, Bowen and Gao, Chang and others",
+          "official": "An Yang and Anfeng Li and Baosong Yang and Beichen Zhang and Binyuan Hui and Bo Zheng and Bowen Yu and Chang Gao and Chengen Huang and Chenxu Lv and Chujie Zheng and Dayiheng Liu and Fan Zhou and Fei Huang and Feng Hu and Hao Ge and Haoran Wei and Huan Lin and Jialong Tang and Jian Yang and Jianhong Tu and Jianwei Zhang and Jianxin Yang and Jiaxi Yang and Jing Zhou and Jingren Zhou and Junyang Lin and Kai Dang and Keqin Bao and Kexin Yang and Le Yu and Lianghao Deng and Mei Li and Mingfeng Xue and Mingze Li and Pei Zhang and Peng Wang and Qin Zhu and Rui Men and Ruize Gao and Shixuan Liu and Shuang Luo and Tianhao Li and Tianyi Tang and Wenbiao Yin and Xingzhang Ren and Xinyu Wang and Xinyu Zhang and Xuancheng Ren and Yang Fan and Yang Su and Yichang Zhang and Yinger Zhang and Yu Wan and Yuqiong Liu and Zekun Wang and Zeyu Cui and Zhenru Zhang and Zhipeng Zhou and Zihan Qiu"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2505.09388"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2505.09388",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.CL"
+        },
+        "title": {
+          "original": "{Qwen3} Technical Report",
+          "official": "Qwen3 Technical Report"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2505.09388"
+        }
+      }
+    },
+    "zhang2025qwen3emb": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2506.05176",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Zhang, Yanzhao and Li, Mingxin and Long, Dingkun and Zhang, Xin and Lin, Huan and Yang, Baosong and Xie, Pengjun and Yang, An and Liu, Dayiheng and Lin, Junyang and Huang, Fei and Zhou, Jingren",
+          "official": "Yanzhao Zhang and Mingxin Li and Dingkun Long and Xin Zhang and Huan Lin and Baosong Yang and Pengjun Xie and An Yang and Dayiheng Liu and Junyang Lin and Fei Huang and Jingren Zhou"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2506.05176"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2506.05176",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.CL"
+        },
+        "title": {
+          "original": "{Qwen3} Embedding: Advancing Text Embedding and Reranking Through Foundation Models",
+          "official": "Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2506.05176"
+        }
+      }
+    },
+    "wu2020mind": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/2020.acl-main.331.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "Online"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)",
+          "official": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.18653/v1/2020.acl-main.331"
+        },
+        "editor": {
+          "original": null,
+          "official": "Jurafsky, Dan and Chai, Joyce and Schluter, Natalie and Tetreault, Joel"
+        },
+        "month": {
+          "original": null,
+          "official": "jul"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        },
+        "url": {
+          "original": null,
+          "official": "https://aclanthology.org/2020.acl-main.331/"
+        }
+      }
+    },
+    "reddy2022esci": {
+      "cited": false,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2206.06588",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Reddy, Chandan K. and M{\\`a}rquez, Llu{\\'i}s and Valero, Fran and Rao, Nikhil and Zaragoza, Hugo and Bandyopadhyay, Sambaran and Biswas, Arnab and Xing, Anlu and Subbian, Karthik",
+          "official": "Chandan K. Reddy and Lluís Màrquez and Fran Valero and Nikhil Rao and Hugo Zaragoza and Sambaran Bandyopadhyay and Arnab Biswas and Anlu Xing and Karthik Subbian"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2206.06588"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2206.06588",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "Shopping Queries Dataset: A Large-Scale {ESCI} Benchmark for Improving Product Search",
+          "official": "Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2206.06588"
+        }
+      }
+    },
+    "ni2019justifying": {
+      "cited": false,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/D19-1018.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "Hong Kong, China"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.18653/v1/D19-1018"
+        },
+        "editor": {
+          "original": null,
+          "official": "Inui, Kentaro and Jiang, Jing and Ng, Vincent and Wan, Xiaojun"
+        },
+        "month": {
+          "original": null,
+          "official": "nov"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        },
+        "url": {
+          "original": null,
+          "official": "https://aclanthology.org/D19-1018/"
+        }
+      }
+    },
+    "jarvelin2002cumulated": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/582415.582418",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "hou2024blair": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/2026.acl-long.147.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "San Diego, California, United States"
+        },
+        "editor": {
+          "original": null,
+          "official": "Liakata, Maria and Moreira, Viviane P. and Zhang, Jiajun and Jurgens, David"
+        },
+        "isbn": {
+          "original": null,
+          "official": "979-8-89176-390-6"
+        },
+        "month": {
+          "original": null,
+          "official": "jul"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        }
+      }
+    },
+    "kang2018sasrec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/1808.09781",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Kang, Wang-Cheng and McAuley, Julian",
+          "official": "Wang-Cheng Kang and Julian McAuley"
+        },
+        "booktitle": {
+          "original": "IEEE International Conference on Data Mining (ICDM)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "1808.09781"
+        },
+        "pages": {
+          "original": "197--206",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/1808.09781"
+        }
+      }
+    },
+    "sun2019bert4rec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/1904.06690",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Sun, Fei and Liu, Jun and Wu, Jian and Pei, Changhua and Lin, Xiao and Ou, Wenwu and Jiang, Peng",
+          "official": "Fei Sun and Jun Liu and Jian Wu and Changhua Pei and Xiao Lin and Wenwu Ou and Peng Jiang"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 28th ACM International Conference on Information and Knowledge Management (CIKM)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "1904.06690"
+        },
+        "pages": {
+          "original": "1441--1450",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{BERT4Rec}: Sequential Recommendation with Bidirectional Encoder Representations from Transformer",
+          "official": "BERT4Rec: Sequential Recommendation with Bidirectional Encoder Representations from Transformer"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/1904.06690"
+        }
+      }
+    },
+    "klenitskiy2023dross": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2309.07602",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Klenitskiy, Anton and Vasilev, Alexey",
+          "official": "Anton Klenitskiy and Alexey Vasilev"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 17th ACM Conference on Recommender Systems (RecSys)",
+          "official": null
+        },
+        "doi": {
+          "original": null,
+          "official": "https://doi.org/10.1145/3604915.3610644"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2309.07602"
+        },
+        "pages": {
+          "original": "1120--1125",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "Turning Dross Into Gold Loss: Is {BERT4Rec} Really Better Than {SASRec}?",
+          "official": "Turning Dross Into Gold Loss: is BERT4Rec really better than SASRec?"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2309.07602"
+        }
+      }
+    },
+    "xiao2024bge": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2309.07597",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Xiao, Shitao and Liu, Zheng and Zhang, Peitian and Muennighoff, Niklas and Lian, Defu and Nie, Jian-Yun",
+          "official": "Shitao Xiao and Zheng Liu and Peitian Zhang and Niklas Muennighoff and Defu Lian and Jian-Yun Nie"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "2309.07597"
+        },
+        "pages": {
+          "original": "641--649",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.CL"
+        },
+        "title": {
+          "original": "C-Pack: Packed Resources for General Chinese Embeddings",
+          "official": "C-Pack: Packed Resources For General Chinese Embeddings"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2309.07597"
+        }
+      }
+    },
+    "wang2022e5": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2212.03533",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Wang, Liang and Yang, Nan and Huang, Xiaolong and Jiao, Binxing and Yang, Linjun and Jiang, Daxin and Majumder, Rangan and Wei, Furu",
+          "official": "Liang Wang and Nan Yang and Xiaolong Huang and Binxing Jiao and Linjun Yang and Daxin Jiang and Rangan Majumder and Furu Wei"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2212.03533"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2212.03533",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.CL"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2212.03533"
+        },
+        "year": {
+          "original": "2022",
+          "official": "2024"
+        }
+      }
+    },
+    "cen2020comirec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2005.09347",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Cen, Yukuo and Zhang, Jianwei and Zou, Xu and Zhou, Chang and Yang, Hongxia and Tang, Jie",
+          "official": "Yukuo Cen and Jianwei Zhang and Xu Zou and Chang Zhou and Hongxia Yang and Jie Tang"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "2005.09347"
+        },
+        "pages": {
+          "original": "2942--2951",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2005.09347"
+        }
+      }
+    },
+    "li2019mind": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/1904.08030",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Li, Chao and Liu, Zhiyuan and Wu, Mengmeng and Xu, Yuchi and Zhao, Huan and Huang, Pipei and Kang, Guoliang and Chen, Qiwei and Li, Wei and Lee, Dik Lun",
+          "official": "Chao Li and Zhiyuan Liu and Mengmeng Wu and Yuchi Xu and Pipei Huang and Huan Zhao and Guoliang Kang and Qiwei Chen and Wei Li and Dik Lun Lee"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 28th ACM International Conference on Information and Knowledge Management (CIKM)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "1904.08030"
+        },
+        "pages": {
+          "original": "2615--2623",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/1904.08030"
+        }
+      }
+    },
+    "shi2023mip": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://proceedings.mlr.press/v202/shi23b.html",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "abstract": {
+          "original": null,
+          "official": "User embeddings (vectorized representations of a user) are essential in recommendation systems. Numerous approaches have been proposed to construct a representation for the user in order to find similar items for retrieval tasks, and they have been proven effective in industrial recommendation systems. Recently people have discovered the power of using multiple embeddings to represent a user, with the hope that each embedding represents the user’s interest in a certain topic. With multi-interest representation, it’s important to model the user’s preference over the different topics and how the preference changes with time. However, existing approaches either fail to estimate the user’s affinity to each interest or unreasonably assume every interest of every user fades at an equal rate with time, thus hurting the performance of candidate retrieval. In this paper, we propose the Multi-Interest Preference (MIP) model, an approach that not only produces multi-interest for users by using the user’s sequential engagement more effectively but also automatically learns a set of weights to represent the preference over each embedding so that the candidates can be retrieved from each interest proportionally. Extensive experiments have been done on various industrial-scale datasets to demonstrate the effectiveness of our approach."
+        },
+        "booktitle": {
+          "original": "Proceedings of the 40th International Conference on Machine Learning (ICML)",
+          "official": "Proceedings of the 40th International Conference on Machine Learning"
+        },
+        "editor": {
+          "original": null,
+          "official": "Krause, Andreas and Brunskill, Emma and Cho, Kyunghyun and Engelhardt, Barbara and Sabato, Sivan and Scarlett, Jonathan"
+        },
+        "month": {
+          "original": null,
+          "official": "23--29 Jul"
+        },
+        "pdf": {
+          "original": null,
+          "official": "https://proceedings.mlr.press/v202/shi23b/shi23b.pdf"
+        },
+        "publisher": {
+          "original": null,
+          "official": "PMLR"
+        },
+        "series": {
+          "original": null,
+          "official": "Proceedings of Machine Learning Research"
+        },
+        "title": {
+          "original": "Everyone's Preference Changes Differently: A Weighted Multi-Interest Model For Retrieval",
+          "official": "Everyone’s Preference Changes Differently: A Weighted Multi-Interest Model For Retrieval"
+        },
+        "url": {
+          "original": null,
+          "official": "https://proceedings.mlr.press/v202/shi23b.html"
+        },
+        "volume": {
+          "original": null,
+          "official": "202"
+        }
+      }
+    },
+    "nguyen2026bach": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2607.08107",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Nguyen, Quoc Phong and Albert, Paul and Vuong, Long and Le, Vuong and Monteil, Julien",
+          "official": "Quoc Phong Nguyen and Paul Albert and Long Vuong and Vuong Le and Julien Monteil"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2607.08107"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2607.08107",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{BACH}: A {B}ayesian Admixture of Contrastive Heads for Multi-Interest Two-Tower Retrieval",
+          "official": "BACH: A Bayesian Admixture of Contrastive Heads for Multi-Interest Two-Tower Retrieval"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2607.08107"
+        }
+      }
+    },
+    "li2025multiinterest": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2506.15284",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Li, Zihao and Chen, Qiang and Zou, Lixin and Sun, Aixin and Li, Chenliang",
+          "official": "Zihao Li and Qiang Chen and Lixin Zou and Aixin Sun and Chenliang Li"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2506.15284"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2506.15284",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2506.15284"
+        }
+      }
+    },
+    "jiang2025urm": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2502.03041",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Jiang, Junguang and Huang, Yanwen and Liu, Bin and Kong, Xiaoyu and Li, Xinhang and Xu, Ziru and Zhu, Han and Xu, Jian and Zheng, Bo",
+          "official": "Junguang Jiang and Yanwen Huang and Bin Liu and Xiaoyu Kong and Xinhang Li and Ziru Xu and Han Zhu and Jian Xu and Bo Zheng"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2502.03041"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2502.03041",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2502.03041"
+        }
+      }
+    },
+    "abbasiantaeb2026mq4cs": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/2026.eacl-long.383.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "Rabat, Morocco"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)",
+          "official": "Proceedings of the 19th Conference of the {E}uropean Chapter of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)"
+        },
+        "editor": {
+          "original": null,
+          "official": "Demberg, Vera and Inui, Kentaro and Marquez, Llu{\\'i}s"
+        },
+        "isbn": {
+          "original": null,
+          "official": "979-8-89176-380-7"
+        },
+        "month": {
+          "original": null,
+          "official": "mar"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        }
+      }
+    },
+    "korikov2024multiaspect": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2408.00878",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Korikov, Anton and Saad, George and Baron, Ethan and Khan, Mustafa and Shah, Manav and Sanner, Scott",
+          "official": "Anton Korikov and George Saad and Ethan Baron and Mustafa Khan and Manav Shah and Scott Sanner"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2408.00878"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2408.00878",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "Multi-Aspect Reviewed-Item Retrieval via {LLM} Query Decomposition and Aspect Fusion",
+          "official": "Multi-Aspect Reviewed-Item Retrieval via LLM Query Decomposition and Aspect Fusion"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2408.00878"
+        }
+      }
+    },
+    "zhang2019fdsa": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://www.ijcai.org/proceedings/2019/bibtex/600",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "booktitle": {
+          "original": "Proceedings of the 28th International Joint Conference on Artificial Intelligence (IJCAI)",
+          "official": "Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence, {IJCAI-19}"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.24963/ijcai.2019/600"
+        },
+        "month": {
+          "original": null,
+          "official": "7"
+        },
+        "publisher": {
+          "original": null,
+          "official": "International Joint Conferences on Artificial Intelligence Organization"
+        },
+        "url": {
+          "original": null,
+          "official": "https://doi.org/10.24963/ijcai.2019/600"
+        }
+      }
+    },
+    "zhou2020s3rec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2008.07873",
+      "official_type": "misc",
+      "transforms": [
+        "S^3-Rec rendered as S$^3$-Rec for LaTeX"
+      ],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Zhou, Kun and Wang, Hui and Zhao, Wayne Xin and Zhu, Yutao and Wang, Sirui and Zhang, Fuzheng and Wang, Zhongyuan and Wen, Ji-Rong",
+          "official": "Kun Zhou and Hui Wang and Wayne Xin Zhao and Yutao Zhu and Sirui Wang and Fuzheng Zhang and Zhongyuan Wang and Ji-Rong Wen"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 29th ACM International Conference on Information and Knowledge Management (CIKM)",
+          "official": null
+        },
+        "doi": {
+          "original": null,
+          "official": "https://doi.org/10.1145/3340531.3411954"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2008.07873"
+        },
+        "pages": {
+          "original": "1893--1902",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{S3-Rec}: Self-Supervised Learning for Sequential Recommendation with Mutual Information Maximization",
+          "official": "S^3-Rec: Self-Supervised Learning for Sequential Recommendation with Mutual Information Maximization"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2008.07873"
+        }
+      }
+    },
+    "rajput2023tiger": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://proceedings.neurips.cc/paper_files/paper/22551-/bibtex",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "author": {
+          "original": "Rajput, Shashank and Mehta, Nikhil and Singh, Anima and Keshavan, Raghunandan H. and Vu, Trung and Heldt, Lukasz and Hong, Lichan and Tay, Yi and Tran, Vinh Q. and Samost, Jonah and Kula, Maciej and Chi, Ed H. and Sathiamoorthy, Maheswaran",
+          "official": "Rajput, Shashank and Mehta, Nikhil and Singh, Anima and Hulikal Keshavan, Raghunandan and Vu, Trung and Heldt, Lukasz and Hong, Lichan and Tay, Yi and Tran, Vinh and Samost, Jonah and Kula, Maciej and Chi, Ed and Sathiamoorthy, Maheswaran"
+        },
+        "booktitle": {
+          "original": "Advances in Neural Information Processing Systems (NeurIPS)",
+          "official": "Advances in Neural Information Processing Systems"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.52202/075280-0452"
+        },
+        "editor": {
+          "original": null,
+          "official": "A. Oh and T. Naumann and A. Globerson and K. Saenko and M. Hardt and S. Levine"
+        },
+        "eprint": {
+          "original": "arXiv:2305.05065",
+          "official": null
+        },
+        "pages": {
+          "original": null,
+          "official": "10299--10315"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Curran Associates, Inc."
+        },
+        "url": {
+          "original": null,
+          "official": "https://proceedings.neurips.cc/paper_files/paper/2023/file/20dcab0f14046a5c6b02b61da9f13229-Paper-Conference.pdf"
+        },
+        "volume": {
+          "original": null,
+          "official": "36"
+        }
+      }
+    },
+    "hou2025actionpiece": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://proceedings.mlr.press/v267/hou25f.html",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "abstract": {
+          "original": null,
+          "official": "Generative recommendation (GR) is an emerging paradigm where user actions are tokenized into discrete token patterns and autoregressively generated as predictions. However, existing GR models tokenize each action independently, assigning the same fixed tokens to identical actions across all sequences without considering contextual relationships. This lack of context-awareness can lead to suboptimal performance, as the same action may hold different meanings depending on its surrounding context. To address this issue, we propose ActionPiece to explicitly incorporate context when tokenizing action sequences. In ActionPiece, each action is represented as a <em>set</em> of item features. Given the action sequence corpora, we construct the vocabulary by merging feature patterns as new tokens, based on their co-occurrence frequency both within individual sets and across adjacent sets. Considering the unordered nature of feature sets, we further introduce set permutation regularization, which produces multiple segmentations of action sequences with the same semantics. Our code is available at: https://github.com/google-deepmind/action_piece."
+        },
+        "author": {
+          "original": "Hou, Yupeng and Ni, Jianmo and He, Zhankui and Sachdeva, Noveen and Kang, Wang-Cheng and Chi, Ed H. and McAuley, Julian and Cheng, Derek Zhiyuan",
+          "official": "Hou, Yupeng and Ni, Jianmo and He, Zhankui and Sachdeva, Noveen and Kang, Wang-Cheng and Chi, Ed H. and Mcauley, Julian and Cheng, Derek Zhiyuan"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 42nd International Conference on Machine Learning (ICML)",
+          "official": "Proceedings of the 42nd International Conference on Machine Learning"
+        },
+        "editor": {
+          "original": null,
+          "official": "Singh, Aarti and Fazel, Maryam and Hsu, Daniel and Lacoste-Julien, Simon and Berkenkamp, Felix and Maharaj, Tegan and Wagstaff, Kiri and Zhu, Jerry"
+        },
+        "eprint": {
+          "original": "arXiv:2502.13581",
+          "official": null
+        },
+        "month": {
+          "original": null,
+          "official": "13--19 Jul"
+        },
+        "pdf": {
+          "original": null,
+          "official": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/hou25f/hou25f.pdf"
+        },
+        "publisher": {
+          "original": null,
+          "official": "PMLR"
+        },
+        "series": {
+          "original": null,
+          "official": "Proceedings of Machine Learning Research"
+        },
+        "title": {
+          "original": "{ActionPiece}: Contextually Tokenizing Action Sequences for Generative Recommendation",
+          "official": "{A}ction{P}iece: Contextually Tokenizing Action Sequences for Generative Recommendation"
+        },
+        "url": {
+          "original": null,
+          "official": "https://proceedings.mlr.press/v267/hou25f.html"
+        },
+        "volume": {
+          "original": null,
+          "official": "267"
+        }
+      }
+    },
+    "geng2022p5": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2203.13366",
+      "official_type": "misc",
+      "transforms": [
+        "Literal & escaped as \\& for LaTeX"
+      ],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Geng, Shijie and Liu, Shuchang and Fu, Zuohui and Ge, Yingqiang and Zhang, Yongfeng",
+          "official": "Shijie Geng and Shuchang Liu and Zuohui Fu and Yingqiang Ge and Yongfeng Zhang"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 16th ACM Conference on Recommender Systems (RecSys)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "2203.13366"
+        },
+        "pages": {
+          "original": "299--315",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "Recommendation as Language Processing ({RLP}): A Unified Pretrain, Personalized Prompt \\& Predict Paradigm ({P5})",
+          "official": "Recommendation as Language Processing (RLP): A Unified Pretrain, Personalized Prompt & Predict Paradigm (P5)"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2203.13366"
+        },
+        "year": {
+          "original": "2022",
+          "official": "2023"
+        }
+      }
+    },
+    "yue2023llamarec": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2311.02089",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Yue, Zhenrui and Rabhi, Sara and de Souza Pereira Moreira, Gabriel and Wang, Dong and Oldridge, Even",
+          "official": "Zhenrui Yue and Sara Rabhi and Gabriel de Souza Pereira Moreira and Dong Wang and Even Oldridge"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2311.02089"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2311.02089",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{LlamaRec}: Two-Stage Recommendation using Large Language Models for Ranking",
+          "official": "LlamaRec: Two-Stage Recommendation using Large Language Models for Ranking"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2311.02089"
+        }
+      }
+    },
+    "li2023e4srec": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2312.02443",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Li, Xinhang and Chen, Chong and Zhao, Xiangyu and Zhang, Yong and Xing, Chunxiao",
+          "official": "Xinhang Li and Chong Chen and Xiangyu Zhao and Yong Zhang and Chunxiao Xing"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2312.02443"
+        },
+        "journal": {
+          "original": "arXiv preprint arXiv:2312.02443",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{E4SRec}: An Elegant Effective Efficient Extensible Solution of Large Language Models for Sequential Recommendation",
+          "official": "E4SRec: An Elegant Effective Efficient Extensible Solution of Large Language Models for Sequential Recommendation"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2312.02443"
+        }
+      }
+    },
+    "rendle2009bpr": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/1205.2618",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Rendle, Steffen and Freudenthaler, Christoph and Gantner, Zeno and Schmidt-Thieme, Lars",
+          "official": "Steffen Rendle and Christoph Freudenthaler and Zeno Gantner and Lars Schmidt-Thieme"
+        },
+        "booktitle": {
+          "original": "Proceedings of the Twenty-Fifth Conference on Uncertainty in Artificial Intelligence (UAI)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "1205.2618"
+        },
+        "pages": {
+          "original": "452--461",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{BPR}: {B}ayesian Personalized Ranking from Implicit Feedback",
+          "official": "BPR: Bayesian Personalized Ranking from Implicit Feedback"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/1205.2618"
+        },
+        "year": {
+          "original": "2009",
+          "official": "2012"
+        }
+      }
+    },
+    "hidasi2016gru4rec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/1511.06939",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Hidasi, Bal\\'{a}zs and Karatzoglou, Alexandros and Baltrunas, Linas and Tikk, Domonkos",
+          "official": "Balázs Hidasi and Alexandros Karatzoglou and Linas Baltrunas and Domonkos Tikk"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 4th International Conference on Learning Representations (ICLR)",
+          "official": null
+        },
+        "eprint": {
+          "original": null,
+          "official": "1511.06939"
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.LG"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/1511.06939"
+        }
+      }
+    },
+    "jannach2024intentsurvey": {
+      "cited": true,
+      "original_type": "article",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2406.16350",
+      "official_type": "misc",
+      "transforms": [],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Jannach, Dietmar and Zanker, Markus",
+          "official": "Dietmar Jannach and Markus Zanker"
+        },
+        "doi": {
+          "original": null,
+          "official": "https://doi.org/10.1145/3700890"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2406.16350"
+        },
+        "journal": {
+          "original": "ACM Transactions on Recommender Systems",
+          "official": null
+        },
+        "number": {
+          "original": "2",
+          "official": null
+        },
+        "pages": {
+          "original": "1--32",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2406.16350"
+        },
+        "volume": {
+          "original": "3",
+          "official": null
+        }
+      }
+    },
+    "choi2024miasrec": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2405.00986",
+      "official_type": "misc",
+      "transforms": [
+        "Author Hye-young Kim formatted as Kim, Hye-young to prevent BibTeX from misparsing the lowercase hyphenated given name as a surname particle"
+      ],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Choi, Minjin and Kim, Hye-young and Cho, Hyunsouk and Lee, Jongwuk",
+          "official": "Minjin Choi and Hye-young Kim and Hyunsouk Cho and Jongwuk Lee"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval",
+          "official": null
+        },
+        "doi": {
+          "original": null,
+          "official": "https://doi.org/10.1145/3626772.3657928"
+        },
+        "eprint": {
+          "original": null,
+          "official": "2405.00986"
+        },
+        "pages": {
+          "original": "2532--2536",
+          "official": null
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2405.00986"
+        }
+      }
+    },
+    "desai2026inspire": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://arxiv.org/bibtex/2606.23889",
+      "official_type": "misc",
+      "transforms": [
+        "Author Kuang-chih Lee formatted as Lee, Kuang-chih to prevent BibTeX from misparsing the lowercase hyphenated given name as a surname particle"
+      ],
+      "field_differences": {
+        "archiveprefix": {
+          "original": null,
+          "official": "arXiv"
+        },
+        "author": {
+          "original": "Desai, Shasvat and Yao, Hong and Porwal, Utkarsh and Lee, Kuang-chih",
+          "official": "Shasvat Desai and Hong Yao and Utkarsh Porwal and Kuang-chih Lee"
+        },
+        "booktitle": {
+          "original": "ACM SIGIR Workshop on eCommerce (eCom)",
+          "official": null
+        },
+        "eprint": {
+          "original": "arXiv:2606.23889",
+          "official": "2606.23889"
+        },
+        "primaryclass": {
+          "original": null,
+          "official": "cs.IR"
+        },
+        "title": {
+          "original": "{INSPIRE}: Intent-aware Neural Sponsored Product Retrieval for E-commerce",
+          "official": "INSPIRE: Intent-aware Neural Sponsored Product Retrieval for E-commerce"
+        },
+        "url": {
+          "original": null,
+          "official": "https://arxiv.org/abs/2606.23889"
+        }
+      }
+    },
+    "cormack2009rrf": {
+      "cited": false,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/1571941.1572114",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "gao2023hyde": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/2023.acl-long.99.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "Toronto, Canada"
+        },
+        "booktitle": {
+          "original": "Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics",
+          "official": "Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.18653/v1/2023.acl-long.99"
+        },
+        "editor": {
+          "original": null,
+          "official": "Rogers, Anna and Boyd-Graber, Jordan and Okazaki, Naoaki"
+        },
+        "month": {
+          "original": null,
+          "official": "jul"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        },
+        "title": {
+          "original": "Precise zero-shot dense retrieval without relevance labels",
+          "official": "Precise Zero-Shot Dense Retrieval without Relevance Labels"
+        },
+        "url": {
+          "original": null,
+          "official": "https://aclanthology.org/2023.acl-long.99/"
+        }
+      }
+    },
+    "wang2023query2doc": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_applied",
+      "source": "https://aclanthology.org/2023.emnlp-main.585.bib",
+      "official_type": "inproceedings",
+      "transforms": [],
+      "field_differences": {
+        "address": {
+          "original": null,
+          "official": "Singapore"
+        },
+        "doi": {
+          "original": null,
+          "official": "10.18653/v1/2023.emnlp-main.585"
+        },
+        "editor": {
+          "original": null,
+          "official": "Bouamor, Houda and Pino, Juan and Bali, Kalika"
+        },
+        "month": {
+          "original": null,
+          "official": "dec"
+        },
+        "publisher": {
+          "original": null,
+          "official": "Association for Computational Linguistics"
+        },
+        "title": {
+          "original": "Query2doc: Query expansion with large language models",
+          "official": "Query2doc: Query Expansion with Large Language Models"
+        },
+        "url": {
+          "original": null,
+          "official": "https://aclanthology.org/2023.emnlp-main.585/"
+        }
+      }
+    },
+    "carbonell1998mmr": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/290941.291025",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    },
+    "santos2010xquad": {
+      "cited": true,
+      "original_type": "inproceedings",
+      "status": "official_bibtex_unavailable_original_retained",
+      "source": "https://dl.acm.org/doi/10.1145/1772690.1772780",
+      "reason": "ACM BibTeX export returned HTTP 403; no title-matched arXiv BibTeX obtained."
+    }
+  },
+  "validation": {
+    "verify_py": "passed",
+    "latexmk": "passed",
+    "output_pdf": "/tmp/intentq-bib-audit-build/main.pdf",
+    "pages": 23,
+    "undefined_citations": false,
+    "bibtex_warnings": false
+  }
+}

@@ -1,0 +1,1157 @@
+{
+  "mehrotra2019intent": {
+    "query": "Jointly Leveraging Intent and Interaction Signals",
+    "retrieved_utc": "2026-09-17T21:45:09.530278+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Jointly+Leveraging+Intent+and+Interaction+Signals&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Jointly+Leveraging+Intent+and+Interaction+Signals&rows=1",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "published-print": {
+          "date-parts": [
+            [
+              2019,
+              5,
+              13
+            ]
+          ]
+        },
+        "DOI": "10.1145/3308558.3313613",
+        "type": "proceedings-article",
+        "page": "1256-1267",
+        "title": [
+          "Jointly Leveraging Intent and Interaction Signals to Predict User Satisfaction with Slate Recommendations"
+        ],
+        "author": [
+          {
+            "given": "Rishabh",
+            "family": "Mehrotra",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "Spotify Research, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Mounia",
+            "family": "Lalmas",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify Research, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Doug",
+            "family": "Kenney",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify, USA"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Thomas",
+            "family": "Lim-Meng",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify, USA"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Golli",
+            "family": "Hashemian",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify, USA"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2019,
+              5,
+              13
+            ]
+          ]
+        },
+        "container-title": [
+          "The World Wide Web Conference"
+        ],
+        "URL": "https://doi.org/10.1145/3308558.3313613",
+        "published": {
+          "date-parts": [
+            [
+              2019,
+              5,
+              13
+            ]
+          ]
+        }
+      }
+    },
+    "doi": "10.1145/3308558.3313613",
+    "checked_utc": "2026-09-17T21:46:44.440806+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F3308558.3313613&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/3308558.3313613",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "short-container-title": [],
+        "published-print": {
+          "date-parts": [
+            [
+              2019,
+              5,
+              13
+            ]
+          ]
+        },
+        "DOI": "10.1145/3308558.3313613",
+        "type": "proceedings-article",
+        "page": "1256-1267",
+        "title": [
+          "Jointly Leveraging Intent and Interaction Signals to Predict User Satisfaction with Slate Recommendations"
+        ],
+        "author": [
+          {
+            "given": "Rishabh",
+            "family": "Mehrotra",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "Spotify Research, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Mounia",
+            "family": "Lalmas",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify Research, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Doug",
+            "family": "Kenney",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify, USA"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Thomas",
+            "family": "Lim-Meng",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify, USA"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "given": "Golli",
+            "family": "Hashemian",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Spotify, USA"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2019,
+              5,
+              13
+            ]
+          ]
+        },
+        "container-title": [
+          "The World Wide Web Conference"
+        ],
+        "subtitle": [],
+        "URL": "https://doi.org/10.1145/3308558.3313613",
+        "published": {
+          "date-parts": [
+            [
+              2019,
+              5,
+              13
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "shi2017intent": {
+    "query": "Improving Recommender Systems with an Intention-based Algorithm Switching Strategy",
+    "retrieved_utc": "2026-09-17T21:45:09.530976+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Improving+Recommender+Systems+with+an+Intention-based+Algorithm+Switching+Strategy&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Improving+Recommender+Systems+with+an+Intention-based+Algorithm+Switching+Strategy&rows=1",
+      "http_status": 429
+    },
+    "doi": "10.1145/3019612.3019761",
+    "checked_utc": "2026-09-17T21:46:44.442013+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F3019612.3019761&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/3019612.3019761",
+      "http_status": 429,
+      "response_excerpt": ""
+    }
+  },
+  "kapoor2015novelty": {
+    "query": "Adapting to Dynamic User Novelty Preferences",
+    "retrieved_utc": "2026-09-17T21:45:09.531548+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Adapting+to+Dynamic+User+Novelty+Preferences&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Adapting+to+Dynamic+User+Novelty+Preferences&rows=1",
+      "http_status": 429
+    },
+    "doi": "10.1145/2792838.2800172",
+    "checked_utc": "2026-09-17T21:46:44.443358+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F2792838.2800172&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/2792838.2800172",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "short-container-title": [],
+        "published-print": {
+          "date-parts": [
+            [
+              2015,
+              9,
+              16
+            ]
+          ]
+        },
+        "DOI": "10.1145/2792838.2800172",
+        "type": "proceedings-article",
+        "page": "19-26",
+        "title": [
+          "\"I like to explore sometimes\""
+        ],
+        "author": [
+          {
+            "given": "Komal",
+            "family": "Kapoor",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "University of Minnesota, Minneapolis, MN, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Vikas",
+            "family": "Kumar",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Minnesota, Minneapolis, MN, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Loren",
+            "family": "Terveen",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Minnesota, Minneapolis, MN, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Joseph A.",
+            "family": "Konstan",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Minnesota, Minneapolis, MN, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Paul",
+            "family": "Schrater",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Minnesota, Minneapolis, MN, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2015,
+              9,
+              16
+            ]
+          ]
+        },
+        "container-title": [
+          "Proceedings of the 9th ACM Conference on Recommender Systems"
+        ],
+        "subtitle": [
+          "Adapting to Dynamic User Novelty Preferences"
+        ],
+        "URL": "https://doi.org/10.1145/2792838.2800172",
+        "published": {
+          "date-parts": [
+            [
+              2015,
+              9,
+              16
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "loyola2017session": {
+    "query": "Modeling User Session and Intent",
+    "retrieved_utc": "2026-09-17T21:45:09.532884+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Modeling+User+Session+and+Intent&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Modeling+User+Session+and+Intent&rows=1",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "published-print": {
+          "date-parts": [
+            [
+              2017,
+              8,
+              27
+            ]
+          ]
+        },
+        "DOI": "10.1145/3109859.3109917",
+        "type": "proceedings-article",
+        "page": "147-151",
+        "title": [
+          "Modeling User Session and Intent with an Attention-based Encoder-Decoder Architecture"
+        ],
+        "author": [
+          {
+            "given": "Pablo",
+            "family": "Loyola",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "University of Tokyo, Tokyo, Japan"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Chen",
+            "family": "Liu",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Rakuten Institute of Technology, Tokyo, Japan"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Yu",
+            "family": "Hirate",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Rakuten Institute of Technology, Tokyo, Japan"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2017,
+              8,
+              27
+            ]
+          ]
+        },
+        "container-title": [
+          "Proceedings of the Eleventh ACM Conference on Recommender Systems"
+        ],
+        "URL": "https://doi.org/10.1145/3109859.3109917",
+        "published": {
+          "date-parts": [
+            [
+              2017,
+              8,
+              27
+            ]
+          ]
+        }
+      }
+    },
+    "doi": "10.1145/3109859.3109917",
+    "checked_utc": "2026-09-17T21:46:44.444098+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F3109859.3109917&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/3109859.3109917",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "short-container-title": [],
+        "published-print": {
+          "date-parts": [
+            [
+              2017,
+              8,
+              27
+            ]
+          ]
+        },
+        "DOI": "10.1145/3109859.3109917",
+        "type": "proceedings-article",
+        "page": "147-151",
+        "title": [
+          "Modeling User Session and Intent with an Attention-based Encoder-Decoder Architecture"
+        ],
+        "author": [
+          {
+            "given": "Pablo",
+            "family": "Loyola",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "University of Tokyo, Tokyo, Japan"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Chen",
+            "family": "Liu",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Rakuten Institute of Technology, Tokyo, Japan"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Yu",
+            "family": "Hirate",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Rakuten Institute of Technology, Tokyo, Japan"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2017,
+              8,
+              27
+            ]
+          ]
+        },
+        "container-title": [
+          "Proceedings of the Eleventh ACM Conference on Recommender Systems"
+        ],
+        "subtitle": [],
+        "URL": "https://doi.org/10.1145/3109859.3109917",
+        "published": {
+          "date-parts": [
+            [
+              2017,
+              8,
+              27
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "jarvelin2002cumulated": {
+    "query": "Cumulated Gain-based Evaluation",
+    "retrieved_utc": "2026-09-17T21:45:09.533619+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Cumulated+Gain-based+Evaluation&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Cumulated+Gain-based+Evaluation&rows=1",
+      "http_status": 429
+    },
+    "doi": "10.1145/582415.582418",
+    "checked_utc": "2026-09-17T21:46:44.486797+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F582415.582418&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/582415.582418",
+      "http_status": 429,
+      "response_excerpt": ""
+    }
+  },
+  "cormack2009rrf": {
+    "query": "Reciprocal rank fusion outperforms Condorcet",
+    "retrieved_utc": "2026-09-17T21:45:09.534437+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Reciprocal+rank+fusion+outperforms+Condorcet&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Reciprocal+rank+fusion+outperforms+Condorcet&rows=1",
+      "http_status": 429
+    },
+    "doi": "10.1145/1571941.1572114",
+    "checked_utc": "2026-09-17T21:46:44.497648+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F1571941.1572114&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/1571941.1572114",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "short-container-title": [],
+        "published-print": {
+          "date-parts": [
+            [
+              2009,
+              7,
+              19
+            ]
+          ]
+        },
+        "DOI": "10.1145/1571941.1572114",
+        "type": "proceedings-article",
+        "page": "758-759",
+        "title": [
+          "Reciprocal rank fusion outperforms condorcet and individual rank learning methods"
+        ],
+        "author": [
+          {
+            "given": "Gordon V.",
+            "family": "Cormack",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "University of Waterloo, Waterloo, ON, Canada"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Charles L A",
+            "family": "Clarke",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Waterloo, Waterloo, ON, Canada"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Stefan",
+            "family": "Buettcher",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "Google, Mountain View, CA, USA"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2009,
+              7,
+              19
+            ]
+          ]
+        },
+        "container-title": [
+          "Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval"
+        ],
+        "subtitle": [],
+        "URL": "https://doi.org/10.1145/1571941.1572114",
+        "published": {
+          "date-parts": [
+            [
+              2009,
+              7,
+              19
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "carbonell1998mmr": {
+    "query": "The use of MMR",
+    "retrieved_utc": "2026-09-17T21:45:09.535693+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=The+use+of+MMR&searchtype=title",
+      "http_status": 200,
+      "results": [
+        {
+          "id": "2312.04275",
+          "title": "Estimating Countries with Similar Maternal Mortality Rate  using  Cluster Analysis and Pairing Countries with Identical  MMR"
+        },
+        {
+          "id": "2203.00449",
+          "title": "Deep Learning based Prediction of MSI  using   MMR  Markers in Colorectal Cancer"
+        }
+      ]
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=The+use+of+MMR&rows=1",
+      "http_status": 429
+    },
+    "doi": "10.1145/290941.291025",
+    "checked_utc": "2026-09-17T21:46:44.501956+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F290941.291025&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/290941.291025",
+      "http_status": 429,
+      "response_excerpt": ""
+    }
+  },
+  "santos2010xquad": {
+    "query": "Exploiting query reformulations for web search result diversification",
+    "retrieved_utc": "2026-09-17T21:45:09.536604+00:00",
+    "arxiv": {
+      "url": "https://arxiv.org/search/?query=Exploiting+query+reformulations+for+web+search+result+diversification&searchtype=title",
+      "http_status": 200,
+      "results": []
+    },
+    "crossref": {
+      "url": "https://api.crossref.org/works?query.bibliographic=Exploiting+query+reformulations+for+web+search+result+diversification&rows=1",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "published-print": {
+          "date-parts": [
+            [
+              2010,
+              4,
+              26
+            ]
+          ]
+        },
+        "DOI": "10.1145/1772690.1772780",
+        "type": "proceedings-article",
+        "page": "881-890",
+        "title": [
+          "Exploiting query reformulations for web search result diversification"
+        ],
+        "author": [
+          {
+            "given": "Rodrygo L.T.",
+            "family": "Santos",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "University of Glasgow, Glasgow, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Craig",
+            "family": "Macdonald",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Glasgow, Glasgow, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Iadh",
+            "family": "Ounis",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Glasgow, Glasgow, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2010,
+              4,
+              26
+            ]
+          ]
+        },
+        "container-title": [
+          "Proceedings of the 19th international conference on World wide web"
+        ],
+        "URL": "https://doi.org/10.1145/1772690.1772780",
+        "published": {
+          "date-parts": [
+            [
+              2010,
+              4,
+              26
+            ]
+          ]
+        }
+      }
+    },
+    "doi": "10.1145/1772690.1772780",
+    "checked_utc": "2026-09-17T21:46:44.523224+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F1772690.1772780&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/1772690.1772780",
+      "http_status": 200,
+      "record": {
+        "publisher": "ACM",
+        "short-container-title": [],
+        "published-print": {
+          "date-parts": [
+            [
+              2010,
+              4,
+              26
+            ]
+          ]
+        },
+        "DOI": "10.1145/1772690.1772780",
+        "type": "proceedings-article",
+        "page": "881-890",
+        "title": [
+          "Exploiting query reformulations for web search result diversification"
+        ],
+        "author": [
+          {
+            "given": "Rodrygo L.T.",
+            "family": "Santos",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "University of Glasgow, Glasgow, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Craig",
+            "family": "Macdonald",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Glasgow, Glasgow, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          },
+          {
+            "given": "Iadh",
+            "family": "Ounis",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Glasgow, Glasgow, United Kingdom"
+              }
+            ],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2010,
+              4,
+              26
+            ]
+          ]
+        },
+        "container-title": [
+          "Proceedings of the 19th international conference on World wide web"
+        ],
+        "subtitle": [],
+        "URL": "https://doi.org/10.1145/1772690.1772780",
+        "published": {
+          "date-parts": [
+            [
+              2010,
+              4,
+              26
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "benedict2023intent": {
+    "doi": "10.1145/3606375",
+    "checked_utc": "2026-09-17T21:46:44.441190+00:00",
+    "acm_bibtex": {
+      "url": "https://dl.acm.org/action/exportCiteProcCitation?dois=10.1145%2F3606375&targetFile=custom-bibtex&format=bibTex",
+      "http_status": 403,
+      "response_excerpt": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\""
+    },
+    "publisher_registered_metadata": {
+      "url": "https://api.crossref.org/works/10.1145/3606375",
+      "http_status": 200,
+      "record": {
+        "publisher": "Association for Computing Machinery (ACM)",
+        "issue": "3",
+        "short-container-title": [
+          "ACM Trans. Recomm. Syst."
+        ],
+        "published-print": {
+          "date-parts": [
+            [
+              2023,
+              9,
+              30
+            ]
+          ]
+        },
+        "DOI": "10.1145/3606375",
+        "type": "journal-article",
+        "page": "1-23",
+        "title": [
+          "Intent-Satisfaction Modeling: From Music to Video Streaming"
+        ],
+        "volume": "1",
+        "author": [
+          {
+            "ORCID": "https://orcid.org/0000-0002-3596-0285",
+            "authenticated-orcid": false,
+            "given": "Gabriel",
+            "family": "Bénédict",
+            "sequence": "first",
+            "affiliation": [
+              {
+                "name": "RTL &amp; University of Amsterdam, The Netherlands"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0003-0369-8857",
+            "authenticated-orcid": false,
+            "given": "Daan",
+            "family": "Odijk",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "RTL, The Netherlands"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          },
+          {
+            "ORCID": "https://orcid.org/0000-0002-1086-0202",
+            "authenticated-orcid": false,
+            "given": "Maarten",
+            "family": "de Rijke",
+            "sequence": "additional",
+            "affiliation": [
+              {
+                "name": "University of Amsterdam, The Netherlands"
+              }
+            ],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2023,
+              8,
+              7
+            ]
+          ]
+        },
+        "container-title": [
+          "ACM Transactions on Recommender Systems"
+        ],
+        "subtitle": [],
+        "URL": "https://doi.org/10.1145/3606375",
+        "published": {
+          "date-parts": [
+            [
+              2023,
+              8,
+              7
+            ]
+          ]
+        }
+      }
+    },
+    "rejected_bibtex_search_result": {
+      "url": "https://arxiv.org/bibtex/2402.02136",
+      "retrieved_utc": "2026-09-17T21:45:09.529143+00:00",
+      "http_status": 200,
+      "ok": false,
+      "bibtex": "@misc{bodonhelyi2024userintentrecognitionsatisfaction,\n      title={User Intent Recognition and Satisfaction with Large Language Models: A User Study with ChatGPT}, \n      author={Anna Bodonhelyi and Efe Bozkir and Shuo Yang and Enkelejda Kasneci and Gjergji Kasneci},\n      year={2024},\n      eprint={2402.02136},\n      archivePrefix={arXiv},\n      primaryClass={cs.HC},\n      url={https://arxiv.org/abs/2402.02136}, \n}",
+      "rejected_reason": "Title and authors do not match Intent-Satisfaction Modeling; rejected search result."
+    }
+  }
+}

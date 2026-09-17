@@ -5,42 +5,42 @@ The style file: iclr2027_conference.bst
 Database file #1: main.bib
 You've used 51 entries,
             2773 wiz_defined-function locations,
-            843 strings with 17708 characters,
-and the built_in function-call counts, 35421 in all, are:
-= -- 3015
-> -- 2771
-< -- 36
-+ -- 925
-- -- 873
-* -- 2990
-:= -- 5245
-add.period$ -- 157
+            884 strings with 19586 characters,
+and the built_in function-call counts, 36101 in all, are:
+= -- 2952
+> -- 3392
+< -- 27
++ -- 1125
+- -- 1073
+* -- 3320
+:= -- 5624
+add.period$ -- 186
 call.type$ -- 51
-change.case$ -- 443
+change.case$ -- 495
 chr.to.int$ -- 50
 cite$ -- 102
-duplicate$ -- 1463
-empty$ -- 2390
-format.name$ -- 936
-if$ -- 7541
+duplicate$ -- 1141
+empty$ -- 2093
+format.name$ -- 1136
+if$ -- 7458
 int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 51
-newline$ -- 267
-num.names$ -- 204
-pop$ -- 976
+missing$ -- 19
+newline$ -- 285
+num.names$ -- 224
+pop$ -- 1090
 preamble$ -- 1
-purify$ -- 392
+purify$ -- 444
 quote$ -- 0
-skip$ -- 1363
+skip$ -- 1238
 stack$ -- 0
-substring$ -- 1279
-swap$ -- 397
-text.length$ -- 30
+substring$ -- 807
+swap$ -- 262
+text.length$ -- 21
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 561
 warning$ -- 0
-while$ -- 249
+while$ -- 218
 width$ -- 0
-write$ -- 660
+write$ -- 703
